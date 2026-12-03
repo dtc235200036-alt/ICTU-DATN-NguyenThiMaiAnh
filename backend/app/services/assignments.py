@@ -347,15 +347,20 @@ def update(db: Session, dot_do_an_id: int, items: list[AssignmentItem]) -> Assig
 
 
 def import_csv(db: Session, dot_do_an_id: int, noi_dung: str) -> AssignmentResult:
-    """Import `ma_so_sinh_vien,ma_giang_vien` (dấu phẩy hoặc chấm phẩy): ghi
-    các dòng hợp lệ, trả lỗi của các dòng còn lại (không tìm thấy mã, …)."""
+    """Import `ma_so_sinh_vien,ma_giang_vien` (dấu phẩy, chấm phẩy hoặc Tab —
+    Tab khi dán thẳng từ Excel): ghi các dòng hợp lệ, trả lỗi của các dòng
+    còn lại (thiếu cột, không tìm thấy mã, …)."""
     cohort = _cohort_or_404(db, dot_do_an_id)
     text = noi_dung.lstrip("﻿")
-    delimiter = ";" if text.count(";") > text.count(",") else ","
+    delimiter = max((",", ";", "\t"), key=text.count)
+    errors: list[str] = []
     pairs: list[tuple[int, str, str]] = []
     for lineno, row in enumerate(csv.reader(io.StringIO(text), delimiter=delimiter), start=1):
         cells = [c.strip() for c in row]
-        if len(cells) < 2 or not cells[0]:
+        if not cells or not cells[0]:
+            continue
+        if len(cells) < 2 or not cells[1]:
+            errors.append(f"Dòng {lineno}: cần 2 cột ma_so_sinh_vien và ma_giang_vien")
             continue
         pairs.append((lineno, cells[0], cells[1]))
 
@@ -372,7 +377,6 @@ def import_csv(db: Session, dot_do_an_id: int, noi_dung: str) -> AssignmentResul
         ).scalars()
     }
 
-    errors: list[str] = []
     items: list[AssignmentItem] = []
     for lineno, ma_sv, ma_gv in pairs:
         sv_id = sv_by_ma.get(ma_sv)

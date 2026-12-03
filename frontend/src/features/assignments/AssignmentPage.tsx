@@ -319,7 +319,8 @@ export default function AssignmentPage() {
         ]}
       >
         <p style={{ marginTop: 0 }}>
-          Mỗi dòng <code>ma_so_sinh_vien,ma_giang_vien</code> (dòng tiêu đề tùy chọn). Dòng sau
+          Mỗi dòng <code>ma_so_sinh_vien,ma_giang_vien</code> (dòng tiêu đề tùy chọn), hoặc dán
+          thẳng 2 cột copy từ Excel. Dòng sau
           ghi đè dòng trước cùng sinh viên; dòng lỗi được liệt kê, các dòng hợp lệ vẫn được lưu.
         </p>
         <Upload

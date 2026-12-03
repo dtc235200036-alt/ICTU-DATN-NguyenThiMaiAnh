@@ -202,3 +202,33 @@ def test_import_csv_reports_bad_lines(client, make_account, auth_headers, db):
     assert [(r.sinh_vien_id, r.giang_vien_id) for r in rows] == [
         (sv1.sinh_vien_id, gv.giang_vien_id)
     ]
+
+
+def test_import_pasted_from_excel_assigns_many_at_once(client, make_account, auth_headers, db):
+    """Dán nhiều dòng từ Excel = cột cách nhau bằng Tab; dòng thiếu cột phải báo lỗi, không bỏ qua im lặng."""
+    from app.models.tai_khoan import GiangVien, SinhVien
+
+    cohort = _cohort(db)
+    bomon = make_account(VaiTro.BO_MON)
+    gv1 = make_account(VaiTro.GIANG_VIEN, ma="GVTAB01")
+    gv2 = make_account(VaiTro.GIANG_VIEN, ma="GVTAB02")
+    svs = [make_account(VaiTro.SINH_VIEN) for _ in range(3)]
+    ma = [db.get(SinhVien, s.sinh_vien_id).ma_so_sinh_vien for s in svs]
+    mg1 = db.get(GiangVien, gv1.giang_vien_id).ma_giang_vien
+    mg2 = db.get(GiangVien, gv2.giang_vien_id).ma_giang_vien
+    pasted = f"ma_so_sinh_vien\tma_giang_vien\r\n{ma[0]}\t{mg1}\r\n{ma[1]}\t{mg2}\r\n{ma[2]}\t{mg1}\r\n{ma[0]}\r\n"
+
+    resp = client.post(
+        "/api/assignments/import",
+        json={"dot_do_an_id": cohort.id, "noi_dung": pasted},
+        headers=auth_headers(bomon),
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"cap_nhat": 3, "loi": ["Dòng 5: cần 2 cột ma_so_sinh_vien và ma_giang_vien"]}
+    db.rollback()
+    got = {(r.sinh_vien_id, r.giang_vien_id) for r in db.query(PhanCongHuongDan).all()}
+    assert got == {
+        (svs[0].sinh_vien_id, gv1.giang_vien_id),
+        (svs[1].sinh_vien_id, gv2.giang_vien_id),
+        (svs[2].sinh_vien_id, gv1.giang_vien_id),
+    }
