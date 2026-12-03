@@ -8,6 +8,8 @@ from app.core.deps import CurrentUser, require_role
 from app.core.roles import ANY_ROLE, VaiTro
 from app.schemas.common import Page
 from app.schemas.topics import (
+    TopicImport,
+    TopicImportResult,
     TitleCheckRequest,
     TitleCheckResult,
     TitleMatch,
@@ -21,6 +23,7 @@ from app.schemas.topics import (
 from app.schemas.history import TopicEvent
 from app.services import ai_index, documents, student_history
 from app.services import title_check as title_check_service
+from app.services import topic_import as topic_import_service
 from app.services import topics as topics_service
 
 # UC1.1/AUTH-03 (góp ý GVHD mục 1): chỉ GVHD tạo/sửa/gửi đề tài và kiểm tra
@@ -77,6 +80,20 @@ def create_topic(
         # AISV-02 push-on-write: đề tài vừa giao SV (Đã phân công) được index sau
         # commit (một lần encode) — lần kiểm tra tên kế tiếp đã thấy nó.
         background_tasks.add_task(ai_index.run_ingest_topic, out.id)
+    return out
+
+
+@router.post("/import", response_model=TopicImportResult)
+def import_topics(
+    payload: TopicImport,
+    background_tasks: BackgroundTasks,
+    _user: CurrentUser = Depends(require_role(VaiTro.BO_MON)),
+    db: Session = Depends(get_db),
+) -> TopicImportResult:
+    """Bộ môn import đề tài hàng loạt (phân công GVHD + giao đề tài) cho một đợt."""
+    out = topic_import_service.import_topics(db, payload.dot_do_an_id, payload.noi_dung)
+    for de_tai_id in out.de_tai_ids:
+        background_tasks.add_task(ai_index.run_ingest_topic, de_tai_id)
     return out
 
 

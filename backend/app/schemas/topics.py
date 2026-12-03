@@ -34,6 +34,21 @@ class TopicUpdate(NFCModel):
     sinh_vien_id: int
 
 
+class TopicImport(NFCModel):
+    """Bộ môn import đề tài: mỗi dòng `ma_so_sinh_vien, ma_giang_vien,
+    ten_de_tai[, ma_dinh_huong]` (dấu phẩy, chấm phẩy hoặc Tab)."""
+
+    dot_do_an_id: int
+    noi_dung: str = Field(min_length=1, max_length=500_000)
+
+
+class TopicImportResult(BaseModel):
+    tao: int
+    bo_qua: list[str] = []
+    loi: list[str] = []
+    de_tai_ids: list[int] = []
+
+
 class TopicWithdraw(NFCModel):
     """GVHD/Bộ môn thu hồi đề tài Đã phân công về Nháp; lý do gửi kèm thông báo cho SV."""
 

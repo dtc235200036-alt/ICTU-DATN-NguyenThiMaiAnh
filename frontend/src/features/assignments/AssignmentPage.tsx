@@ -21,12 +21,20 @@ import { getErrorMessage } from '../../api/client'
 import { useLecturers } from '../accounts/api'
 import { useCohorts } from '../cohorts/api'
 import { TRANG_THAI_DE_TAI } from '../topics/constants'
-import { useAssignments, useImportAssignments, useUpdateAssignments } from './api'
-import type { AssignmentFilter, AssignmentResult, AssignmentRow } from './api'
+import { useAssignments, useImportAssignments, useImportTopics, useUpdateAssignments } from './api'
+import type { AssignmentFilter, AssignmentRow } from './api'
 
 const { TextArea } = Input
 
 const CSV_EXAMPLE = 'ma_so_sinh_vien,ma_giang_vien\nDTC235200016,GV001\nDTC235200036,GV001'
+const TOPIC_EXAMPLE =
+  'Dán từ Excel 4 cột: mã SV | mã GV | tên đề tài | mã định hướng (tùy chọn)\nDTC235200016\tGV001\tXây dựng website tìm kiếm phòng trọ\tH01'
+
+type ImportMode = 'phan_cong' | 'de_tai'
+interface ImportOutcome {
+  loi: string[]
+  bo_qua: string[]
+}
 
 /**
  * MH-15/UC0.8: Bộ môn phân công GVHD theo đợt — mỗi SV đúng một GVHD. Đổi
@@ -47,9 +55,9 @@ export default function AssignmentPage() {
   const [pageSize, setPageSize] = useState(20)
   const [selected, setSelected] = useState<number[]>([])
   const [bulkGv, setBulkGv] = useState<number | undefined>(undefined)
-  const [importOpen, setImportOpen] = useState(false)
+  const [importMode, setImportMode] = useState<ImportMode | null>(null)
   const [csvText, setCsvText] = useState('')
-  const [importResult, setImportResult] = useState<AssignmentResult | null>(null)
+  const [importResult, setImportResult] = useState<ImportOutcome | null>(null)
 
   // Mặc định: đợt đang mở mới nhất (cohorts trả mới nhất trước).
   useEffect(() => {
@@ -72,7 +80,9 @@ export default function AssignmentPage() {
         },
   )
   const updateMutation = useUpdateAssignments()
-  const importMutation = useImportAssignments()
+  const importAssignMutation = useImportAssignments()
+  const importTopicMutation = useImportTopics()
+  const importPending = importAssignMutation.isPending || importTopicMutation.isPending
 
   const gvOptions = (lecturers ?? []).map((gv) => ({
     value: gv.id,
@@ -98,16 +108,23 @@ export default function AssignmentPage() {
   const handleImport = async () => {
     if (dotDoAnId === undefined) return
     try {
-      const res = await importMutation.mutateAsync({ dot_do_an_id: dotDoAnId, noi_dung: csvText })
-      setImportResult(res)
-      message.success(`Đã cập nhật ${res.cap_nhat} phân công`)
+      const input = { dot_do_an_id: dotDoAnId, noi_dung: csvText }
+      if (importMode === 'de_tai') {
+        const res = await importTopicMutation.mutateAsync(input)
+        setImportResult(res)
+        message.success(`Đã giao ${res.tao} đề tài, bỏ qua ${res.bo_qua.length} sinh viên đã có đề tài`)
+      } else {
+        const res = await importAssignMutation.mutateAsync(input)
+        setImportResult({ loi: res.loi, bo_qua: [] })
+        message.success(`Đã cập nhật ${res.cap_nhat} phân công`)
+      }
     } catch (err) {
       message.error(getErrorMessage(err))
     }
   }
 
   const closeImport = () => {
-    setImportOpen(false)
+    setImportMode(null)
     setCsvText('')
     setImportResult(null)
   }
@@ -183,8 +200,11 @@ export default function AssignmentPage() {
                 label: `${c.ten_dot} (${c.khoa})`,
               }))}
             />
-            <Button onClick={() => setImportOpen(true)} disabled={dotDoAnId === undefined}>
-              Import CSV
+            <Button onClick={() => setImportMode('phan_cong')} disabled={dotDoAnId === undefined}>
+              Import phân công
+            </Button>
+            <Button onClick={() => setImportMode('de_tai')} disabled={dotDoAnId === undefined}>
+              Import đề tài
             </Button>
           </Space>
         }
@@ -299,8 +319,8 @@ export default function AssignmentPage() {
       </Card>
 
       <Modal
-        open={importOpen}
-        title="Import phân công GVHD từ CSV"
+        open={importMode !== null}
+        title={importMode === 'de_tai' ? 'Import đề tài hàng loạt' : 'Import phân công GVHD từ CSV'}
         onCancel={closeImport}
         width={620}
         footer={[
@@ -311,18 +331,27 @@ export default function AssignmentPage() {
             key="import"
             type="primary"
             disabled={csvText.trim().length === 0}
-            loading={importMutation.isPending}
+            loading={importPending}
             onClick={handleImport}
           >
             Import
           </Button>,
         ]}
       >
-        <p style={{ marginTop: 0 }}>
-          Mỗi dòng <code>ma_so_sinh_vien,ma_giang_vien</code> (dòng tiêu đề tùy chọn), hoặc dán
-          thẳng 2 cột copy từ Excel. Dòng sau
-          ghi đè dòng trước cùng sinh viên; dòng lỗi được liệt kê, các dòng hợp lệ vẫn được lưu.
-        </p>
+        {importMode === 'de_tai' ? (
+          <p style={{ marginTop: 0 }}>
+            Mỗi dòng <code>ma_so_sinh_vien, ma_giang_vien, ten_de_tai, ma_dinh_huong</code> (mã định
+            hướng tùy chọn) — dán thẳng 4 cột copy từ Excel. Mỗi dòng: phân công GVHD cho sinh viên
+            trong đợt đang chọn và giao đề tài (Đã phân công) ngay, sinh viên nhận thông báo. Sinh viên
+            đã có đề tài trong đợt thì bỏ qua. Tối đa 300 dòng mỗi lần.
+          </p>
+        ) : (
+          <p style={{ marginTop: 0 }}>
+            Mỗi dòng <code>ma_so_sinh_vien,ma_giang_vien</code> (dòng tiêu đề tùy chọn), hoặc dán
+            thẳng 2 cột copy từ Excel. Dòng sau
+            ghi đè dòng trước cùng sinh viên; dòng lỗi được liệt kê, các dòng hợp lệ vẫn được lưu.
+          </p>
+        )}
         <Upload
           accept=".csv,.txt"
           maxCount={1}
@@ -338,7 +367,7 @@ export default function AssignmentPage() {
           rows={8}
           value={csvText}
           onChange={(e) => setCsvText(e.target.value)}
-          placeholder={CSV_EXAMPLE}
+          placeholder={importMode === 'de_tai' ? TOPIC_EXAMPLE : CSV_EXAMPLE}
         />
         {importResult && importResult.loi.length > 0 && (
           <Alert
@@ -349,6 +378,21 @@ export default function AssignmentPage() {
             description={
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {importResult.loi.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            }
+          />
+        )}
+        {importResult && importResult.bo_qua.length > 0 && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginTop: 12 }}
+            message={`${importResult.bo_qua.length} sinh viên đã có đề tài — bỏ qua`}
+            description={
+              <ul style={{ margin: 0, paddingLeft: 18, maxHeight: 160, overflowY: 'auto' }}>
+                {importResult.bo_qua.map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>

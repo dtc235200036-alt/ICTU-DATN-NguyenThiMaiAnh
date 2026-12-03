@@ -113,6 +113,24 @@ export function useImportAssignments() {
   })
 }
 
+export interface TopicImportResult {
+  tao: number
+  bo_qua: string[]
+  loi: string[]
+}
+
+// Bộ môn import đề tài hàng loạt: phân công GVHD + giao đề tài trong một lần.
+export function useImportTopics() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { dot_do_an_id: number; noi_dung: string }) => {
+      const { data } = await api.post<TopicImportResult>('/topics/import', input)
+      return data
+    },
+    onSuccess: () => invalidate(queryClient),
+  })
+}
+
 // MH-16: lớp hướng dẫn của GV (mặc định mọi đợt đang mở).
 export function useMyStudents(dotDoAnId?: number, enabled = true) {
   return useQuery({
