@@ -47,6 +47,25 @@ class AccountCreate(NFCModel):
         return _check_mat_khau_byte_length(v)
 
 
+class StudentImport(NFCModel):
+    """Bộ môn import SV: mỗi dòng `ma_so_sinh_vien, ho_ten, lop[, email]`
+    (Tab khi dán từ Excel, hoặc dấu phẩy / chấm phẩy); mật khẩu ban đầu chung."""
+
+    noi_dung: str = Field(min_length=1, max_length=500_000)
+    mat_khau: str = Field(min_length=8, max_length=128)
+
+    @field_validator("mat_khau")
+    @classmethod
+    def _mat_khau_valid(cls, v: str) -> str:
+        return _check_mat_khau_byte_length(v)
+
+
+class StudentImportResult(BaseModel):
+    tao: int
+    bo_qua: int = 0
+    loi: list[str] = []
+
+
 class AccountUpdate(NFCModel):
     """UC0.2: sửa tài khoản SV/GV. mã bất biến sau khi tạo (không có trong đây)."""
 

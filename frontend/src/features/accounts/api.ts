@@ -85,6 +85,27 @@ export function useCreateAccount() {
   })
 }
 
+export interface StudentImportResult {
+  tao: number
+  bo_qua: number
+  loi: string[]
+}
+
+// Bộ môn import SV từ Excel: thêm người chưa có, bỏ qua mã đã có.
+export function useImportStudents() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { noi_dung: string; mat_khau: string }) => {
+      const { data } = await api.post<StudentImportResult>('/accounts/import-sinh-vien', input)
+      return data
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [ACCOUNTS_KEY] })
+      void queryClient.invalidateQueries({ queryKey: ['assignments'] })
+    },
+  })
+}
+
 export function useUpdateAccount() {
   const queryClient = useQueryClient()
   return useMutation({

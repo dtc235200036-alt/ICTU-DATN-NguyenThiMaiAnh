@@ -4,9 +4,10 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.deps import require_role
 from app.core.roles import VaiTro
-from app.schemas.accounts import AccountCreate, AccountOut, AccountUpdate
+from app.schemas.accounts import AccountCreate, AccountOut, AccountUpdate, StudentImport, StudentImportResult
 from app.schemas.common import Page
 from app.services import accounts as accounts_service
+from app.services import student_import
 
 # D-08/UC0.2: toàn bộ router chỉ Bộ môn được gọi — mọi route thừa hưởng
 # require_role(BO_MON) từ đây, không cần khai báo lại từng route.
@@ -32,6 +33,12 @@ def list_accounts(
 @router.post("", response_model=AccountOut, status_code=201)
 def create_account(payload: AccountCreate, db: Session = Depends(get_db)) -> AccountOut:
     return accounts_service.create_account(db, payload)
+
+
+@router.post("/import-sinh-vien", response_model=StudentImportResult)
+def import_students(payload: StudentImport, db: Session = Depends(get_db)) -> StudentImportResult:
+    """Thêm SV chưa có, bỏ qua mã đã có (không sửa tài khoản cũ)."""
+    return student_import.import_students(db, payload.noi_dung, payload.mat_khau)
 
 
 @router.put("/{tai_khoan_id}", response_model=AccountOut)

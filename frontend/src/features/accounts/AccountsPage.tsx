@@ -22,6 +22,7 @@ import {
   useUpdateAccount,
 } from './api'
 import type { AccountOut, VaiTroAccount } from './api'
+import StudentImportModal from './StudentImportModal'
 
 const { Search } = Input
 
@@ -47,6 +48,7 @@ export default function AccountsPage() {
   const [pageSize, setPageSize] = useState(10)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<AccountOut | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const [form] = Form.useForm<FormValues>()
   const datLaiMatKhau = Form.useWatch('dat_lai_mat_khau', form)
 
@@ -213,7 +215,16 @@ export default function AccountsPage() {
             { value: 'locked', label: 'Bị khóa' },
           ]}
         />
-        <Button type="primary" onClick={openCreate} style={{ marginLeft: 'auto' }}>
+        {vaiTro === 'SINH_VIEN' && (
+          <Button onClick={() => setImportOpen(true)} style={{ marginLeft: 'auto' }}>
+            Import sinh viên từ Excel
+          </Button>
+        )}
+        <Button
+          type="primary"
+          onClick={openCreate}
+          style={vaiTro === 'SINH_VIEN' ? undefined : { marginLeft: 'auto' }}
+        >
           Thêm tài khoản
         </Button>
       </div>
@@ -307,6 +318,7 @@ export default function AccountsPage() {
           )}
         </Form>
       </Modal>
+      <StudentImportModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   )
 }
