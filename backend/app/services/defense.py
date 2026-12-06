@@ -598,6 +598,8 @@ def get_committee(db: Session, hoi_dong_id: int) -> CommitteeOut:
                     (TaiLieuDoAn.de_tai_id == latest_sub.c.de_tai_id)
                     & (TaiLieuDoAn.so_phien_ban == latest_sub.c.max_ver),
                 )
+                # số phiên bản đếm riêng theo loại: không lọc thì đề cương ký số cùng số phiên bản lọt vào
+                .where(TaiLieuDoAn.loai == LOAI_BAO_CAO_CUOI)
                 .options(selectinload(TaiLieuDoAn.ket_qua_kiem_tra))
             )
             .scalars()
@@ -690,6 +692,8 @@ def eligible_students(db: Session) -> list[EligibleStudent]:
                     (TaiLieuDoAn.de_tai_id == latest_sub.c.de_tai_id)
                     & (TaiLieuDoAn.so_phien_ban == latest_sub.c.max_ver),
                 )
+                # số phiên bản đếm riêng theo loại: không lọc thì đề cương ký số cùng số phiên bản lọt vào
+                .where(TaiLieuDoAn.loai == LOAI_BAO_CAO_CUOI)
                 .options(selectinload(TaiLieuDoAn.ket_qua_kiem_tra))
             )
             .scalars()

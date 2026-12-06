@@ -385,7 +385,7 @@ function OutlineReviewDetail({
                 </Descriptions>
 
                 <Typography.Title level={5} style={{ marginTop: 20 }}>
-                  Kiểm tra trước khi nộp lên khoa
+                  Kiểm tra trước khi nộp lên Bộ môn
                 </Typography.Title>
                 <CheckList items={detail.kiem_tra_nop} />
 

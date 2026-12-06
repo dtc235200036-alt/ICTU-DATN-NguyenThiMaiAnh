@@ -41,7 +41,7 @@ DEFINITIONS: tuple[_Definition, ...] = (
     _Definition(
         NGUONG_TEN_DE_TAI,
         "Ngưỡng tên đề tài",
-        "Khi đề xuất/đăng ký đề tài, các đề tài và đồ án trong kho có độ tương đồng"
+        "Khi GVHD tạo và giao đề tài, các đề tài và đồ án trong kho có độ tương đồng"
         " ngữ nghĩa về tên từ giá trị này trở lên được liệt kê để cảnh báo.",
         67.80,
     ),

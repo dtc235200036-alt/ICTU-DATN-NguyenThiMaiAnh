@@ -84,6 +84,17 @@ def _source_shares(raw: dict) -> dict[int, float]:
     return shares
 
 
+def _max_share_by_topic(shares: dict[int, float], topic_of: dict[int, int]) -> float:
+    """Tỷ lệ cao nhất theo một đồ án nguồn: cộng các tài liệu (đề cương, báo
+    cáo cuối...) cùng đề tài, vì mỗi câu chỉ gắn với một nguồn nên các phần
+    rời nhau. Khớp với cách MH-14 cộng theo nhãn đồ án (_per_source_share)."""
+    grouped: dict[object, float] = {}
+    for ref_id, share in shares.items():
+        key = topic_of.get(ref_id, ("doc", ref_id))
+        grouped[key] = grouped.get(key, 0.0) + share
+    return round(min(max(grouped.values(), default=0.0), 100.0), 2)
+
+
 # CR-04: hơn một nửa văn bản bị loại như phần mẫu chung -> báo GVHD. Tài
 # liệu tổng hợp ngắn của seed (04-02) bị loại tới 45 % (phần đầu dài so với
 # thân); tài liệu thật dài hơn nhiều nên tỷ lệ thấp hơn.
@@ -328,6 +339,17 @@ def run(ket_qua_id: int, upload_text: str | None = None) -> None:
             )
         )
         shares = _source_shares(raw)
+        topic_of = (
+            dict(
+                task_db.execute(
+                    select(TaiLieuDoAn.id, TaiLieuDoAn.de_tai_id).where(
+                        TaiLieuDoAn.id.in_(list(shares))
+                    )
+                ).all()
+            )
+            if shares
+            else {}
+        )
         for item in raw.get("chi_tiet", []):
             # /check-document so khớp trong không gian DOCUMENT (§3.3.5); một
             # item mang "loai" tường minh (ARCHIVE) được tôn trọng (WR-06).
@@ -358,7 +380,7 @@ def run(ket_qua_id: int, upload_text: str | None = None) -> None:
             .values(
                 trang_thai=HOAN_TAT,
                 ty_le_tong=_pct(raw.get("ty_le_tong", 0.0)),
-                ty_le_nguon_cao_nhat=max(shares.values(), default=0.0),
+                ty_le_nguon_cao_nhat=_max_share_by_topic(shares, topic_of),
                 # CR-04: phạm vi thực sự được so sánh (AI thật; bộ giả lập
                 # không lọc mẫu chung nên để trống).
                 so_doan=_optional_int(raw.get("so_doan")),

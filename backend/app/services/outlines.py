@@ -426,6 +426,8 @@ def list_outlines(
                     (TaiLieuDoAn.de_cuong_id == latest_sub.c.de_cuong_id)
                     & (TaiLieuDoAn.so_phien_ban == latest_sub.c.max_ver),
                 )
+                # số phiên bản đếm riêng theo loại: bản ký số cùng de_cuong_id không được lọt vào
+                .where(TaiLieuDoAn.loai == LOAI_DE_CUONG)
                 .options(selectinload(TaiLieuDoAn.ket_qua_kiem_tra))
             )
             .scalars()
