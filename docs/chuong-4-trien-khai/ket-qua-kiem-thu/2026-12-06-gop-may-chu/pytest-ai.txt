@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-8.4.2, pluggy-1.6.0 -- <ban-sao>/ai-service/.venv/bin/python
+rootdir: <ban-sao>/ai-service
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1
+collecting ... collected 36 items
+
+tests/test_document_path.py::test_boilerplate_and_sentences PASSED       [  2%]
+tests/test_document_path.py::test_section_headings_cannot_hide_chapters PASSED [  5%]
+tests/test_document_path.py::test_spaced_dot_leaders_and_cover_values PASSED [  8%]
+tests/test_document_path.py::test_chunking_is_linear_on_adversarial_text PASSED [ 11%]
+tests/test_document_path.py::test_check_document_signals_exclusion_replace PASSED [ 13%]
+tests/test_document_path.py::test_passage_labels_nguyen_van_sua_nhe_ngu_nghia PASSED [ 16%]
+tests/test_document_path.py::test_check_then_ingest_reuses_vectors PASSED [ 19%]
+tests/test_document_path.py::test_cover_label_prefix_cannot_hide_paragraph PASSED [ 22%]
+tests/test_fingerprint.py::test_winnowing_guarantee_shared_run_of_t_syllables PASSED [ 25%]
+tests/test_fingerprint.py::test_coverage_exact_edit_partial_short PASSED [ 27%]
+tests/test_fingerprint.py::test_index_match_excludes_refs_and_common_kgrams PASSED [ 30%]
+tests/test_fingerprint.py::test_same_group_counts_once PASSED            [ 33%]
+tests/test_fingerprint.py::test_merged_sentences_of_one_source_scored_against_source PASSED [ 36%]
+tests/test_fingerprint.py::test_short_fragments_of_one_source_stay_low PASSED [ 38%]
+tests/test_fingerprint.py::test_adjacent_fragments_of_different_sentences_do_not_stitch PASSED [ 41%]
+tests/test_fingerprint.py::test_partial_and_edited_copies_are_flagged PASSED [ 44%]
+tests/test_fingerprint.py::test_common_template_sentence_and_group_update PASSED [ 47%]
+tests/test_fingerprint.py::test_ingest_rejects_bad_group PASSED          [ 50%]
+tests/test_fingerprint.py::test_documented_coverage_examples_k6 PASSED   [ 52%]
+tests/test_fingerprint.py::test_invisible_chars_and_tone_style_do_not_break_fingerprint PASSED [ 55%]
+tests/test_fingerprint.py::test_cyrillic_homoglyphs_do_not_break_fingerprint PASSED [ 58%]
+tests/test_obfuscate.py::test_nguyen_van_giu_nguyen PASSED               [ 61%]
+tests/test_obfuscate.py::test_dao_cau_doi_thu_tu_giu_tap_cau PASSED      [ 63%]
+tests/test_obfuscate.py::test_gop_cau_giam_va_tach_cau_tang_so_cau PASSED [ 66%]
+tests/test_obfuscate.py::test_sua_nhe_doi_vai_tu_giu_phan_lon PASSED     [ 69%]
+tests/test_obfuscate.py::test_xao_tron_giu_phan_lon_tui_tu PASSED        [ 72%]
+tests/test_pan_eval_smoke.py::test_dinh_vi_cau_bi_so_trang_va_header_cat_ngang PASSED [ 75%]
+tests/test_pan_eval_smoke.py::test_ca_nguyen_van_duoc_dinh_vi PASSED     [ 77%]
+tests/test_pan_metrics.py::test_phat_hien_hoan_hao PASSED                [ 80%]
+tests/test_pan_metrics.py::test_hai_nua_cho_mot_ca PASSED                [ 83%]
+tests/test_pan_metrics.py::test_phu_mot_nua_ca PASSED                    [ 86%]
+tests/test_pan_metrics.py::test_sai_tai_lieu_nguon_khong_duoc_tinh PASSED [ 88%]
+tests/test_pan_metrics.py::test_khong_co_phat_hien PASSED                [ 91%]
+tests/test_schema_erd.py::test_migrated_columns_match_erd PASSED         [ 94%]
+tests/test_title_path.py::test_api_key_guards_every_route_but_health PASSED [ 97%]
+tests/test_title_path.py::test_title_ingest_check_restart PASSED         [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <ban-sao>/ai-service/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 36 passed, 1 warning in 4.93s =========================

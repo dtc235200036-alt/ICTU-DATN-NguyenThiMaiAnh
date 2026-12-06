@@ -34,7 +34,7 @@ Dịch vụ AI cảnh báo trùng lặp dựa trên năm ngưỡng: ngưỡng t�
 | Tài liệu (theo đồ án nguồn) (`nguong_tai_lieu`) | 10.4 | Trung điểm (tách hoàn toàn) | 1.0000 | 10 / 7 | 20.79 | 0.00 | (0.00; 20.79] | 1.000 / 0.000 |
 | Tài liệu (tổng mọi nguồn) (`nguong_tong_tai_lieu`) | 14.8 | Trung điểm (tách hoàn toàn) | 1.0000 | 10 / 7 | 21.23 | 8.41 | (8.41; 21.23] | 1.000 / 0.000 |
 
-Vân tay: **k = 6** âm tiết (AUC nguyên văn trên tập hiệu chỉnh: k = 3: 0.9859, k = 4: 0.9962, k = 5: 0.9969, k = 6: 0.9974), cửa sổ winnowing w = 4, đoạn chung tối thiểu t = 9 âm tiết, cụm phổ biến khi có ở ≥ 4 đề tài.
+Vân tay: **k = 6** âm tiết (AUC nguyên văn trên tập hiệu chỉnh: k = 3: 0.9854, k = 4: 0.9962, k = 5: 0.9969, k = 6: 0.9974), cửa sổ winnowing w = 4, đoạn chung tối thiểu t = 9 âm tiết, cụm phổ biến khi có ở ≥ 4 đề tài.
 Số câu B của tập hiệu chỉnh theo nhãn: chép nguyên văn 183, diễn đạt lại 222, tự viết 1064, không khớp đoạn nội dung nào 0.
 
 ### Kết quả kiểm chứng theo cặp tài liệu (ngưỡng cố định)

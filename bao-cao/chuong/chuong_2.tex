@@ -240,7 +240,7 @@ NFR-05 & Bảo mật & Dịch vụ AI không có đường dẫn công khai qua 
 \hline
 NFR-06 & Bảo mật & Toàn bộ truy cập qua HTTPS, yêu cầu HTTP được chuyển hướng 301; chỉ cho phép TLS 1.2 và TLS 1.3. \\
 \hline
-NFR-07 & Phân quyền & Mọi API yêu cầu token hợp lệ và khai báo vai trò được phép, trừ các đường dẫn công khai: đăng nhập, làm mới phiên, đăng xuất, kiểm tra trạng thái dịch vụ và tài liệu OpenAPI (\path{/api/docs}, \path{/api/openapi.json}); sai vai trò trả mã 403; dữ liệu ngoài phạm vi của người dùng bị từ chối. \\
+NFR-07 & Phân quyền & Mọi API yêu cầu token hợp lệ và khai báo vai trò được phép, trừ các đường dẫn công khai: đăng nhập, làm mới phiên, đăng xuất, kiểm tra trạng thái dịch vụ và tài liệu OpenAPI (\path{/api/docs}, \path{/api/openapi.json}; tắt ở môi trường production); sai vai trò trả mã 403; dữ liệu ngoài phạm vi của người dùng bị từ chối. \\
 \hline
 NFR-08 & Phân quyền & Tài khoản bị khóa không đăng nhập được và mất quyền ngay với token đang có. \\
 \hline

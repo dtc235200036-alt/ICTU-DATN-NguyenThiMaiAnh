@@ -1,13 +1,13 @@
 # Bảng ca kiểm thử chức năng
 
-Chạy ngày 06/12/2026 trên một stack Docker Compose riêng (project `ntmac4`, cổng 18080/18443) dựng từ commit `5ab731c` cùng các sửa đổi chưa commit, liệt kê trong [2026-12-06/README.md](2026-12-06/README.md). Dữ liệu là dữ liệu hư cấu sinh bởi `seed-data/gen_seed.py`.
+Chạy ngày 06/12/2026 trên một stack Docker Compose riêng (project `ntmac4`, cổng 18080/18443) dựng từ nhánh `sua-theo-nhan-xet-1` đã gộp các sửa tay trên máy chủ, liệt kê trong [2026-12-06-gop-may-chu/README.md](2026-12-06-gop-may-chu/README.md) (lần chạy trước trong ngày: [2026-12-06/](2026-12-06/README.md)). Dữ liệu là dữ liệu hư cấu sinh bởi `seed-data/gen_seed.py`.
 
 Mỗi ca dưới đây ứng với một kiểm tra tự động có thật trong mã nguồn. Cột **Nguồn** chỉ đúng nơi đặt kiểm tra đó:
 
 - `tệp::hàm` là một test pytest, trong `backend/tests/` hoặc `ai-service/tests/`;
 - `script:dòng` là dòng `ok "…"` của một script E2E trong `deploy/`.
 
-Cột **Kết quả thực tế** lấy từ lần chạy `bash deploy/verify-all.sh --report` ngày 06/12/2026, lần chạy cuối bắt đầu 15:48:23Z, đạt 14/14 bước và từ danh sách pytest đầy đủ trong [2026-12-06/pytest-backend.txt](2026-12-06/pytest-backend.txt) và [2026-12-06/pytest-ai.txt](2026-12-06/pytest-ai.txt).
+Cột **Kết quả thực tế** lấy từ lần chạy `bash deploy/verify-all.sh --report` ngày 06/12/2026, lần chạy cuối bắt đầu 16:47:06Z, đạt 14/14 bước trong 260 giây, và từ danh sách pytest đầy đủ (103 ca Web API, 36 ca dịch vụ AI) trong [2026-12-06-gop-may-chu/pytest-backend.txt](2026-12-06-gop-may-chu/pytest-backend.txt) và [2026-12-06-gop-may-chu/pytest-ai.txt](2026-12-06-gop-may-chu/pytest-ai.txt).
 
 | Mã ca | UC | Mô tả | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Nguồn |
 |---|---|---|---|---|---|---|
@@ -78,10 +78,10 @@ Ghi chú về TC03: NFR-01 trong báo cáo đã được sửa thành "8 ký t�
 
 ## Đo lại hiệu năng ngày 06/12/2026 (cho Bảng 4.8 / NFR)
 
-Số đo lấy từ lần chạy cuối (15:48:23Z), trên mã đã có mọi sửa đổi trong ngày; kho đã được đánh chỉ mục lại theo chuẩn hóa mới. Môi trường đo:
+Số đo lấy từ lần chạy cuối (16:47:06Z), trên mã đã gộp các sửa tay từ máy chủ; stack được dựng mới và nạp kho lại từ đầu. Môi trường đo:
 
 - stack `ntmac4` trên máy phát triển: AMD Ryzen 7 7735HS, 16 luồng, 25,9 GiB RAM, Ubuntu 26.04;
-- kho gồm 308 vector tiêu đề và 2 991 đoạn tài liệu;
+- kho gồm 300 vector tiêu đề và 2 208 đoạn tài liệu;
 - mô hình `bkai-foundation-models/vietnamese-bi-encoder`, chạy trên CPU;
 - thời gian đo bằng `curl time_total` từ chính máy chủ.
 
@@ -98,15 +98,15 @@ Mã NFR dưới đây dùng theo chương 2 của báo cáo. Trong `verify-all.s
 
 | Chỉ tiêu | Lệnh | n | Kết quả | Ngưỡng |
 |---|---|---:|---|---|
-| NFR-09: kiểm tra tên đề tài, gọi thẳng dịch vụ AI trong mạng nội bộ (`verify-all` NFR-08) | `bash deploy/ai-nfr.sh` (bước 9 của `verify-all.sh`) | 20 | P50 0,056 s; P95 0,062 s; max 0,069 s | P95 ≤ 5 s |
-| NFR-09: kiểm tra tên đề tài qua Apache HTTPS → Web API → AI (`verify-all` NFR-08) | `bash deploy/nfr-he-thong.sh` (bước 10) | 20 | P50 0,068 s; P95 0,082 s; max 0,096 s; 0 lỗi | P95 ≤ 5 s |
-| NFR-09: như trên, đủ 80 truy vấn trong `seed-data/truy-van-ten-de-tai.csv`, đo hai lượt | vòng `curl` ở cuối mục này | 80 × 2 | Lượt 1: P50 0,073 s; P95 0,085 s; max 0,093 s. Lượt 2: P50 0,071 s; P95 0,086 s; max 0,105 s. 0 lỗi | P95 ≤ 5 s |
-| NFR-10: nộp đề cương đến khi kiểm tra Hoàn tất, qua HTTPS (`verify-all` NFR-09) | `bash deploy/ai-nfr.sh` | 20 tệp | P50 1,69 s; P95 4,15 s; max 4,15 s; 20/20 Hoàn tất | P95 ≤ 30 s |
-| NFR-10: báo cáo dài 350 000 ký tự (2 333 đoạn) | `bash deploy/ai-nfr.sh` | 1 | 58,38 s, trong timeout 111,5 s của Web API. Năm lần kiểm tra tên chen giữa mất 564–1 021 ms | hoàn tất trong timeout; kiểm tra tên < 4 s |
-| NFR-11: API nộp trả 202 (`verify-all` NFR-10) | `bash deploy/ai-nfr.sh` | 20 | P95 0,072 s; max 0,090 s | ≤ 2 s |
-| NFR-12: tra cứu kho / danh sách đề tài | `bash deploy/nfr-he-thong.sh` | 20 + 20 | Kho: P95 0,015 s, max 0,015 s. Đề tài: P95 0,017 s, max 0,017 s | P95 ≤ 1 s |
+| NFR-09: kiểm tra tên đề tài, gọi thẳng dịch vụ AI trong mạng nội bộ (`verify-all` NFR-08) | `bash deploy/ai-nfr.sh` (bước 9 của `verify-all.sh`) | 20 | P50 0,049 s; P95 0,057 s; max 0,064 s | P95 ≤ 5 s |
+| NFR-09: kiểm tra tên đề tài qua Apache HTTPS → Web API → AI (`verify-all` NFR-08) | `bash deploy/nfr-he-thong.sh` (bước 10) | 20 | P50 0,071 s; P95 0,082 s; max 0,083 s; 0 lỗi | P95 ≤ 5 s |
+| NFR-09: như trên, đủ 80 truy vấn trong `seed-data/truy-van-ten-de-tai.csv`, đo hai lượt | vòng `curl` ở cuối mục này | 80 × 2 | Lượt 1: P50 0,066 s; P95 0,081 s; max 0,093 s. Lượt 2: P50 0,065 s; P95 0,077 s; max 0,084 s. 0 lỗi | P95 ≤ 5 s |
+| NFR-10: nộp đề cương đến khi kiểm tra Hoàn tất, qua HTTPS (`verify-all` NFR-09) | `bash deploy/ai-nfr.sh` | 20 tệp | P50 1,70 s; P95 4,14 s; max 4,15 s; 20/20 Hoàn tất | P95 ≤ 30 s |
+| NFR-10: báo cáo dài 350 000 ký tự (2 336 đoạn) | `bash deploy/ai-nfr.sh` | 1 | 57,91 s, trong timeout 111,5 s của Web API. Năm lần kiểm tra tên chen giữa mất 146–760 ms | hoàn tất trong timeout; kiểm tra tên < 4 s |
+| NFR-11: API nộp trả 202 (`verify-all` NFR-10) | `bash deploy/ai-nfr.sh` | 20 | P95 0,078 s; max 0,078 s | ≤ 2 s |
+| NFR-12: tra cứu kho / danh sách đề tài | `bash deploy/nfr-he-thong.sh` | 20 + 20 | Kho: P95 0,021 s, max 0,024 s. Đề tài: P95 0,018 s, max 0,018 s | P95 ≤ 1 s |
 | NFR-13: thêm 1 bản ghi kho thì mã hóa đúng 1 lần (`verify-all` NFR-11) | `bash deploy/ai-nfr.sh` | 1 | `encode_calls` tăng 1 | +1 |
-| Bộ nhớ đỉnh của container AI trong vòng đo NFR-10 | `bash deploy/ai-nfr.sh` | — | 896 MiB / giới hạn 2 048 MiB, không bị OOM | ≤ 2 048 MiB |
+| Bộ nhớ đỉnh của container AI trong vòng đo NFR-10 | `bash deploy/ai-nfr.sh` | — | 766 MiB / giới hạn 2 048 MiB, không bị OOM | ≤ 2 048 MiB |
 
 Vòng `curl` đo 80 truy vấn:
 
