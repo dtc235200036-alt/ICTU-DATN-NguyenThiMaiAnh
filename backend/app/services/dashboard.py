@@ -228,10 +228,14 @@ def get_gv_dashboard(db: Session, user: CurrentUser) -> GvDashboardOut:
         .select_from(DeTai)
         .where(DeTai.giang_vien_id == gv_id)
         .where(DeTai.trang_thai == DA_PHAN_CONG)
+        .where(DeTai.sinh_vien_id.is_not(None))
     ).scalar_one()
 
     so_de_tai = db.execute(
-        select(func.count()).select_from(DeTai).where(DeTai.giang_vien_id == gv_id)
+        select(func.count())
+        .select_from(DeTai)
+        .where(DeTai.giang_vien_id == gv_id)
+        .where(DeTai.sinh_vien_id.is_not(None))
     ).scalar_one()
 
     # UC0.8: sĩ số lớp hướng dẫn trong các đợt đang mở (Bộ môn phân công).

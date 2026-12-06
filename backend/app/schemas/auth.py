@@ -31,3 +31,15 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     nguoi_dung: NguoiDung
+
+
+class ChangePasswordRequest(NFCModel):
+    mat_khau_cu: str = Field(min_length=1, max_length=128)
+    mat_khau_moi: str = Field(min_length=8, max_length=128)
+
+    @field_validator("mat_khau_cu", "mat_khau_moi")
+    @classmethod
+    def _pw_byte_length(cls, v: str) -> str:
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Mật khẩu vượt quá 72 byte")
+        return v

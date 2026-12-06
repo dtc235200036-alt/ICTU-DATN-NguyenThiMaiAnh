@@ -86,7 +86,8 @@ class TaiLieuDoAn(Base):
     thoi_diem_nop: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     # D-03/Pitfall 3 (03-RESEARCH.md): cột bổ sung ngoài §3.2.3 gốc — đã ghi
     # ngược lại erd.puml/lop-thuc-the.puml/02-thiet-ke-csdl.md cùng migration 0006.
-    noi_dung_trich_xuat: Mapped[str | None] = mapped_column(LONGTEXT)
+    # deferred=True để các truy vấn danh sách/download không kéo cột LONGTEXT vào RAM.
+    noi_dung_trich_xuat: Mapped[str | None] = mapped_column(LONGTEXT, deferred=True)
     trich_xuat_loi: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="0")
     # WR-06 (04-REVIEW, 0014): lần ingest DOCUMENT thành công gần nhất vào chỉ
     # mục AI; NULL = chưa vào chỉ mục (được thử lại, đếm trên dashboard Bộ môn).

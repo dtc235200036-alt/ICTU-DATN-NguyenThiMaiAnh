@@ -517,6 +517,7 @@ def list_students(db: Session, user: CurrentUser) -> list[StudentProgressItem]:
             .outerjoin(SinhVien, SinhVien.id == DeTai.sinh_vien_id)
             .where(DeTai.giang_vien_id == user.giang_vien_id)
             .where(DeTai.trang_thai == DA_PHAN_CONG)
+            .where(DeTai.sinh_vien_id.is_not(None))
             .options(selectinload(DeTai.sinh_vien))
             .order_by(SinhVien.ma_so_sinh_vien, DeTai.id)
         )

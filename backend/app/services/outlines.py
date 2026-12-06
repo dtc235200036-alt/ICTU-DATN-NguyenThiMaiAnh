@@ -2,8 +2,9 @@
 (GVHD_DA_DUYET) hoặc yêu cầu sửa (YEU_CAU_SUA), GVHD nộp lên Bộ môn
 (CHO_BO_MON_DUYET), Lãnh đạo bộ môn phê duyệt kèm bản PDF đã ký (DA_DUYET —
 trạng thái cuối) hoặc trả lại (YEU_CAU_SUA); xem chi tiết/lịch sử."""
-import io
+import tempfile
 import zipfile
+from pathlib import Path
 
 from fastapi import HTTPException
 from sqlalchemy import exists, func, or_, select, update
@@ -350,6 +351,7 @@ def _scoped_outline_stmt(user: CurrentUser, dot_do_an_id: int | None, q: str | N
         select(DeTai, DeCuong)
         .outerjoin(DeCuong, DeCuong.de_tai_id == DeTai.id)
         .where(DeTai.trang_thai == DA_PHAN_CONG)
+        .where(DeTai.sinh_vien_id.is_not(None))
     )
     # IN-03: tài khoản thiếu hồ sơ -> -1 (không khớp gì), không bao giờ `IS NULL`.
     if user.vai_tro == VaiTro.SINH_VIEN:
@@ -858,9 +860,10 @@ def bo_mon_return(db: Session, user: CurrentUser, de_tai_id: int, nhan_xet: str)
     return get_detail(db, user, de_tai_id)
 
 
-def export_signed_zip(db: Session, dot_do_an_id: int) -> tuple[str, bytes]:
+def export_signed_zip(db: Session, dot_do_an_id: int) -> tuple[str, Path]:
     """Thư mục đề cương đã ký của một đợt (bản phê duyệt mới nhất mỗi đề tài),
-    nén ZIP để nộp về khoa."""
+    ghi trực tiếp ra file tạm trên đĩa (ZIP_STORED vì PDF đã nén sẵn) để tránh
+    OOM RAM khi đợt có nhiều đề tài."""
     cohort = db.get(DotDoAn, dot_do_an_id)
     if cohort is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy đợt đồ án")
@@ -884,21 +887,29 @@ def export_signed_zip(db: Session, dot_do_an_id: int) -> tuple[str, bytes]:
         .scalars()
         .all()
     )
-    buf = io.BytesIO()
-    used: set[str] = set()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for row in rows:
-            doc = row.tai_lieu_ky_so
-            path = documents.storage_path(doc.ten_luu_tru)
-            if not path.exists():
-                continue
-            name = doc.ten_goc
-            stem, dot, ext = name.rpartition(".")
-            n = 2
-            while name in used:
-                name = f"{stem} ({n}){dot}{ext}" if dot else f"{name} ({n})"
-                n += 1
-            used.add(name)
-            zf.write(path, arcname=name)
+    tmp = tempfile.NamedTemporaryFile(prefix="ntma-signed-", suffix=".zip", delete=False)
+    tmp_path = Path(tmp.name)
+    tmp.close()
+    try:
+        used: set[str] = set()
+        with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_STORED) as zf:
+            for row in rows:
+                doc = row.tai_lieu_ky_so
+                if doc is None:
+                    continue
+                path = documents.storage_path(doc.ten_luu_tru)
+                if not path.exists():
+                    continue
+                name = doc.ten_goc
+                stem, dot, ext = name.rpartition(".")
+                n = 2
+                while name in used:
+                    name = f"{stem} ({n}){dot}{ext}" if dot else f"{name} ({n})"
+                    n += 1
+                used.add(name)
+                zf.write(path, arcname=name)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
     ten_zip = f"de-cuong-ky-so-dot-{cohort.id}.zip"
-    return ten_zip, buf.getvalue()
+    return ten_zip, tmp_path

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.embedding import Encoder
 from app.fingerprint import sentence_kgrams
-from app.index import TAI_LIEU, TIEU_DE, ChunkRow, CorpusIndex, partition_of
+from app.index import TAI_LIEU, TIEU_DE, ChunkRow, CorpusIndex, group_key, partition_of
 from app.models import (
     LOAI_ARCHIVE,
     LOAI_DOCUMENT,
@@ -408,6 +408,8 @@ class ChunkScore:
     verb_text: str | None
     verb_thu_tu: int | None
     verb_score: float
+    sem_group: int | None = None
+    verb_group: int | None = None
 
 
 @dataclass(frozen=True)
@@ -503,6 +505,8 @@ def score_document(
                 verb_text=verb_row.noi_dung if verb_row else None,
                 verb_thu_tu=verb_row.thu_tu if verb_row else None,
                 verb_score=verb_score,
+                sem_group=group_key(sem_row.ma_nguon, sem_row.nhom) if sem_row else None,
+                verb_group=group_key(verb_row.ma_nguon, verb_row.nhom) if verb_row else None,
             )
         )
     return DocumentScores(out, removed, ty_le_loai_tru)
@@ -513,6 +517,15 @@ def _weighted(values: list[tuple[float, int]]) -> float:
     if total == 0:
         return 0.0
     return round(100 * sum(v * w for v, w in values) / total, 2)
+
+
+def _flag_group(flag: tuple[ChunkScore, str, int, tuple[int, str], float]) -> int:
+    """Khóa nhóm đề tài của một câu bị gắn cờ (nhom nếu có, fallback -ref_id)
+    để chép xen kẽ giữa nhiều phiên bản / đề cương + báo cáo cùng 1 đồ án không
+    bị đứt chuỗi min_run hoặc bị chia nhỏ tỷ lệ trùng."""
+    c, sig, ref, _, _ = flag
+    grp = c.verb_group if sig == NGUYEN_VAN else c.sem_group
+    return grp if grp is not None else -int(ref)
 
 
 def flag_chunks(
@@ -533,14 +546,15 @@ def flag_chunks(
         else:
             flags.append(None)
 
-    # Bỏ cờ NGU_NGHIA đứng lẻ (chuỗi cùng nguồn ngắn hơn min_run_ngu_nghia).
+    # Bỏ cờ NGU_NGHIA đứng lẻ (chuỗi cùng nhóm đề tài ngắn hơn min_run_ngu_nghia).
     i = 0
     while i < len(flags):
         if flags[i] is None:
             i += 1
             continue
+        grp_i = _flag_group(flags[i])
         j = i
-        while j + 1 < len(flags) and flags[j + 1] is not None and flags[j + 1][2] == flags[i][2]:
+        while j + 1 < len(flags) and flags[j + 1] is not None and _flag_group(flags[j + 1]) == grp_i:
             j += 1
         if j - i + 1 < min_run_ngu_nghia:
             for k in range(i, j + 1):
@@ -586,12 +600,27 @@ def check_document(
     flags = flag_chunks(chunks, nguong_doan, nguong_nguyen_van, min_run_ngu_nghia)
 
     flagged_chars = sum(f[0].n_chars for f in flags if f)
-    per_ref: dict[int, int] = {}
+    # Gom tỷ lệ theo nhóm đề tài (nhom) để tránh tách vụn khi trùng nhiều phiên bản
+    # cùng một đồ án; chọn ref_id đóng góp nhiều ký tự nhất trong nhóm làm đại diện.
+    per_group_chars: dict[int, int] = {}
+    per_group_refs: dict[int, dict[int, int]] = {}
     for f in flags:
         if f:
-            per_ref[f[2]] = per_ref.get(f[2], 0) + f[0].n_chars
+            grp = _flag_group(f)
+            per_group_chars[grp] = per_group_chars.get(grp, 0) + f[0].n_chars
+            ref_counts = per_group_refs.setdefault(grp, {})
+            ref_counts[f[2]] = ref_counts.get(f[2], 0) + f[0].n_chars
+
+    grouped_matches: list[dict] = []
+    for grp, total_n in per_group_chars.items():
+        best_ref = min(
+            per_group_refs[grp].items(),
+            key=lambda kv: (-kv[1], kv[0]),
+        )[0]
+        grouped_matches.append({"ref_id": best_ref, "ty_le": round(100 * total_n / total_chars, 2)})
+
     do_an_trung = sorted(
-        ({"ref_id": ref, "ty_le": round(100 * n / total_chars, 2)} for ref, n in per_ref.items()),
+        grouped_matches,
         key=lambda d: (-d["ty_le"], d["ref_id"]),
     )[:top_k]
 
@@ -601,7 +630,7 @@ def check_document(
         if f is None:
             prev = None
             continue
-        if prev is not None and prev[2] == f[2] and len(runs[-1]) < MAX_PASSAGE_SENTENCES:
+        if prev is not None and _flag_group(prev) == _flag_group(f) and len(runs[-1]) < MAX_PASSAGE_SENTENCES:
             runs[-1].append(f)
         else:
             runs.append([f])
@@ -610,12 +639,16 @@ def check_document(
     chi_tiet = []
     for run in runs:
         first, last = run[0][0].vi_tri, run[-1][0].vi_tri
-        sources = sorted({src for _, _, _, src, _ in run}, key=lambda s: s[0])
+        sources = sorted({(ref, src[0], src[1]) for _, _, ref, src, _ in run}, key=lambda s: (s[0], s[1]))
+        run_ref_chars: dict[int, int] = {}
+        for c, _, ref, _, _ in run:
+            run_ref_chars[ref] = run_ref_chars.get(ref, 0) + c.n_chars
+        primary_ref = min(run_ref_chars.items(), key=lambda kv: (-kv[1], kv[0]))[0]
         run_chars = sum(c.n_chars for c, *_ in run)
         verbatim_chars = sum(c.n_chars for c, sig, *_ in run if sig == NGUYEN_VAN)
         diem_nguyen_van = _weighted([(c.verb_score, c.n_chars) for c, *_ in run])
         doan_nguon = " ".join(c.text for c, *_ in run)
-        doan_trung = " ".join(text for _, text in sources)
+        doan_trung = " ".join(text for _, _, text in sources)
         if 2 * verbatim_chars < run_chars:
             tin_hieu = NGU_NGHIA
         elif _ty_le_khop_chu(doan_nguon, doan_trung) < NGUONG_SUA_NHE:
@@ -624,7 +657,7 @@ def check_document(
             tin_hieu = NGUYEN_VAN
         chi_tiet.append(
             {
-                "ref_id": run[0][2],
+                "ref_id": primary_ref,
                 "doan_nguon": doan_nguon,
                 "doan_trung": doan_trung,
                 "vi_tri": f"Câu {first}" if first == last else f"Câu {first}–{last}",

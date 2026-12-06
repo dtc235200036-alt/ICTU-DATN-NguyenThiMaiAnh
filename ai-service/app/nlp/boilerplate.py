@@ -205,7 +205,7 @@ def strip_boilerplate(text: str) -> StripResult:
             title_cont = 0
         # Tên đề tài có thể dài hơn dòng nhãn; trần 40 âm tiết chặn việc giấu
         # cả đoạn sau "Đề tài:".
-        if n_syl <= 40 and _COVER_TITLE_RE.match(key):
+        if n_syl <= 40 and _COVER_TITLE_RE.match(key) and (body_first is None or idx < body_first):
             title_cont = _COVER_TITLE_MAX_CONT
             removed += 1
             removed_chars += len(line)

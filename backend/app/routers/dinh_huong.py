@@ -165,7 +165,7 @@ def upload_tep_mo_ta(
     # thay vì được đọc và trích xuất văn bản vô ích.
     if Path(file.filename or "").suffix.lower() != ".pdf":
         raise HTTPException(status_code=422, detail=_NOT_PDF_DETAIL)
-    vf = documents.read_and_validate(file)
+    vf = documents.read_and_validate(file, extract=False)
 
     item = _get_for_update_or_404(db, dinh_huong_id)
     ten_luu_tru_cu = item.tep_ten_luu_tru

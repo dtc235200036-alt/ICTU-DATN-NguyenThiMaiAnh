@@ -454,7 +454,7 @@ def withdraw_topic(db: Session, user: CurrentUser, topic_id: int, ly_do: str | N
         topic.trang_thai = NHAP
         nguoi = "Bộ môn" if user.vai_tro == VaiTro.BO_MON else f"GVHD {_gv_label(topic.giang_vien)}"
         noi_dung = f"{nguoi} đã thu hồi đề tài '{topic.ten_de_tai}'" + (f". Lý do: {ly_do}" if ly_do else "")
-        nguoi_nhan = [topic.sinh_vien.tai_khoan_id]
+        nguoi_nhan = [topic.sinh_vien.tai_khoan_id] if topic.sinh_vien is not None else []
         if user.vai_tro == VaiTro.BO_MON and topic.giang_vien is not None:
             nguoi_nhan.append(topic.giang_vien.tai_khoan_id)
         for tai_khoan_id in nguoi_nhan:

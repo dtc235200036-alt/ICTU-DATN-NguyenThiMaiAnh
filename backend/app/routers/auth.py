@@ -12,12 +12,13 @@ from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
+    hash_password,
     verify_password,
     verify_password_dummy,
 )
 from app.core.throttle import login_throttle
 from app.models.tai_khoan import TaiKhoan
-from app.schemas.auth import LoginRequest, NguoiDung, TokenResponse
+from app.schemas.auth import ChangePasswordRequest, LoginRequest, NguoiDung, TokenResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -103,11 +104,14 @@ def login(
         login_throttle.record_failure(ip, payload.dang_nhap)
         raise HTTPException(status_code=401, detail=_LOGIN_FAIL_DETAIL)
 
+    if login_throttle.is_account_blocked(ip, account.id):
+        raise HTTPException(status_code=429, detail=_TOO_MANY_ATTEMPTS_DETAIL)
+
     if not verify_password(payload.mat_khau, account.mat_khau_bam) or account.bi_khoa:
-        login_throttle.record_failure(ip, payload.dang_nhap)
+        login_throttle.record_failure(ip, payload.dang_nhap, account_id=account.id)
         raise HTTPException(status_code=401, detail=_LOGIN_FAIL_DETAIL)
 
-    login_throttle.reset(ip, payload.dang_nhap)
+    login_throttle.reset(ip, payload.dang_nhap, account_id=account.id)
 
     access_token = create_access_token(account.id, account.vai_tro, account.phien_ban_token)
     _set_refresh_cookie(response, settings, account.id, account.phien_ban_token)
@@ -175,16 +179,50 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
         try:
             payload = decode_token(cookie_value, expected_typ="refresh")
             account_id = int(payload["sub"])
-        except (InvalidToken, KeyError, ValueError):
+            token_version = int(payload["tv"])
+        except (InvalidToken, KeyError, ValueError, TypeError):
             account_id = None
-        if account_id is not None:
+            token_version = None
+        if account_id is not None and token_version is not None:
+            # Chỉ tăng phien_ban_token nếu refresh token khớp phiên bản hiện tại (chống dùng token cũ đá phiên mới)
             db.execute(
                 update(TaiKhoan)
-                .where(TaiKhoan.id == account_id)
+                .where(TaiKhoan.id == account_id, TaiKhoan.phien_ban_token == token_version)
                 .values(phien_ban_token=TaiKhoan.phien_ban_token + 1)
             )
             db.commit()
     _delete_refresh_cookie(response, settings)
+
+
+@router.post("/change-password", response_model=TokenResponse)
+def change_password(
+    payload: ChangePasswordRequest,
+    response: Response,
+    user: CurrentUser = Depends(require_role(*ANY_ROLE)),
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Cho phép người dùng tự đổi mật khẩu và thu hồi toàn bộ phiên cũ qua phien_ban_token."""
+    settings = get_settings()
+    account = db.get(TaiKhoan, user.tai_khoan_id)
+    if account is None or account.bi_khoa:
+        raise HTTPException(status_code=401, detail=_LOGIN_FAIL_DETAIL)
+    if not verify_password(payload.mat_khau_cu, account.mat_khau_bam):
+        raise HTTPException(status_code=400, detail="Mật khẩu hiện tại không đúng")
+    if payload.mat_khau_cu == payload.mat_khau_moi:
+        raise HTTPException(status_code=400, detail="Mật khẩu mới phải khác mật khẩu hiện tại")
+
+    account.mat_khau_bam = hash_password(payload.mat_khau_moi)
+    account.phien_ban_token += 1
+    db.commit()
+    db.refresh(account)
+
+    access_token = create_access_token(account.id, account.vai_tro, account.phien_ban_token)
+    _set_refresh_cookie(response, settings, account.id, account.phien_ban_token)
+    return TokenResponse(
+        access_token=access_token,
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        nguoi_dung=_to_nguoi_dung(settings, account),
+    )
 
 
 @router.get("/me", response_model=NguoiDung)

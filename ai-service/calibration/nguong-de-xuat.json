@@ -24,7 +24,7 @@
     "tai_lieu": 1.0,
     "tai_lieu_tong": 1.0,
     "nguyen_van_theo_k": {
-      "3": 0.985927,
+      "3": 0.985432,
       "4": 0.99618,
       "5": 0.996902,
       "6": 0.997402
@@ -246,5 +246,5 @@
   },
   "don_vi": "phan_tram_mot_chu_so_thap_phan; gan_co_khi_diem >= nguong",
   "tap": "HIEU_CHINH",
-  "ngay": "2026-10-21"
+  "ngay": "2026-12-06"
 }

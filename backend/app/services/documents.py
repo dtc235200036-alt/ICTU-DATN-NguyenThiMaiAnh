@@ -36,6 +36,10 @@ _DOCX_MARKER = "word/document.xml"
 # python-docx/lxml tốn gấp nhiều lần kích thước XML.
 _MAX_DOCX_UNCOMPRESSED_BYTES = 25 * 1024 * 1024  # tổng giải nén mọi phần
 _MAX_DOCX_XML_BYTES = 15 * 1024 * 1024  # riêng word/document.xml
+# Chặn PDF/DOCX bomb quá nhiều trang/ký tự gây ngốn CPU & RAM worker;
+# đặt cao hơn AI_DOCUMENT_MAX_CHARS (800_000) để too_long_for_check() vẫn báo đúng.
+_MAX_PDF_PAGES = 300
+_MAX_EXTRACTED_CHARS = 900_000
 _W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _W_P = _W_NS + "p"
 _W_T = _W_NS + "t"
@@ -80,16 +84,16 @@ def _safe_basename(filename: str) -> str:
     return base[: 255 - len(suffix)] + suffix
 
 
-def read_and_validate(upload: UploadFile) -> ValidatedFile:
+def read_and_validate(upload: UploadFile, *, extract: bool = True) -> ValidatedFile:
     """D-01/T-03-01: đọc tối đa MAX_UPLOAD_BYTES + 1 byte; đuôi file VÀ magic
     bytes phải khớp nhau — không bao giờ tin `upload.content_type` (client
     tự khai, có thể giả mạo)."""
     settings = get_settings()
     content = upload.file.read(settings.MAX_UPLOAD_BYTES + 1)
-    return validate_bytes(content, upload.filename or "")
+    return validate_bytes(content, upload.filename or "", extract=extract)
 
 
-def validate_bytes(content: bytes, filename: str) -> ValidatedFile:
+def validate_bytes(content: bytes, filename: str, *, extract: bool = True) -> ValidatedFile:
     """Phần kiểm tra theo bytes của read_and_validate (dung lượng, đuôi + magic
     bytes, trích xuất văn bản) — dùng chung cho công cụ seed không có
     UploadFile (04-06 `app.seed_ai_corpus`); hành vi y hệt đường upload."""
@@ -122,7 +126,7 @@ def validate_bytes(content: bytes, filename: str) -> ValidatedFile:
         dinh_dang=dinh_dang,
         ext=ext.lstrip("."),
         ten_goc=ten_goc,
-        text=extract_text(content, dinh_dang),
+        text=extract_text(content, dinh_dang) if extract else None,
         text_extracted=True,
     )
 
@@ -140,6 +144,7 @@ def _extract_docx_text(content: bytes) -> str | None:
         paragraphs: list[str] = []
         buf: list[str] = []
         stack: list[ET.Element] = []
+        total_chars = 0
         # ZipExtFile giới hạn đầu ra ở file_size đã khai báo (đã kiểm ở trên).
         with zf.open(info) as fh:
             for event, el in ET.iterparse(fh, events=("start", "end")):
@@ -155,14 +160,18 @@ def _extract_docx_text(content: bytes) -> str | None:
                 elif tag in (_W_BR, _W_CR):
                     buf.append("\n")
                 elif tag == _W_P:
-                    paragraphs.append("".join(buf))
+                    para = "".join(buf)
+                    paragraphs.append(para)
+                    total_chars += len(para) + 1
                     buf.clear()
                 # Mọi phần tử con đã xử lý xong trước "end" của cha -> gỡ khỏi
                 # cha ngay (luôn là con cuối nên remove là O(1) thực tế).
                 if stack:
                     stack[-1].remove(el)
                 el.clear()
-    return "\n".join(paragraphs)
+                if total_chars >= _MAX_EXTRACTED_CHARS:
+                    break
+    return "\n".join(paragraphs)[:_MAX_EXTRACTED_CHARS]
 
 
 # Khoảng hở tối thiểu (tỉ lệ cỡ chữ) để coi là dấu cách bị thiếu; trên 104 PDF
@@ -206,7 +215,17 @@ def extract_text(content: bytes, dinh_dang: str) -> str | None:
                 return None
         elif dinh_dang == DINH_DANG_PDF:
             with fitz.open(stream=content, filetype="pdf") as pdf:
-                text = "\n".join(_pdf_page_text(page) for page in pdf)
+                pages_out: list[str] = []
+                total_chars = 0
+                for page_idx, page in enumerate(pdf):
+                    if page_idx >= _MAX_PDF_PAGES:
+                        break
+                    page_text = _pdf_page_text(page)
+                    pages_out.append(page_text)
+                    total_chars += len(page_text) + 1
+                    if total_chars >= _MAX_EXTRACTED_CHARS:
+                        break
+                text = "\n".join(pages_out)[:_MAX_EXTRACTED_CHARS]
         else:
             return None
     except Exception:

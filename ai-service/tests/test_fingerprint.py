@@ -257,3 +257,13 @@ def test_invisible_chars_and_tone_style_do_not_break_fingerprint():
     assert syllables("quý hoàn thuyền Hóa") == ["quý", "hoàn", "thuyền", "hoá"]
     # ZWSP cạnh dấu cách vẫn là khoảng trắng: không dính câu.
     assert nfc("hết câu.​ Câu sau") == "hết câu. Câu sau"
+
+
+def test_cyrillic_homoglyphs_do_not_break_fingerprint():
+    """Thay chữ Latin bằng chữ Cyrillic trông giống hệt (о, а, е, с, р…) không
+    làm mất tín hiệu nguyên văn."""
+    src = "Hệ thống quản lý đồ án cho phép giảng viên theo dõi tiến độ của sinh viên."
+    fake = src.translate(str.maketrans("oaecpOA", "оаесрОА"))
+    assert fake != src
+    assert syllables(fake) == syllables(src)
+    assert _match_k6(nfc(fake), [src]) == 1.0

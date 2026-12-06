@@ -44,7 +44,7 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
       REFRESH_TOKEN_EXPIRE_MINUTES: ${REFRESH_TOKEN_EXPIRE_MINUTES:-480}
       BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
-      SEED_ON_START: ${SEED_ON_START:-true}
+      SEED_ON_START: ${SEED_ON_START:-false}
       SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:-}
       # D-07 (Phase 4): Web API gọi dịch vụ AI thật qua mạng nội bộ; đặt
       # AI_CLIENT=stub để quay về bộ giả lập Phase 2/3 (AI_STUB_MODE chỉ có
@@ -82,9 +82,14 @@ services:
     mem_limit: ${API_MEM_LIMIT:-1g}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health')"]
-      interval: 5s
-      retries: 30
+      interval: 20s
+      retries: 15
       start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
     restart: unless-stopped
 
   # D-07 / §3.2.1: tạo schema thesis_ai + hai tài khoản chỉ quyền trên
@@ -194,6 +199,12 @@ services:
       ntma-internal:
         # WR-03: IP tĩnh — phải khớp FORWARDED_ALLOW_IPS của service api.
         ipv4_address: 172.28.238.10
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       api:
         condition: service_healthy

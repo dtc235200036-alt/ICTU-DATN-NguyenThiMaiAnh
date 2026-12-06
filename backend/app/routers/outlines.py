@@ -1,4 +1,7 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Response, UploadFile
+from pathlib import Path
+
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -45,18 +48,28 @@ def count_outlines(
     return outlines_service.count_outlines(db, user, dot_do_an_id, q)
 
 
+def _cleanup_temp_file(path: Path) -> None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 @router.get("/export-signed")
 def export_signed_outlines(
+    background_tasks: BackgroundTasks,
     dot_do_an_id: int = Query(...),
     _user: CurrentUser = Depends(require_role(VaiTro.BO_MON)),
     db: Session = Depends(get_db),
-) -> Response:
-    """Thư mục đề cương đã ký của đợt (ZIP) để nộp về khoa."""
-    ten_zip, data = outlines_service.export_signed_zip(db, dot_do_an_id)
-    return Response(
-        content=data,
+) -> FileResponse:
+    """Thư mục đề cương đã ký của đợt (ZIP) để nộp về khoa (stream từ file tạm)."""
+    ten_zip, zip_path = outlines_service.export_signed_zip(db, dot_do_an_id)
+    background_tasks.add_task(_cleanup_temp_file, zip_path)
+    return FileResponse(
+        path=zip_path,
+        filename=ten_zip,
         media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{ten_zip}"'},
+        background=background_tasks,
     )
 
 
@@ -125,8 +138,9 @@ def bo_mon_approve_outline(
     user: CurrentUser = Depends(require_role(VaiTro.BO_MON)),
     db: Session = Depends(get_db),
 ) -> OutlineDetail:
-    """Lãnh đạo bộ môn phê duyệt kèm bản PDF đề cương đã ký (chỉ kiểm tra là PDF)."""
-    vf = documents.read_and_validate(file)
+    """Lãnh đạo bộ môn phê duyệt kèm bản PDF đề cương đã ký (chỉ kiểm tra là PDF,
+    không cần trích xuất văn bản vì bản ký số không chạy kiểm tra đạo văn)."""
+    vf = documents.read_and_validate(file, extract=False)
     return outlines_service.bo_mon_approve(db, user, de_tai_id, vf, nhan_xet)
 
 

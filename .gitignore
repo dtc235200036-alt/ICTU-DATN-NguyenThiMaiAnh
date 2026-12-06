@@ -34,3 +34,6 @@ bao-cao/ban_dich/
 # File tạm của Word/LibreOffice
 ~$*
 .~lock.*#
+
+# Cấu hình riêng của từng máy chủ (vd. mạng proxy_edge trên Minh), không đưa vào repo
+deploy/docker-compose.override.yml

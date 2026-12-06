@@ -147,6 +147,7 @@ def update_account(db: Session, tai_khoan_id: int, payload: AccountUpdate) -> Ac
         profile.ho_ten = payload.ho_ten
     if payload.mat_khau is not None:
         account.mat_khau_bam = hash_password(payload.mat_khau)
+        account.phien_ban_token += 1
 
     if is_sv:
         if payload.lop is not None:
@@ -172,6 +173,8 @@ def update_account(db: Session, tai_khoan_id: int, payload: AccountUpdate) -> Ac
 def set_locked(db: Session, tai_khoan_id: int, locked: bool) -> AccountOut:
     account, profile = _load_manageable_account(db, tai_khoan_id)
     account.bi_khoa = locked
+    if locked:
+        account.phien_ban_token += 1
     db.commit()
     db.refresh(account)
     db.refresh(profile)
