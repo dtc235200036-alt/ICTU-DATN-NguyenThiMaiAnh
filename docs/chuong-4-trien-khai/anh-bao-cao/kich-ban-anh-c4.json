@@ -167,12 +167,19 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c3-sv-bao-cao-tien-do.png"
+     "chup": {
+      "tep": "c3-sv-bao-cao-tien-do.png",
+      "vung": ".ant-layout-content .ant-card"
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1200,
+    900
    ]
   },
   {
@@ -212,7 +219,7 @@
     {
      "go": {
       "o": "Tên đề tài hoặc từ khóa",
-      "chu": "tiêm chủng",
+      "chu": "trạm y tế",
       "enter": true
      }
     },
@@ -223,12 +230,19 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c5-kho-tim-kiem.png"
+     "chup": {
+      "tep": "c5-kho-tim-kiem.png",
+      "vung": ".ant-layout-content .ant-card"
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1200,
+    900
    ]
   },
   {
@@ -251,13 +265,17 @@
     {
      "chup": {
       "tep": "c2-sv-nop-de-cuong.png",
-      "toan_trang": true
+      "vung": ".ant-layout-content .ant-card"
      }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1200,
+    900
    ]
   },
   {
@@ -353,12 +371,19 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c0-gv-tong-quan.png"
+     "chup": {
+      "tep": "c0-gv-tong-quan.png",
+      "vung": ".ant-card:has(.ant-table-wrapper)"
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1000,
+    900
    ]
   },
   {
@@ -416,10 +441,10 @@
    "vai_tro": "GV011",
    "hanh_dong": [
     {
-     "mo": "/duyet-de-cuong?de_tai_id=30"
+     "mo": "/duyet-de-cuong?de_tai_id=26"
     },
     {
-     "cho_chu": "Kiểm tra trước khi nộp lên khoa"
+     "cho_chu": "Kiểm tra trước khi nộp lên Bộ môn"
     },
     {
      "cho_chu": "Vượt ngưỡng cảnh báo"
@@ -428,15 +453,30 @@
      "cho_on_dinh": true
     },
     {
+     "an": [
+      ".ant-layout-content .ant-descriptions",
+      ".ant-col-xl-14 > .ant-card:first-child",
+      ".ant-col-xl-10 .ant-card-body > div:has(textarea)"
+     ]
+    },
+    {
      "chup": {
       "tep": "c2-gv-duyet-vuot-nguong.png",
-      "toan_trang": true
+      "vung": [
+       ".ant-layout-content .ant-card-head",
+       ".ant-layout-content .ant-list",
+       ".ant-col-xl-14 .ant-card"
+      ]
      }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1000,
+    900
    ]
   },
   {
@@ -445,7 +485,7 @@
    "vai_tro": "GV011",
    "hanh_dong": [
     {
-     "mo": "/kiem-tra-trung-lap/30"
+     "mo": "/kiem-tra-trung-lap/26"
     },
     {
      "cho_chu": "Chi tiết kết quả kiểm tra trùng lặp"
@@ -457,15 +497,28 @@
      "cho_on_dinh": true
     },
     {
-     "cuon": 0
+     "an": [
+      ".ant-layout-content .ant-alert",
+      ".ant-layout-content .ant-card:has(.ant-descriptions)"
+     ]
     },
     {
-     "chup": "c2-chi-tiet-trung-lap.png"
+     "chup": {
+      "tep": "c2-chi-tiet-trung-lap.png",
+      "vung": [
+       ".ant-layout-content .ant-row .ant-col:first-child .ant-card",
+       ".ant-layout-content .ant-row .ant-col:last-child .ant-card"
+      ]
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1280,
+    900
    ]
   },
   {
@@ -474,10 +527,10 @@
    "vai_tro": "GV011",
    "hanh_dong": [
     {
-     "mo": "/duyet-de-cuong?de_tai_id=34"
+     "mo": "/duyet-de-cuong?de_tai_id=30"
     },
     {
-     "cho_chu": "Kiểm tra trước khi nộp lên khoa"
+     "cho_chu": "Kiểm tra trước khi nộp lên Bộ môn"
     },
     {
      "cho_on_dinh": true
@@ -500,7 +553,7 @@
    "vai_tro": "GV011",
    "hanh_dong": [
     {
-     "mo": "/duyet-de-cuong?de_tai_id=35"
+     "mo": "/duyet-de-cuong?de_tai_id=31"
     },
     {
      "cho_chu": "Chưa thể nộp lên Bộ môn"
@@ -589,12 +642,22 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c1-gv-canh-bao-trung-ten.png"
+     "chup": {
+      "tep": "c1-gv-canh-bao-trung-ten.png",
+      "vung": [
+       ".ant-layout-content .ant-card-head",
+       ".ant-layout-content .ant-alert-warning"
+      ]
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1000,
+    900
    ]
   },
   {
@@ -729,13 +792,17 @@
     {
      "chup": {
       "tep": "c0-bm-nguong.png",
-      "toan_trang": true
+      "vung": ".ant-layout-content .ant-card"
      }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1000,
+    900
    ]
   },
   {
@@ -750,15 +817,32 @@
      "cho_chu": "Danh sách đề tài"
     },
     {
+     "go": {
+      "o": "Tìm kiếm",
+      "chu": "Xây dựng hệ thống",
+      "enter": true
+     }
+    },
+    {
+     "cho_het_chu": "Ứng dụng nhận dạng biển số"
+    },
+    {
      "cho_on_dinh": true
     },
     {
-     "chup": "c1-bm-danh-sach-de-tai.png"
+     "chup": {
+      "tep": "c1-bm-danh-sach-de-tai.png",
+      "vung": ".ant-layout-content .ant-card"
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1200,
+    900
    ]
   },
   {
@@ -790,7 +874,7 @@
    "vai_tro": "bomon",
    "hanh_dong": [
     {
-     "mo": "/duyet-de-cuong?de_tai_id=36"
+     "mo": "/duyet-de-cuong?de_tai_id=32"
     },
     {
      "cho_chu": "Kéo thả bản PDF đề cương đã ký hoặc bấm để chọn"
@@ -799,15 +883,24 @@
      "cho_on_dinh": true
     },
     {
+     "an": [
+      ".ant-layout-content .ant-descriptions"
+     ]
+    },
+    {
      "chup": {
       "tep": "c2-bm-cho-phe-duyet.png",
-      "toan_trang": true
+      "vung": ".ant-col-xl-10 .ant-card"
      }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1000,
+    900
    ]
   },
   {
@@ -816,10 +909,10 @@
    "vai_tro": "bomon",
    "hanh_dong": [
     {
-     "mo": "/duyet-de-cuong?de_tai_id=37"
+     "mo": "/duyet-de-cuong?de_tai_id=33"
     },
     {
-     "cho_chu": "Kiểm tra trước khi nộp lên khoa"
+     "cho_chu": "Kiểm tra trước khi nộp lên Bộ môn"
     },
     {
      "cho_on_dinh": true
@@ -932,12 +1025,22 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c4-bm-hoi-dong.png"
+     "chup": {
+      "tep": "c4-bm-hoi-dong.png",
+      "vung": [
+       ".ant-card:has(.ant-select-selector)",
+       ".ant-card:has(.ant-table-wrapper)"
+      ]
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
+   ],
+   "khung": [
+    1280,
+    900
    ]
   },
   {
@@ -977,14 +1080,21 @@
      "cho_on_dinh": true
     },
     {
-     "chup": "c4-gv-cham-diem.png"
+     "chup": {
+      "tep": "c4-gv-cham-diem.png",
+      "vung": ".ant-card:has(textarea)"
+     }
     }
    ],
    "cho_phep_http": [
     401,
     403
    ],
-   "ghi_du_lieu": true
+   "ghi_du_lieu": true,
+   "khung": [
+    1280,
+    900
+   ]
   },
   {
    "id": "c4-bm-chot-diem",
@@ -1021,6 +1131,61 @@
     403
    ],
    "ghi_du_lieu": true
+  },
+  {
+   "id": "c0-kiem-tra-dao-van",
+   "mo_ta": "c0-kiem-tra-dao-van",
+   "vai_tro": "bomon",
+   "khung": [
+    1200,
+    900
+   ],
+   "ghi_du_lieu": true,
+   "hanh_dong": [
+    {
+     "mo": "/kiem-tra-dao-van"
+    },
+    {
+     "cho_chu": "Các lần kiểm tra gần đây"
+    },
+    {
+     "tai_len": {
+      "o": "input[type=file]",
+      "tep": "seed-data/tai-lieu/P07-B.pdf"
+     }
+    },
+    {
+     "bam": "Kiểm tra"
+    },
+    {
+     "cho_chu": "Hoàn tất - ",
+     "toi_da_giay": 90
+    },
+    {
+     "mo": "/kiem-tra-dao-van"
+    },
+    {
+     "cho_chu": "Hoàn tất - "
+    },
+    {
+     "cho_on_dinh": true
+    },
+    {
+     "chup": {
+      "tep": "c0-kiem-tra-dao-van.png",
+      "vung": [
+       ".ant-layout-content h4",
+       ".ant-layout-content .ant-card",
+       ".ant-layout-content .ant-card:has(.ant-table-wrapper)"
+      ],
+      "le": 16
+     }
+    }
+   ],
+   "cho_phep_http": [
+    401,
+    403
+   ]
   }
  ]
 }

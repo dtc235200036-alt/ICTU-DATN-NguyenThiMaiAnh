@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Kiểm tra tên cột giữa docs/chuong-3-thiet-ke/csdl/erd.puml và schema thesis_core thật.
+"""Kiểm tra tên cột giữa ERD của docs/chuong-3-thiet-ke/csdl/ và schema thesis_core thật:
+erd.puml (sơ đồ đầy đủ) và hợp của ba sơ đồ con mà báo cáo chương 3 dùng
+(một bảng có thể xuất hiện ở nhiều sơ đồ con, mỗi nơi một phần cột).
 
 Dùng: python3 tools/check-erd-db.py
 Thoát 0 nếu khớp, thoát 1 và in mỗi dòng "table.column: message" nếu có sai lệch.
@@ -10,7 +12,11 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ERD_PATH = REPO_ROOT / "docs" / "chuong-3-thiet-ke" / "csdl" / "erd.puml"
+CSDL = REPO_ROOT / "docs" / "chuong-3-thiet-ke" / "csdl"
+ERD_SETS = {
+    "erd.puml": ["erd.puml"],
+    "ERD chương 3": ["erd-nguoi-dung-de-tai.puml", "erd-de-cuong-tien-do.puml", "erd-bao-ve-kho.puml", "erd-kiem-tra-trung-lap.puml"],
+}
 SQL_SCRIPT = REPO_ROOT / "deploy" / "sql.sh"
 
 ENTITY_RE = re.compile(r'^entity\s+"([a-z_0-9]+)"\s+as\s+[a-z_0-9]+\s*\{')
@@ -78,33 +84,43 @@ def fetch_db_columns() -> dict[str, set[str]]:
     return db_tables
 
 
-def main() -> int:
-    erd_entities = parse_erd(ERD_PATH.read_text(encoding="utf-8"))
-    db_tables = fetch_db_columns()
-
+def check(ten: str, erd_entities: dict[str, set[str]], db_tables: dict[str, set[str]]) -> list[str]:
     errors: list[str] = []
 
     for table, columns in db_tables.items():
         if table not in erd_entities:
-            errors.append(f"{table}: bảng có trong DB nhưng không phải entity trong erd.puml")
+            errors.append(f"{table}: bảng có trong DB nhưng không phải entity trong {ten}")
             continue
         missing_in_erd = columns - erd_entities[table]
         for col in sorted(missing_in_erd):
-            errors.append(f"{table}.{col}: cột có trong DB nhưng thiếu trong erd.puml")
+            errors.append(f"{table}.{col}: cột có trong DB nhưng thiếu trong {ten}")
 
     for entity, columns in erd_entities.items():
         if entity not in db_tables:
             continue
         missing_in_db = columns - db_tables[entity]
         for col in sorted(missing_in_db):
-            errors.append(f"{entity}.{col}: cột có trong erd.puml nhưng thiếu trong bảng DB")
+            errors.append(f"{entity}.{col}: cột có trong {ten} nhưng thiếu trong bảng DB")
+    return errors
+
+
+def main() -> int:
+    db_tables = fetch_db_columns()
+    errors: list[str] = []
+    for ten, files in ERD_SETS.items():
+        erd_entities: dict[str, set[str]] = {}
+        for f in files:
+            for entity, cols in parse_erd((CSDL / f).read_text(encoding="utf-8")).items():
+                erd_entities.setdefault(entity, set()).update(cols)
+        loi = check(ten, erd_entities, db_tables)
+        if not loi:
+            print(f"OK: schema thesis_core ({len(db_tables)} bảng) khớp {ten} ({', '.join(files)}).")
+        errors += loi
 
     if errors:
         for err in errors:
             print(err)
         return 1
-
-    print("OK: schema thesis_core khớp erd.puml cho các bảng đã tạo.")
     return 0
 
 

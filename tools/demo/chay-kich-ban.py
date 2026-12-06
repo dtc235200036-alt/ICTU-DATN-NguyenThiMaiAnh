@@ -18,9 +18,12 @@ Hành động (mỗi phần tử một khóa):
     {"bam": "chữ"} | {"bam": {"chu", "pham_vi", "hang"}}
     {"tai_len": {"o": selector input[type=file], "tep": đường dẫn (tương đối gốc repo)}}
     {"cuon": "chữ" | số}  {"phim": "Escape"}  {"cho": giây}  {"cho_on_dinh": true}
+    {"an": selector | [selector]}        ẩn phần tử (display: none) trước khi chụp
     {"mo_http": "/duong-dan"}            mở bằng http://<host>:${HTTP_PORT:-80} (kiểm chuyển hướng sang HTTPS)
     {"url_bat_dau": "https://"}          khẳng định URL hiện tại (vd. sau chuyển hướng HTTP -> HTTPS)
-    {"chup": true | "ten-tep.png" | {"tep", "toan_trang": true}}
+    {"chup": true | "ten-tep.png" | {"tep", "toan_trang": true, "vung": selector|[selector], "le": px}}
+Bước có "khung": [rộng, cao] chạy ở khung nhìn đó (ảnh báo cáo), xong trả về 1440x900.
+NTMA_DPR=2 chụp ảnh gấp đôi điểm ảnh (bố cục không đổi).
 
 Bước có "ghi_du_lieu": true (thay đổi dữ liệu, hoặc cần bước ghi trước nó) bị
 bỏ qua khi chạy với --chi-doc (verify-all đo NFR-16 mà không đụng trạng thái demo).
@@ -105,19 +108,23 @@ async def chay_hanh_dong(td: TrinhDuyet, hd: dict, buoc: dict, out_dir: Path, an
             raise LoiTrinhDuyet(f"URL hiện tại {u!r} không bắt đầu bằng {hd['url_bat_dau']!r}")
     elif "cho_on_dinh" in hd:
         await td.cho_on_dinh()
+    elif "an" in hd:  # ẩn phần tử không cần cho ảnh báo cáo (khung xem file, bảng thông tin...)
+        sel = json.dumps(hd["an"] if isinstance(hd["an"], list) else [hd["an"]], ensure_ascii=False)
+        await td.js(f"{sel}.forEach((s) => document.querySelectorAll(s).forEach((e) => e.style.display = 'none'))")
     elif "chup" in hd:
         c = hd["chup"]
         ten = f"{buoc['id']}.png"
-        toan_trang = False
+        toan_trang, vung, le = False, None, 8
         if isinstance(c, str):
             ten = c
         elif isinstance(c, dict):
             ten = c.get("tep", ten)
             toan_trang = bool(c.get("toan_trang"))
+            vung, le = c.get("vung"), int(c.get("le", 8))
         await td.cho_on_dinh()
         await asyncio.sleep(0.4)  # hiệu ứng antd (fade/slide) kết thúc
         p = out_dir / ten
-        await td.chup(str(p), toan_trang)
+        await td.chup(str(p), toan_trang, vung, le)
         anh.append(duong_dan_hien_thi(p))
     else:
         raise LoiTrinhDuyet(f"Hành động không hỗ trợ: {sorted(hd)}")
@@ -151,6 +158,8 @@ async def chay(args: argparse.Namespace) -> int:
                     else:
                         await td.gui("Network.clearBrowserCookies")
                     vai_tro_hien_tai = vt
+                if buoc.get("khung") or td.rong != 1440:
+                    await td.dat_khung(*(buoc.get("khung") or (1440, 900)))
                 td.xoa_bo_thu()
                 for hd in buoc["hanh_dong"]:
                     await chay_hanh_dong(td, hd, buoc, out_dir, anh)

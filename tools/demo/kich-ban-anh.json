@@ -12,13 +12,13 @@
           "mo": "/dang-nhap"
         },
         {
-          "cho_chu": "Mã SV/GV hoặc email"
+          "cho_chu": "Tài khoản"
         },
         {
           "chup": true
         }
       ],
-      "man_hinh_mong_doi": "Form đăng nhập: Mã SV/GV hoặc email, Mật khẩu, nút Đăng nhập",
+      "man_hinh_mong_doi": "Form đăng nhập: Tài khoản, Mật khẩu, nút Đăng nhập",
       "cho_phep_http": [
         401
       ]
@@ -150,7 +150,7 @@
           "cho_chu": "Quản lý tài khoản"
         },
         {
-          "cho_chu": "@ictu.edu.vn"
+          "cho_chu": ".edu.vn"
         },
         {
           "chup": true
@@ -211,7 +211,7 @@
         {
           "go": {
             "o": "Lọc theo GVHD",
-            "chu": "Trần Hải Thanh"
+            "chu": "GV011"
           }
         },
         {
@@ -227,7 +227,7 @@
           "chup": true
         }
       ],
-      "man_hinh_mong_doi": "Chọn đợt, Import CSV; thống kê Tổng sinh viên / Đã phân công / Chưa phân công; tìm kiếm, bộ lọc; bảng SV lọc theo GVHD Trần Hải Thanh (GV011) với ô chọn GVHD từng dòng"
+      "man_hinh_mong_doi": "Chọn đợt, Import CSV; thống kê Tổng sinh viên / Đã phân công / Chưa phân công; tìm kiếm, bộ lọc; bảng SV lọc theo GVHD GV011 với ô chọn GVHD từng dòng"
     },
     {
       "id": "uc1-gv-canh-bao-trung-ten",
@@ -394,7 +394,7 @@
     },
     {
       "id": "uc2-sv-nop-de-cuong",
-      "mo_ta": "SV DTC235200258 — trang đề cương sau khi nộp: Hoàn tất – 48 % (MH-08)",
+      "mo_ta": "SV DTC235200258 — trang đề cương sau khi nộp: Hoàn tất – 50,6 % (MH-08)",
       "vai_tro": "DTC235200258",
       "man_hinh": "MH-08",
       "hanh_dong": [
@@ -405,13 +405,13 @@
           "cho_chu": "Lịch sử phiên bản"
         },
         {
-          "cho_chu": "Hoàn tất - 48%"
+          "cho_chu": "Hoàn tất - 50.6%"
         },
         {
           "chup": true
         }
       ],
-      "man_hinh_mong_doi": "Đề cương Chờ duyệt, ô nộp DOCX/PDF, phiên bản v1 Hoàn tất – 48 %"
+      "man_hinh_mong_doi": "Đề cương Chờ duyệt, ô nộp DOCX/PDF, phiên bản v1 Hoàn tất – 50,6 %"
     },
     {
       "id": "uc2-gv-duyet-de-cuong",
@@ -423,7 +423,7 @@
           "mo": "/duyet-de-cuong"
         },
         {
-          "cho_chu": "Ngô Thị Thanh Hiền (DTC235200258)"
+          "cho_chu": "(DTC235200258)"
         },
         {
           "bam": {
@@ -432,7 +432,7 @@
           }
         },
         {
-          "cho_chu": "Duyệt đề cương - Ngô Thị Thanh Hiền"
+          "cho_chu": "Kiểm tra trước khi nộp lên Bộ môn"
         },
         {
           "cho_chu": "Vượt ngưỡng cảnh báo"
@@ -444,7 +444,7 @@
           "chup": true
         }
       ],
-      "man_hinh_mong_doi": "Tóm tắt đã trích xuất, ô nhận xét, Yêu cầu sửa / Duyệt đề cương; khung 48 %, Vượt ngưỡng, đồ án trùng K22"
+      "man_hinh_mong_doi": "Tóm tắt đã trích xuất, ô nhận xét, Yêu cầu sửa / Duyệt đề cương; khung 50,6 %, Vượt ngưỡng, đồ án trùng K22"
     },
     {
       "id": "uc2-chi-tiet-trung-lap",
@@ -471,7 +471,7 @@
           "chup": true
         }
       ],
-      "man_hinh_mong_doi": "Tỷ lệ tổng 48 %, ngưỡng, đồ án trùng; từng đoạn: Mức trùng Cao, Trùng nguyên văn, đoạn nộp | đoạn nguồn tô sáng"
+      "man_hinh_mong_doi": "Tỷ lệ tổng 50,6 %, ngưỡng, đồ án trùng; từng đoạn: Mức trùng Cao, Trùng nguyên văn, đoạn nộp | đoạn nguồn tô sáng"
     },
     {
       "id": "uc3-sv-bao-cao-tien-do",
@@ -483,7 +483,7 @@
           "mo": "/tien-do"
         },
         {
-          "cho_chu": "Nhận xét của GVHD"
+          "cho_chu": "Đánh giá GVHD"
         },
         {
           "cho_chu": "Mốc 3 – Kiểm thử và hoàn thiện báo cáo"
@@ -504,7 +504,7 @@
           "mo": "/nhan-xet-tien-do"
         },
         {
-          "bam": "Doãn Thị Minh Huệ (DTC235200325)"
+          "bam": "(DTC235200325)"
         },
         {
           "cho_chu": "Mốc 2 – Cài đặt các chức năng chính"
@@ -534,7 +534,7 @@
           "cho_chu": "SV trễ mốc"
         },
         {
-          "cho_chu": "Doãn Thị Minh Huệ (DTC235200325)"
+          "cho_chu": "(DTC235200325)"
         },
         {
           "chup": true

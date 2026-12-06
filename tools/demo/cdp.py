@@ -141,6 +141,8 @@ class TrinhDuyet:
         self.base_url = base_url.rstrip("/")
         self.chrome = chrome or os.environ.get("CHROME", "/usr/bin/google-chrome")
         self.rong, self.cao = rong, cao
+        # Ảnh cho báo cáo in: NTMA_DPR=2 chụp gấp đôi điểm ảnh, bố cục CSS không đổi.
+        self.dpr = float(os.environ.get("NTMA_DPR") or 1)
         self._proc: subprocess.Popen | None = None
         self._profile: str | None = None
         self._ws: Any = None
@@ -202,8 +204,7 @@ class TrinhDuyet:
         self._doc_task = asyncio.create_task(self._doc())
         for dom in ("Page", "Runtime", "Network", "Log", "DOM"):
             await self.gui(f"{dom}.enable")
-        await self.gui("Emulation.setDeviceMetricsOverride",
-                       {"width": self.rong, "height": self.cao, "deviceScaleFactor": 1, "mobile": False})
+        await self.dat_khung(self.rong, self.cao)
         await self.gui("Page.addScriptToEvaluateOnNewDocument", {"source": _JS_TIM})
         # Headless không có cửa sổ được focus -> focus/blur (onBlur của React) không bắn nếu thiếu dòng này.
         await self.gui("Emulation.setFocusEmulationEnabled", {"enabled": True})
@@ -456,12 +457,35 @@ class TrinhDuyet:
             raise LoiTrinhDuyet(f"Không thấy ô tải tệp {selector!r}")
         await self.gui("DOM.setFileInputFiles", {"files": [p], "nodeId": node["nodeId"]})
 
-    async def chup(self, duong_dan: str, full_page: bool = False) -> None:
-        """Chụp màn hình PNG (mặc định đúng khung nhìn rong x cao)."""
+    async def dat_khung(self, rong: int, cao: int) -> None:
+        """Đặt khung nhìn (CSS px); độ tràn ngang được đo theo chiều rộng này."""
+        self.rong, self.cao = rong, cao
+        await self.gui("Emulation.setDeviceMetricsOverride",
+                       {"width": rong, "height": cao, "deviceScaleFactor": self.dpr, "mobile": False})
+
+    async def chup(self, duong_dan: str, full_page: bool = False, vung: str | list[str] | None = None,
+                   le: int = 8) -> None:
+        """Chụp màn hình PNG (mặc định đúng khung nhìn rong x cao). `vung`: CSS selector
+        (hoặc danh sách) — cắt theo hình bao các phần tử khớp đầu tiên, cộng lề `le` px."""
         tham_so: dict[str, Any] = {"format": "png", "captureBeyondViewport": False}
         if full_page:
             cao = await self.js("Math.ceil(document.documentElement.scrollHeight)")
             tham_so["clip"] = {"x": 0, "y": 0, "width": self.rong, "height": cao, "scale": 1}
+            tham_so["captureBeyondViewport"] = True
+        if vung:
+            ds = json.dumps([vung] if isinstance(vung, str) else vung, ensure_ascii=False)
+            r = await self.js(
+                "(() => { const rs = " + ds + ".map((s) => [...document.querySelectorAll(s)]"
+                ".find((e) => e.getClientRects().length)).filter(Boolean).map((e) => e.getBoundingClientRect());"
+                " if (!rs.length) return null;"
+                " const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top));"
+                " return {x: x + scrollX, y: y + scrollY, w: Math.max(...rs.map((r) => r.right)) - x,"
+                " h: Math.max(...rs.map((r) => r.bottom)) - y}; })()")
+            if not r:
+                raise LoiTrinhDuyet(f"Không thấy vùng chụp {vung!r}")
+            x, y = max(0, r["x"] - le), max(0, r["y"] - le)
+            tham_so["clip"] = {"x": x, "y": y, "width": min(r["w"] + 2 * le, self.rong - x),
+                               "height": r["h"] + 2 * le, "scale": 1}
             tham_so["captureBeyondViewport"] = True
         r = await self.gui("Page.captureScreenshot", tham_so)
         Path(duong_dan).parent.mkdir(parents=True, exist_ok=True)

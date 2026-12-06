@@ -6,8 +6,9 @@
 # đề tài cho SV trong lớp mình -> Đã phân công ngay, SV nhận thông báo và chỉ
 # thấy đề tài của chính mình; lưu nháp rồi gửi; 1 SV : 1 đề tài đang hoạt động;
 # GV không phải GVHD / SV lớp khác bị từ chối; SV và Bộ môn gọi chức năng tạo/
-# sửa/gửi/kiểm tra tên -> 403, route đăng ký và duyệt đã gỡ -> 404; không đổi
-# GVHD khi đã có đề tài Đã phân công; lọc danh sách theo đợt/trạng thái/GVHD.
+# sửa/gửi/kiểm tra tên -> 403, route đăng ký và duyệt đã gỡ -> 404; đổi GVHD của
+# SV đã có đề tài Đã phân công thì đề tài chuyển theo (9919a6e), không gỡ được
+# GVHD; lọc danh sách theo đợt/trạng thái/GVHD.
 # Dùng riêng một đợt khóa K99 và 5 tài khoản seed (GV030 + DTC235210040,
 # DTC235210045 lớp GV030; GV024 + DTC235210023 lớp khác) — tự dọn dữ liệu của
 # chính nó khi kết thúc, kể cả khi có bước lỗi giữa chừng (T-02-39).
@@ -221,15 +222,28 @@ t="$(status_of -X POST "$BASE/api/topics" -H "Authorization: Bearer ${TOKEN_GV}"
 [ "$t" = "422" ] || fail "GV tạo đề tài không có sinh_vien_id không trả 422 (nhận ${t})"
 echo "OK: GV024 giao đề tài -> 409, xem đề tài GV030 -> 403; giao thêm cho SV đã có đề tài -> 409; thiếu sinh_vien_id -> 422"
 
-# (i) Đổi GVHD của SV đã có đề tài Đã phân công -> 409, phân công giữ nguyên
-change_status="$(curl -sk -o /tmp/ntma-e2e-uc1.json -w '%{http_code}' -X PUT "$BASE/api/assignments" \
-  -H "Authorization: Bearer ${TOKEN_BOMON}" -H 'Content-Type: application/json' \
-  -d "{\"dot_do_an_id\":${DOT_DO_AN_ID},\"items\":[{\"sinh_vien_id\":${SV_B_ID},\"giang_vien_id\":${GV024_ID}}]}")"
-[ "$change_status" = "409" ] || fail "Đổi GVHD của SV đã có đề tài Đã phân công không trả 409 (nhận ${change_status}: $(cat /tmp/ntma-e2e-uc1.json))"
-kept_body="$(curl -sk "$BASE/api/assignments?dot_do_an_id=${DOT_DO_AN_ID}&q=DTC235210045" -H "Authorization: Bearer ${TOKEN_BOMON}")"
-[ "$(jfield "$kept_body" "next(r['giang_vien']['ma'] for r in d['items'] if r['sinh_vien']['ma'] == 'DTC235210045')")" = "GV030" ] \
-  || fail "GVHD của DTC235210045 bị đổi dù đã có đề tài Đã phân công (${kept_body})"
-echo "OK: đổi GVHD của SV đã có đề tài Đã phân công -> 409, vẫn là GV030"
+# (i) SV đã có đề tài Đã phân công (9919a6e): gỡ GVHD -> 409, phân công giữ nguyên;
+# đổi sang GVHD khác -> 200 và đề tài chuyển theo GVHD mới; đổi lại GV030 cho bước (k).
+put_gvhd() {
+  curl -sk -o /tmp/ntma-e2e-uc1.json -w '%{http_code}' -X PUT "$BASE/api/assignments" \
+    -H "Authorization: Bearer ${TOKEN_BOMON}" -H 'Content-Type: application/json' \
+    -d "{\"dot_do_an_id\":${DOT_DO_AN_ID},\"items\":[{\"sinh_vien_id\":${SV_B_ID},\"giang_vien_id\":$1}]}"
+}
+gvhd_cua_b() {
+  jfield "$(curl -sk "$BASE/api/assignments?dot_do_an_id=${DOT_DO_AN_ID}&q=DTC235210045" -H "Authorization: Bearer ${TOKEN_BOMON}")" \
+    "next(r['giang_vien']['ma'] for r in d['items'] if r['sinh_vien']['ma'] == 'DTC235210045')"
+}
+gv_de_tai_b() {
+  jfield "$(curl -sk "$BASE/api/topics/${TOPIC_B_ID}" -H "Authorization: Bearer ${TOKEN_BOMON}")" "d['giang_vien_huong_dan']['ma']"
+}
+change_status="$(put_gvhd null)"
+[ "$change_status" = "409" ] || fail "Gỡ GVHD của SV đã có đề tài Đã phân công không trả 409 (nhận ${change_status}: $(cat /tmp/ntma-e2e-uc1.json))"
+[ "$(gvhd_cua_b)" = "GV030" ] || fail "GVHD của DTC235210045 bị gỡ dù đã có đề tài Đã phân công"
+change_status="$(put_gvhd "${GV024_ID}")"
+[ "$change_status" = "200" ] || fail "Đổi GVHD của SV đã có đề tài sang GV024 không trả 200 (nhận ${change_status}: $(cat /tmp/ntma-e2e-uc1.json))"
+[ "$(gvhd_cua_b)|$(gv_de_tai_b)" = "GV024|GV024" ] || fail "Đề tài của DTC235210045 không chuyển theo GVHD mới (phân công|đề tài = $(gvhd_cua_b)|$(gv_de_tai_b))"
+[ "$(put_gvhd "${GV030_ID}")" = "200" ] && [ "$(gv_de_tai_b)" = "GV030" ] || fail "Không đổi lại được GVHD GV030 cho DTC235210045"
+echo "OK: SV đã có đề tài Đã phân công: gỡ GVHD -> 409; đổi GV030 -> GV024 -> 200, đề tài chuyển theo GVHD mới; đổi lại GV030"
 
 # (j) Bộ môn chuyển DTC235210023 (chưa có đề tài) sang lớp GV030 rồi GV030 giao đề tài
 move_body="$(curl -sk -X PUT "$BASE/api/assignments" \

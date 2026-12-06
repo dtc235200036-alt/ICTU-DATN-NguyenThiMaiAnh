@@ -100,6 +100,12 @@ cleanup() {
       "DELETE FROM bao_cao_tien_do WHERE de_tai_id IN (SELECT id FROM de_tai WHERE dot_do_an_id = ${DOT_DO_AN_ID});" >/dev/null 2>&1 || true
     DB=thesis_core bash "${SCRIPT_DIR}/sql.sh" \
       "DELETE FROM moc_tien_do WHERE dot_do_an_id = ${DOT_DO_AN_ID};" >/dev/null 2>&1 || true
+    # 0016: lượt duyệt của Bộ môn (FK tới de_cuong + tai_lieu_do_an) và thông báo
+    # gửi Bộ môn khi GVHD nộp lên — xóa trước de_cuong/tai_lieu_do_an.
+    DB=thesis_core bash "${SCRIPT_DIR}/sql.sh" \
+      "DELETE FROM luot_duyet_bo_mon WHERE de_cuong_id IN (SELECT id FROM de_cuong WHERE de_tai_id IN (SELECT id FROM de_tai WHERE dot_do_an_id = ${DOT_DO_AN_ID}));" >/dev/null 2>&1 || true
+    DB=thesis_core bash "${SCRIPT_DIR}/sql.sh" \
+      "DELETE FROM thong_bao WHERE tai_khoan_id IN (SELECT id FROM tai_khoan WHERE vai_tro = 'BO_MON') AND lien_ket IN (SELECT CONCAT('/duyet-de-cuong?de_tai_id=', id) FROM de_tai WHERE dot_do_an_id = ${DOT_DO_AN_ID});" >/dev/null 2>&1 || true
     DB=thesis_core bash "${SCRIPT_DIR}/sql.sh" \
       "DELETE FROM luot_duyet_de_cuong WHERE de_cuong_id IN (SELECT id FROM de_cuong WHERE de_tai_id IN (SELECT id FROM de_tai WHERE dot_do_an_id = ${DOT_DO_AN_ID}));" >/dev/null 2>&1 || true
     DB=thesis_core bash "${SCRIPT_DIR}/sql.sh" \
@@ -179,10 +185,21 @@ setup_assigned_topic() {
   local sv_id
   sv_id="$(jget "next((r['sinh_vien']['id'] for r in d['items'] if r['sinh_vien']['ma'] == 'DTC235210039'), '')")"
   [ -n "$sv_id" ] || fail "Không đọc được sinh_vien.id của DTC235210039 ($(cat "$TMP/body"))"
+  SV_HO_TEN="$(jget "next(r['sinh_vien']['ho_ten'] for r in d['items'] if r['sinh_vien']['ma'] == 'DTC235210039')")"
+  SV_LOP="$(jget "next(r['lop'] or '' for r in d['items'] if r['sinh_vien']['ma'] == 'DTC235210039')")"
+  [ -n "$SV_HO_TEN" ] && [ -n "$SV_LOP" ] || fail "Không đọc được họ tên/lớp của DTC235210039"
+
+  # 0016 (duyệt hai cấp): nộp lên Bộ môn đòi đề tài có định hướng và tên file
+  # <Mã định hướng>.<MSSV>.<Họ tên>.<Lớp>.<pdf|docx> — gắn định hướng đầu tiên đang hoạt động.
+  status="$(call GET /api/dinh-huong "${TOKEN_BOMON}")"
+  [ "$status" = "200" ] || fail "Bộ môn không đọc được danh mục định hướng (mã ${status})"
+  DH_ID="$(jget "next((x['id'] for x in d if x['hoat_dong']), '')")"
+  DH_MA="$(jget "next((x['ma'] for x in d if x['hoat_dong']), '')")"
+  [ -n "$DH_ID" ] || fail "Không có định hướng đang hoạt động để gắn cho đề tài kiểm thử"
 
   # Góp ý GVHD mục 1: GVHD GV029 tạo và giao đề tài thẳng cho SV -> Đã phân công.
   status="$(call POST /api/topics "${TOKEN_GV029}" -H 'Content-Type: application/json' \
-    -d "{\"dot_do_an_id\":${DOT_DO_AN_ID},\"ten_de_tai\":\"E2E UC2-5 - Đề tài GVHD giao\",\"linh_vuc\":\"Hệ thống thông tin\",\"sinh_vien_id\":${sv_id},\"gui\":true}")"
+    -d "{\"dot_do_an_id\":${DOT_DO_AN_ID},\"ten_de_tai\":\"E2E UC2-5 - Đề tài GVHD giao\",\"linh_vuc\":\"Hệ thống thông tin\",\"dinh_huong_id\":${DH_ID},\"sinh_vien_id\":${sv_id},\"gui\":true}")"
   [ "$status" = "201" ] || fail "GVHD GV029 không giao được đề tài cho DTC235210039 (mã ${status}, $(cat "$TMP/body"))"
   DE_TAI_ID="$(jget "d['id']")"
   [ -n "$DE_TAI_ID" ] || fail "Không đọc được id đề tài vừa giao"
@@ -190,6 +207,50 @@ setup_assigned_topic() {
   trang_thai="$(jget "d.get('trang_thai','')")"
   [ "$trang_thai" = "DA_PHAN_CONG" ] || fail "Đề tài không ở Đã phân công ngay khi giao (nhận ${trang_thai})"
   ok "GVHD GV029 giao đề tài (id=${DE_TAI_ID}) cho DTC235210039 -> Đã phân công ngay"
+}
+
+# nop_pdf_cho_hoan_tat TEP TEN_FILE NHAN — SV chính nộp đề cương PDF với tên file
+# cho trước, chờ kiểm tra trùng lặp Hoàn tất; đặt DOC_ID.
+DOC_ID=""
+nop_pdf_cho_hoan_tat() {
+  local tep="$1" ten="$2" nhan="$3" status trang attempt
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/submit" "${TOKEN_SV098}" \
+    -F "file=@${tep};type=application/pdf;filename=\"${ten}\"")"
+  [ "$status" = "202" ] || fail "Nộp đề cương ${nhan} không trả 202 (mã ${status}, $(cat "$TMP/body"))"
+  DOC_ID="$(jget "d['phien_ban'][0]['tai_lieu']['id']")"
+  [ -n "$DOC_ID" ] || fail "Không đọc được id tài liệu ${nhan} vừa nộp"
+  trang=""
+  for attempt in $(seq 1 20); do
+    status="$(call GET "/api/documents/${DOC_ID}/check" "${TOKEN_SV098}")"
+    [ "$status" = "200" ] || fail "GET check tài liệu ${nhan} lỗi (mã ${status})"
+    trang="$(jget "d.get('trang_thai','')")"
+    [ "$trang" != "DANG_KIEM_TRA" ] && break
+    sleep 0.5
+  done
+  [ "$trang" = "HOAN_TAT" ] || fail "Kiểm tra trùng lặp ${nhan} không đạt Hoàn tất (trạng thái cuối: ${trang})"
+  ok "DTC235210039 nộp đề cương ${nhan} -> 202, kiểm tra trùng lặp Hoàn tất (tai_lieu_do_an_id=${DOC_ID})"
+}
+
+# gvhd_duyet TAI_LIEU_ID NHAN — GV029 duyệt phiên bản mới nhất -> GVHD_DA_DUYET (chưa phải Đã duyệt).
+gvhd_duyet() {
+  local status
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/review" "${TOKEN_GV029}" -H 'Content-Type: application/json' \
+    -d "{\"tai_lieu_do_an_id\":$1,\"ket_qua\":\"DA_DUYET\"}")"
+  [ "$status" = "200" ] || fail "GV029 duyệt đề cương $2 không trả 200 (mã ${status}, $(cat "$TMP/body"))"
+  [ "$(jget "d.get('trang_thai','')")" = "GVHD_DA_DUYET" ] || fail "Đề cương $2 không chuyển GVHD đã duyệt (nhận $(jget "d.get('trang_thai','')"))"
+  ok "GV029 duyệt đề cương $2 -> GVHD đã duyệt (chờ nộp lên Bộ môn)"
+}
+
+# gvhd_nop_bo_mon — GV029 nộp lên Bộ môn -> CHO_BO_MON_DUYET, Bộ môn có thông báo.
+gvhd_nop_bo_mon() {
+  local status
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/forward" "${TOKEN_GV029}")"
+  [ "$status" = "200" ] || fail "GV029 nộp đề cương lên Bộ môn không trả 200 (mã ${status}, $(cat "$TMP/body"))"
+  [ "$(jget "d['trang_thai']")" = "CHO_BO_MON_DUYET" ] || fail "Đề cương không chuyển Chờ Bộ môn duyệt ($(cat "$TMP/body"))"
+  call GET "/api/notifications?page_size=50" "${TOKEN_BOMON}" >/dev/null
+  [ "$(jget "1 if any(i['loai'] == 'DE_CUONG_NOP_BO_MON' and i['lien_ket'].endswith('de_tai_id=${DE_TAI_ID}') for i in d['items']) else 0")" = "1" ] \
+    || fail "Bộ môn không có thông báo DE_CUONG_NOP_BO_MON cho đề tài ${DE_TAI_ID}"
+  ok "GV029 nộp đề cương lên Bộ môn -> Chờ Bộ môn duyệt + thông báo cho Bộ môn"
 }
 
 uc2_outline() {
@@ -286,39 +347,81 @@ doc.close()
 PYEOF
   [ -s "$pdf_path" ] || fail "Không sinh được file PDF kiểm thử"
 
-  local doc_id_v2
-  status="$(call POST "/api/outlines/${DE_TAI_ID}/submit" "${TOKEN_SV098}" \
-    -F "file=@${pdf_path};type=application/pdf")"
-  [ "$status" = "202" ] || fail "Nộp đề cương v2 (PDF) không trả 202 (mã ${status}, $(cat "$TMP/body"))"
-  doc_id_v2="$(jget "d['phien_ban'][0]['tai_lieu']['id']")"
-  [ -n "$doc_id_v2" ] || fail "Không đọc được id tài liệu v2 vừa nộp"
-  ok "DTC235210039 nộp đề cương v2 (PDF) -> 202 (tai_lieu_do_an_id=${doc_id_v2})"
+  # --- Duyệt hai cấp (0016): GVHD duyệt -> GVHD nộp lên Bộ môn (chặn khi tên file
+  # sai mẫu hoặc định hướng không khớp) -> Bộ môn phê duyệt bằng bản PDF / trả lại.
+  local doc_id_v2 dh_sai ten_dung ten_khong_dau
+  dh_sai="H99"; [ "$DH_MA" = "H99" ] && dh_sai="H98"
+  ten_dung="${DH_MA}.DTC235210039.${SV_HO_TEN}.${SV_LOP}.pdf"
+  ten_khong_dau="${DH_MA}.DTC235210039.$(python3 -c "import sys, unicodedata; s = sys.argv[1].replace('Đ', 'D').replace('đ', 'd'); print(''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn'))" "$SV_HO_TEN").${SV_LOP}.pdf"
+  [ "$ten_khong_dau" != "$ten_dung" ] || fail "Họ tên DTC235210039 không có dấu — không dựng được tên file sai họ tên"
 
-  trang=""
-  for attempt in $(seq 1 20); do
-    status="$(call GET "/api/documents/${doc_id_v2}/check" "${TOKEN_SV098}")"
-    [ "$status" = "200" ] || fail "GET check tài liệu v2 lỗi (mã ${status})"
-    trang="$(jget "d.get('trang_thai','')")"
-    [ "$trang" != "DANG_KIEM_TRA" ] && break
-    sleep 0.5
-  done
-  [ "$trang" = "HOAN_TAT" ] || fail "Kiểm tra trùng lặp v2 không đạt Hoàn tất (trạng thái cuối: ${trang})"
-  ok "Kiểm tra trùng lặp tài liệu v2 hoàn tất (HOAN_TAT)"
-
-  status="$(call POST "/api/outlines/${DE_TAI_ID}/review" "${TOKEN_GV029}" \
-    -H 'Content-Type: application/json' \
-    -d "{\"tai_lieu_do_an_id\":${doc_id_v2},\"ket_qua\":\"DA_DUYET\"}")"
-  [ "$status" = "200" ] || fail "GV029 duyệt đề cương v2 không trả 200 (mã ${status}, $(cat "$TMP/body"))"
-  trang="$(jget "d.get('trang_thai','')")"
-  [ "$trang" = "DA_DUYET" ] || fail "Đề cương không chuyển Đã duyệt (nhận ${trang})"
-  ok "GV029 duyệt đề cương v2 -> Đã duyệt"
+  nop_pdf_cho_hoan_tat "$pdf_path" "${dh_sai}.DTC235210039.${SV_HO_TEN}.${SV_LOP}.pdf" "v2 (PDF, mã định hướng ${dh_sai} sai)"
+  doc_id_v2="$DOC_ID"
+  gvhd_duyet "$doc_id_v2" "v2"
 
   status="$(call GET /api/notifications "${TOKEN_SV098}")"
   [ "$status" = "200" ] || fail "DTC235210039 không lấy được thông báo (mã ${status})"
   local has_notification
   has_notification="$(jget "1 if any(i['loai'] == 'DE_CUONG_DUYET' for i in d['items']) else 0")"
   [ "$has_notification" = "1" ] || fail "DTC235210039 không có thông báo Đề cương được duyệt"
-  ok "DTC235210039 có thông báo Đề cương được duyệt (NOTF-01)"
+  ok "DTC235210039 có thông báo GVHD đã duyệt đề cương (NOTF-01)"
+
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/forward" "${TOKEN_GV029}")"
+  [ "$status" = "409" ] || fail "Nộp lên Bộ môn khi định hướng trong tên file sai không bị chặn 409 (mã ${status}, $(cat "$TMP/body"))"
+  jget "d['detail']" | grep -q "Định hướng" || fail "Thông báo chặn nộp lên Bộ môn không nêu lỗi định hướng ($(cat "$TMP/body"))"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/rename-file" "${TOKEN_GV029}")"
+  [ "$status" = "409" ] || fail "Đổi tên theo mẫu khi định hướng sai không bị từ chối 409 (mã ${status})"
+  ok "GV029 nộp lên Bộ môn khi tên file ghi ${dh_sai} (đề tài ${DH_MA}) -> 409, đổi tên theo mẫu -> 409"
+
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/review" "${TOKEN_GV029}" -H 'Content-Type: application/json' \
+    -d "{\"tai_lieu_do_an_id\":${doc_id_v2},\"ket_qua\":\"YEU_CAU_SUA\",\"nhan_xet\":\"Sai mã định hướng trong tên file\"}")"
+  [ "$status" = "200" ] && [ "$(jget "d['trang_thai']")" = "YEU_CAU_SUA" ] \
+    || fail "GV029 trả lại đề cương đã duyệt (chưa nộp Bộ môn) không về Yêu cầu sửa (mã ${status}, $(cat "$TMP/body"))"
+  ok "GV029 trả lại đề cương đã duyệt nhưng chưa nộp Bộ môn -> Yêu cầu sửa"
+
+  nop_pdf_cho_hoan_tat "$pdf_path" "$ten_khong_dau" "v3 (PDF, họ tên không dấu)"
+  gvhd_duyet "$DOC_ID" "v3"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/forward" "${TOKEN_GV029}")"
+  [ "$status" = "409" ] || fail "Nộp lên Bộ môn khi tên file sai họ tên không bị chặn 409 (mã ${status}, $(cat "$TMP/body"))"
+  jget "d['detail']" | grep -q "Tên file" || fail "Thông báo chặn nộp lên Bộ môn không nêu lỗi tên file ($(cat "$TMP/body"))"
+  ok "GV029 nộp lên Bộ môn khi tên file sai họ tên -> 409 (Tên file đúng quy tắc)"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/rename-file" "${TOKEN_GV029}")"
+  [ "$status" = "200" ] || fail "GV029 đổi tên file theo mẫu không trả 200 (mã ${status}, $(cat "$TMP/body"))"
+  [ "$(jget "d['phien_ban'][0]['tai_lieu']['ten_goc']")" = "$ten_dung" ] || fail "Tên file sau khi đổi không đúng mẫu ($(cat "$TMP/body"))"
+  ok "GV029 đổi tên file theo mẫu -> ${DH_MA}.DTC235210039.<Họ tên>.<Lớp>.pdf"
+  gvhd_nop_bo_mon
+
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/bo-mon/return" "${TOKEN_BOMON}" -H 'Content-Type: application/json' -d '{"nhan_xet":""}')"
+  [ "$status" = "422" ] || fail "Bộ môn trả lại không có nhận xét không bị từ chối 422 (mã ${status})"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/bo-mon/return" "${TOKEN_BOMON}" -H 'Content-Type: application/json' \
+    -d '{"nhan_xet":"Bổ sung kế hoạch thực hiện theo tuần"}')"
+  [ "$status" = "200" ] && [ "$(jget "d['trang_thai']")" = "YEU_CAU_SUA" ] \
+    || fail "Bộ môn trả lại kèm nhận xét không về Yêu cầu sửa (mã ${status}, $(cat "$TMP/body"))"
+  call GET /api/notifications "${TOKEN_SV098}" >/dev/null
+  [ "$(jget "1 if any(i['loai'] == 'DE_CUONG_BO_MON_TRA_LAI' for i in d['items']) else 0")" = "1" ] \
+    || fail "DTC235210039 không có thông báo Bộ môn trả lại đề cương"
+  ok "Bộ môn trả lại không nhận xét -> 422; kèm nhận xét -> Yêu cầu sửa + thông báo DE_CUONG_BO_MON_TRA_LAI"
+
+  nop_pdf_cho_hoan_tat "$pdf_path" "$ten_dung" "v4 (PDF, tên file đúng mẫu)"
+  gvhd_duyet "$DOC_ID" "v4"
+  gvhd_nop_bo_mon
+
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/bo-mon/approve" "${TOKEN_GV029}" -F "file=@${pdf_path};type=application/pdf")"
+  [ "$status" = "403" ] || fail "GV029 gọi phê duyệt của Bộ môn không bị từ chối 403 (mã ${status})"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/bo-mon/approve" "${TOKEN_BOMON}" \
+    -F "file=@${docx_path};type=application/vnd.openxmlformats-officedocument.wordprocessingml.document")"
+  [ "$status" = "422" ] || fail "Bộ môn phê duyệt bằng tệp DOCX không bị từ chối 422 (mã ${status}, $(cat "$TMP/body"))"
+  jget "d['detail']" | grep -q "PDF" || fail "Thông báo từ chối tệp phê duyệt không nêu yêu cầu PDF ($(cat "$TMP/body"))"
+  ok "GV029 gọi phê duyệt của Bộ môn -> 403; Bộ môn phê duyệt bằng DOCX -> 422 (phải là PDF)"
+  status="$(call POST "/api/outlines/${DE_TAI_ID}/bo-mon/approve" "${TOKEN_BOMON}" \
+    -F "file=@${pdf_path};type=application/pdf;filename=\"${ten_dung}\"" -F "nhan_xet=Đồng ý (E2E)")"
+  [ "$status" = "200" ] || fail "Bộ môn phê duyệt bằng bản PDF không trả 200 (mã ${status}, $(cat "$TMP/body"))"
+  trang="$(jget "d.get('trang_thai','')")"
+  [ "$trang" = "DA_DUYET" ] || fail "Đề cương không chuyển Đã duyệt sau khi Bộ môn phê duyệt (nhận ${trang})"
+  call GET /api/notifications "${TOKEN_SV098}" >/dev/null
+  [ "$(jget "1 if any(i['loai'] == 'DE_CUONG_BO_MON_DUYET' for i in d['items']) else 0")" = "1" ] \
+    || fail "DTC235210039 không có thông báo Bộ môn phê duyệt đề cương"
+  ok "Bộ môn phê duyệt bằng bản PDF -> Đã duyệt + thông báo DE_CUONG_BO_MON_DUYET"
 
   # ZIP đổi tên .docx -> 422 (kiểm tra theo nội dung nhị phân, không theo đuôi file)
   local fake_docx="$TMP/fake.docx"

@@ -107,10 +107,12 @@ import json, sys
 s = json.load(sys.stdin)['services']['ai']
 sys.exit(1 if s.get('ports') else 0)" || { echo "FAIL: service ai publish cổng ra host"; return 1; }
   echo "OK: service ai không publish cổng ra host"
-  local h
-  h="$(curl -sk -m 10 https://localhost/api/health)"
-  printf '%s' "$h" | grep -q '"status":"ok"' || { echo "FAIL: https://localhost/api/health: $h"; return 1; }
-  echo "OK: https://localhost/api/health qua Apache: status ok"
+  local h base
+  # Cùng quy ước cổng với smoke-test/e2e (stack cô lập dùng HTTPS_PORT khác 443).
+  base="${BASE_URL:-https://localhost:${HTTPS_PORT:-443}}"
+  h="$(curl -sk -m 10 "${base}/api/health")"
+  printf '%s' "$h" | grep -q '"status":"ok"' || { echo "FAIL: ${base}/api/health: $h"; return 1; }
+  echo "OK: ${base}/api/health qua Apache: status ok"
 }
 
 # =============================================================================
