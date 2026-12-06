@@ -2,24 +2,6 @@
 
 \begin{document}
 
-% Một dòng có nhãn, thụt lề treo, dùng trong ô bảng (bước của luồng sự kiện, ngoại lệ)
-\newcommand{\bu}[1]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{#1}\ignorespaces}
-
-% Bảng đặc tả use case: #1 = khóa nhãn, #2 = mã và tên UC
-\newenvironment{ucspec}[2]{%
-  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7cm\relax\newpage\fi % còn dưới 7 cm thì sang trang mới
-  \renewcommand{\arraystretch}{1.2}%
-  \begin{longtable}{|p{3.2cm}|p{11.8cm}|}
-  \caption{Đặc tả #2}\label{tab:c2-#1}\\
-  \hline
-  \endfirsthead
-  \hline
-  \multicolumn{2}{|l|}{\textit{Đặc tả #2 (tiếp theo)}}\\
-  \hline
-  \endhead
-}{%
-  \end{longtable}%
-}
 
 \textit{Chương này trình bày kết quả khảo sát quy trình quản lý đồ án tại Khoa Công nghệ thông tin, mô hình hóa quy trình đề xuất bằng BPMN, sau đó xác định yêu cầu chức năng, yêu cầu phi chức năng, sơ đồ use case và đặc tả các use case cốt lõi của hệ thống.}
 
@@ -27,9 +9,9 @@
 
 \subsection{Phương pháp và kết quả khảo sát}
 
-Khảo sát nhằm làm rõ cách Khoa đang quản lý đồ án/khóa luận tốt nghiệp ở năm khâu: giao đề tài, duyệt đề cương, theo dõi tiến độ, nộp báo cáo và bảo vệ, lưu trữ đồ án. Đồ án sử dụng ba nguồn thông tin: (1) phiếu khảo sát trực tuyến dành cho sinh viên gồm 13 câu hỏi trắc nghiệm, thực hiện bằng Google Forms ngày 01/10/2026, còn 18 phiếu hợp lệ sau khi loại các phiếu gửi trùng; (2) tài liệu và biểu mẫu thực tế của Khoa, gồm mẫu đề cương và quy tắc đặt tên tệp đề cương; (3) trao đổi với GVHD về thứ tự thực tế của quy trình. Phiếu khảo sát chỉ phát cho sinh viên; góc nhìn của giảng viên và Bộ môn được tổng hợp từ tài liệu và trao đổi với GVHD, nên công việc nội bộ của Bộ môn chỉ được mô tả ở mức quy trình, không đi vào số liệu.
+Khảo sát nhằm làm rõ cách Khoa đang quản lý đồ án/khóa luận tốt nghiệp ở năm khâu: giao đề tài, duyệt đề cương, theo dõi tiến độ, nộp báo cáo và bảo vệ, lưu trữ đồ án. Khóa luận sử dụng ba nguồn thông tin: (1) phiếu khảo sát trực tuyến dành cho sinh viên gồm 13 câu hỏi trắc nghiệm, thực hiện bằng Google Forms ngày 01/10/2026, còn 18 phiếu hợp lệ sau khi loại các phiếu gửi trùng; (2) tài liệu và biểu mẫu thực tế của Khoa, gồm mẫu đề cương và quy tắc đặt tên tệp đề cương; (3) trao đổi với GVHD về thứ tự thực tế của quy trình. Phiếu khảo sát chỉ phát cho sinh viên; góc nhìn của giảng viên và Bộ môn được tổng hợp từ tài liệu và trao đổi với GVHD, nên công việc nội bộ của Bộ môn chỉ được mô tả ở mức quy trình, không đi vào số liệu.
 
-Trong 18 sinh viên trả lời, 17 sinh viên năm thứ tư và 1 sinh viên năm thứ ba; 10 sinh viên đang thực hiện đồ án và 8 sinh viên chưa thực hiện. Bảng~\ref{tab:c2-ks-hien-trang} tổng hợp kết quả các câu hỏi chính (tỷ lệ tính trên 18 phiếu); Hình~\ref{fig:c2-ks-chuc-nang} cho thấy số sinh viên chọn từng chức năng mong muốn.
+Trong 18 sinh viên trả lời, 17 sinh viên năm thứ tư và 1 sinh viên năm thứ ba; 10 sinh viên đang thực hiện đồ án và 8 sinh viên chưa thực hiện. Bảng~\ref{tab:c2-ks-hien-trang} tổng hợp kết quả các câu hỏi chính (tỷ lệ tính trên 18 phiếu); Hình~\ref{fig:c2-ks-chuc-nang} cho thấy số sinh viên chọn từng chức năng mong muốn. Nội dung đầy đủ 13 câu hỏi và kết quả của từng câu được trình bày ở Phụ lục~1.
 
 {\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{4.6cm}|p{10.4cm}|}
@@ -42,6 +24,8 @@ Trong 18 sinh viên trả lời, 17 sinh viên năm thứ tư và 1 sinh viên n
 \textbf{Câu hỏi} & \textbf{Đáp án: số lượng (tỷ lệ)} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 Hình thức đăng ký đề tài hiện nay & Trực tiếp với giảng viên: 8 (44,4\%); chưa đăng ký: 8 (44,4\%); Google Forms/biểu mẫu trực tuyến: 1 (5,6\%); hệ thống của Nhà trường: 1 (5,6\%) \\
 \hline
 Khó khăn khi tìm và chọn đề tài & Rất khó khăn: 1 (5,6\%); khó khăn: 4 (22,2\%); bình thường: 5 (27,8\%); không khó khăn: 4 (22,2\%); chưa đăng ký nên chưa biết: 4 (22,2\%) \\
@@ -61,7 +45,6 @@ Lưu đồ án để khóa sau tra cứu & Có: 15 (83,3\%); không: 3 (16,7\%) 
 Thông tin muốn nhận khi tương đồng cao (nhiều lựa chọn) & Phần trăm tương đồng: 14 (77,8\%); phần nội dung tương đồng: 13 (72,2\%); tài liệu/đồ án dùng để so sánh: 13 (72,2\%); tên đề tài tương đồng: 10 (55,6\%); gợi ý chỉnh sửa: 9 (50,0\%) \\
 \hline
 Hình thức hiển thị tiến độ (nhiều lựa chọn) & Kết hợp nhiều hình thức: 13 (72,2\%); thanh tiến độ: 11 (61,1\%); timeline theo giai đoạn: 10 (55,6\%); danh sách công việc: 10 (55,6\%); lịch: 8 (44,4\%) \\
-\hline
 \end{longtable}
 }
 
@@ -85,7 +68,7 @@ Hình thức hiển thị tiến độ (nhiều lựa chọn) & Kết hợp nhi�
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Chức năng sinh viên mong muốn hệ thống quản lý đồ án có}
+\caption{Các chức năng sinh viên mong muốn ở hệ thống quản lý đồ án}
 \label{fig:c2-ks-chuc-nang}
 \end{figure}
 
@@ -93,7 +76,7 @@ Từ kết quả khảo sát rút ra bốn nhận xét chính:
 \begin{itemize}
     \item \textit{Đề tài được thống nhất trực tiếp giữa sinh viên và giảng viên}: 8 trong 10 sinh viên đã có đề tài đăng ký trực tiếp với giảng viên, khớp với góp ý của GVHD; hệ thống chỉ cần ghi nhận kết quả thống nhất đó.
     \item \textit{Trạng thái hồ sơ chưa minh bạch}: 55,6\% sinh viên gặp khó khăn khi theo dõi trạng thái đề tài/đề cương; 72,2\% muốn hệ thống hiển thị trạng thái đề tài và gửi thông báo thời hạn.
-    \item \textit{Nhu cầu kiểm tra trùng lặp trong phạm vi Khoa là rõ ràng}: 88,9\% sinh viên lo ngại bị trùng với đồ án trước và cùng tỷ lệ đó đánh giá chức năng AI là cần thiết. Một nửa số sinh viên chọn ngưỡng cảnh báo 40\%--60\%; đây là căn cứ để ngưỡng được Bộ môn cấu hình thay vì cố định trong mã nguồn, giá trị cụ thể được hiệu chỉnh ở chương~4.
+    \item \textit{Nhu cầu kiểm tra trùng lặp trong phạm vi Khoa là rõ ràng}: 88,9\% sinh viên lo ngại bị trùng với đồ án trước và cùng tỷ lệ đó đánh giá chức năng AI là cần thiết. Một nửa số sinh viên chọn mức cảnh báo 40\%--60\%. Con số này không so trực tiếp được với ngưỡng của hệ thống (giá trị hiệu chỉnh 10,4\% theo một đồ án và 14,8\% tổng mọi đồ án, Chương~4): sinh viên trả lời khi chưa có định nghĩa cụ thể về tỷ lệ, nhiều khả năng hình dung theo tỷ lệ của Turnitin; còn tỷ lệ của hệ thống chỉ tính các câu bị gắn cờ, sau khi đã loại phần mẫu chung và các cụm phổ biến, và chỉ so trong kho của Khoa. Trên báo cáo đồ án thật, tài liệu không bị chèn đạo văn chỉ có tỷ lệ tổng từ 0,03\% đến 7,3\% (mục~\ref{sec:c4-pan}), nên một ngưỡng 40\% sẽ bỏ qua gần như mọi trường hợp chép một phần. Kết quả khảo sát vì vậy được dùng như một định hướng: sinh viên chấp nhận việc bị cảnh báo, và mức cảnh báo phù hợp là điều chưa có sự thống nhất, nên ngưỡng được để Bộ môn cấu hình thay vì cố định trong mã nguồn.
     \item \textit{Kho đồ án các khóa trước có giá trị sử dụng}: 77,8\% sinh viên ít nhất thỉnh thoảng tìm đồ án khóa trước và 83,3\% muốn hệ thống lưu lại các đồ án đã hoàn thành.
 \end{itemize}
 
@@ -124,6 +107,8 @@ Bảng~\ref{tab:c2-van-de} tổng hợp các vấn đề của quy trình hiện
 \textbf{Mã} & \textbf{Vấn đề} & \textbf{Căn cứ} & \textbf{Hướng giải quyết} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 VĐ1 & Đề tài trùng với các khóa trước khó phát hiện khi chỉ đọc thủ công & 88,9\% sinh viên lo ngại bị trùng; không có công cụ so sánh & Kiểm tra trùng tên đề tài theo ngữ nghĩa ngay khi GVHD tạo đề tài \\
 \hline
 VĐ2 & Nội dung đề cương, báo cáo chép từ đồ án khác trong Khoa khó phát hiện & Turnitin không bao quát kho đồ án riêng của Khoa & Kiểm tra trùng lặp tài liệu, chỉ ra tỷ lệ, đồ án nguồn và từng đoạn trùng \\
@@ -137,13 +122,21 @@ VĐ5 & Tiến độ phân tán theo từng GVHD & Không có mốc chung; trao �
 VĐ6 & Tổng hợp điểm bảo vệ thủ công dễ sai sót & Quy trình chấm hiện tại & Chấm trên hệ thống; tự tính điểm trung bình và khóa điểm khi chốt \\
 \hline
 VĐ7 & Đồ án các khóa trước phân tán, khó tra cứu & 83,3\% sinh viên muốn có kho đồ án & Kho đồ án tra cứu theo khóa, GVHD, từ khóa; đồng thời là nguồn so sánh trùng lặp \\
-\hline
 \end{longtable}
 }
 
 \section{Mô hình hóa quy trình nghiệp vụ}\label{sec:c2-bpmn}
 
-Quy trình được mô hình hóa bằng BPMN~\cite{bpmn2}. Quy trình hiện tại (AS-IS) đã được mô tả ở mục~\ref{sec:c2-hien-trang}; mục này trình bày sơ đồ quy trình đề xuất (TO-BE) cho quy trình tổng quan và ba quy trình con gắn với kiểm tra trùng lặp. Các sơ đồ dùng làn (lane) theo chiều dọc, mỗi làn ứng với một vai trò; làn ``Hệ thống'' gộp Web API và dịch vụ AI, sự tách biệt giữa hai thành phần này được trình bày ở chương~3. Công việc do người dùng thực hiện có nền xanh dương, công việc hệ thống tự thực hiện có nền xanh lá, công việc ngoài hệ thống có viền nét đứt nền vàng; hình chữ nhật có dấu ``+'' ở cạnh dưới là quy trình con, đường nét chấm là liên kết dữ liệu tới dịch vụ AI.
+Quy trình được mô hình hóa bằng BPMN~\cite{bpmn2} ở hai phiên bản: AS-IS là quy trình đang vận hành (mục~\ref{sec:c2-hien-trang}) và TO-BE là quy trình đề xuất khi có hệ thống hỗ trợ, cho một quy trình tổng quan và năm quy trình con, tổng cộng sáu cặp sơ đồ. Mục này trình bày cặp sơ đồ tổng quan và sơ đồ TO-BE của ba quy trình con gắn với kiểm tra trùng lặp; sơ đồ AS-IS của năm quy trình con và sơ đồ TO-BE của hai quy trình còn lại (tiến độ, kho đồ án) được trình bày ở Phụ lục~3. Các sơ đồ dùng làn (lane) theo chiều dọc, mỗi làn ứng với một vai trò; làn ``Hệ thống'' gộp Web API và dịch vụ AI, sự tách biệt giữa hai thành phần này được trình bày ở chương~3. Công việc do người dùng thực hiện có nền xanh dương, công việc hệ thống tự thực hiện có nền xanh lá, công việc ngoài hệ thống có viền nét đứt nền vàng; hình chữ nhật có dấu ``+'' ở cạnh dưới là quy trình con, đường nét chấm là liên kết dữ liệu tới dịch vụ AI.
+
+Ở quy trình tổng quan hiện tại (Hình~\ref{fig:c2-bpmn-tq-asis}), Bộ môn thông báo đợt và phân công GVHD bằng bảng tính và email; các khâu thống nhất đề tài, viết và duyệt đề cương, báo cáo tiến độ diễn ra trực tiếp giữa sinh viên và GVHD, đến cuối mới tập hợp về Bộ môn để lưu trữ. Không có nơi lưu chung trạng thái của các khâu, và việc rà soát trùng lặp dựa vào trí nhớ của giảng viên cho tới khi bản cuối được kiểm tra bằng Turnitin.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{chuong_2/bpmn-00-tong-quan-as-is.png}
+    \caption{Sơ đồ BPMN quy trình tổng quan hiện tại (AS-IS)}
+    \label{fig:c2-bpmn-tq-asis}
+\end{figure}
 
 Quy trình tổng quan đề xuất (Hình~\ref{fig:c2-bpmn-tq-tobe}) giữ nguyên thứ tự các khâu và vai trò của từng bên, nhưng mọi khâu được thực hiện trên hệ thống; năm quy trình con ứng với năm nhóm chức năng chính UC1--UC5. Dịch vụ AI tham gia ở ba điểm: kiểm tra tên đề tài khi GVHD tạo đề tài, kiểm tra nội dung khi sinh viên nộp đề cương và báo cáo cuối, và đánh chỉ mục đồ án khi được lưu vào kho để làm nguồn so sánh cho các khóa sau.
 
@@ -154,7 +147,7 @@ Quy trình tổng quan đề xuất (Hình~\ref{fig:c2-bpmn-tq-tobe}) giữ nguy
     \label{fig:c2-bpmn-tq-tobe}
 \end{figure}
 
-Trong quy trình quản lý đề tài (Hình~\ref{fig:c2-bpmn-dt-tobe}), Bộ môn phân công GVHD trên hệ thống; sinh viên vẫn thống nhất đề tài trực tiếp với GVHD, sau đó GVHD tạo đề tài và chọn sinh viên trong lớp hướng dẫn. Hệ thống gọi dịch vụ AI so sánh tên đề tài theo ngữ nghĩa với kho; nếu có đề tài tương tự vượt ngưỡng, GVHD xem danh sách kèm tỷ lệ và quyết định sửa tên hoặc vẫn giao. Đề tài hợp lệ được lưu ở trạng thái \textit{Đã phân công} kèm kết quả kiểm tra, không còn phải qua Bộ môn duyệt; Bộ môn theo dõi toàn bộ đề tài ở chế độ chỉ đọc.
+Trong quy trình quản lý đề tài (Hình~\ref{fig:c2-bpmn-dt-tobe}), Bộ môn phân công GVHD trên hệ thống; sinh viên vẫn thống nhất đề tài trực tiếp với GVHD, sau đó GVHD tạo đề tài và chọn sinh viên trong lớp hướng dẫn. Hệ thống gọi dịch vụ AI so sánh tên đề tài theo ngữ nghĩa với kho; nếu có đề tài tương tự vượt ngưỡng, GVHD xem danh sách kèm tỷ lệ và quyết định sửa tên hoặc vẫn giao. Đề tài hợp lệ được lưu ở trạng thái \textit{Đã phân công} kèm kết quả kiểm tra, không còn phải qua Bộ môn duyệt. Bộ môn theo dõi toàn bộ đề tài; khi danh sách đề tài đã được thống nhất sẵn, Bộ môn có thể nhập hàng loạt (mã sinh viên, mã giảng viên, tên đề tài) để hệ thống phân công GVHD, tạo đề tài và kiểm tra trùng tên cho từng dòng. Đề tài đã giao nhưng sinh viên chưa nộp đề cương có thể được GVHD hoặc Bộ môn rút về \textit{Nháp} để sửa và giao lại.
 
 \begin{figure}[H]
     \centering
@@ -181,14 +174,14 @@ Trong quy trình nộp báo cáo cuối và bảo vệ (Hình~\ref{fig:c2-bpmn-b
     \label{fig:c2-bpmn-bv-tobe}
 \end{figure}
 
-Hai quy trình con còn lại được tóm tắt như sau. Ở quy trình theo dõi tiến độ, Bộ môn thiết lập các mốc cho cả đợt; sinh viên nộp báo cáo theo mốc, GVHD nhận xét và đánh giá theo ba mức \textit{Đạt}, \textit{Cần cải thiện}, \textit{Chưa đạt}; khi đến hạn, hệ thống tự xác định trạng thái của từng sinh viên (đúng hạn, nộp trễ, trễ mốc) để Bộ môn lọc sinh viên trễ mốc mà không cần hỏi từng giảng viên. Ở quy trình lưu trữ kho đồ án, bản ghi kho được tạo tự động khi chốt kết quả bảo vệ, hoặc do Bộ môn thêm và nhập từ tệp CSV; mọi bản ghi mới hoặc được sửa được gửi sang dịch vụ AI để đánh chỉ mục, nếu dịch vụ AI lỗi thì bản ghi vẫn được lưu với trạng thái \textit{Chưa index} để đánh chỉ mục lại sau.
+Hai quy trình con còn lại (sơ đồ ở Phụ lục~3) được tóm tắt như sau. Ở quy trình theo dõi tiến độ, Bộ môn thiết lập các mốc cho cả đợt; sinh viên nộp báo cáo theo mốc, GVHD nhận xét và đánh giá theo ba mức \textit{Đạt}, \textit{Cần cải thiện}, \textit{Chưa đạt}; khi đến hạn, hệ thống tự xác định trạng thái của từng sinh viên (đúng hạn, nộp trễ, trễ mốc) để Bộ môn lọc sinh viên trễ mốc mà không cần hỏi từng giảng viên. Ở quy trình lưu trữ kho đồ án, bản ghi kho được tạo tự động khi chốt kết quả bảo vệ, hoặc do Bộ môn thêm và nhập từ tệp CSV; mọi bản ghi mới hoặc được sửa được gửi sang dịch vụ AI để đánh chỉ mục, nếu dịch vụ AI lỗi thì bản ghi vẫn được lưu với trạng thái \textit{Chưa index} để đánh chỉ mục lại sau.
 
 \section{Yêu cầu chức năng}\label{sec:c2-fr}
 
 Từ quy trình TO-BE, hệ thống có 50 yêu cầu chức năng chia thành tám nhóm (Bảng~\ref{tab:c2-fr}). Mỗi yêu cầu có mã \texttt{FR-<nhóm>-<số>}; trong bảng, số thứ tự của yêu cầu được ghi trong ngoặc, kèm use case tương ứng ở mục~\ref{sec:c2-uc}.
 
 {\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{2.4cm}|p{10.4cm}|>{\raggedright\arraybackslash}p{1.9cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.4cm}|p{10.3cm}|>{\raggedright\arraybackslash}p{1.9cm}|}
 \caption{Yêu cầu chức năng của hệ thống theo nhóm}\label{tab:c2-fr}\\
 \hline
 \textbf{Nhóm} & \textbf{Yêu cầu chức năng} & \textbf{UC} \\
@@ -198,9 +191,11 @@ Từ quy trình TO-BE, hệ thống có 50 yêu cầu chức năng chia thành t
 \textbf{Nhóm} & \textbf{Yêu cầu chức năng} & \textbf{UC} \\
 \hline
 \endhead
-FR-TK -- Tài khoản, đợt và danh mục & (01) Đăng nhập bằng mã đăng nhập hoặc email, nhận access token và refresh token; (02) giữ phiên khi tải lại trang, đăng xuất làm mọi token cũ mất hiệu lực; (03) phân quyền theo ba vai trò, kiểm tra vai trò và quyền sở hữu dữ liệu ở phía máy chủ; (04) Bộ môn tạo, sửa, khóa, mở khóa tài khoản; (05) Bộ môn quản lý đợt đồ án, chỉ giao được đề tài trong đợt đang mở; (06) Bộ môn quản lý định hướng đề tài (mã Hxx) và tệp PDF mô tả của mỗi định hướng. & UC0.1--UC0.3, UC0.9 \\
 \hline
-FR-DT -- Phân công GVHD và đề tài & (01) Bộ môn phân công mỗi sinh viên cho đúng một GVHD, theo từng dòng hoặc hàng loạt; (02) nhập phân công từ tệp CSV, báo dòng lỗi kèm lý do; (03) ràng buộc đổi, gỡ GVHD khi sinh viên đã có đề tài; (04) giảng viên xem lớp hướng dẫn, sinh viên xem GVHD; (05) GVHD tạo và giao đề tài cho một sinh viên trong lớp hướng dẫn, sinh viên không tự đăng ký; (06) đính kèm tệp mô tả đề tài; (07) cảnh báo tối đa 5 đề tài tương tự kèm tỷ lệ, chỉ cảnh báo, không chặn việc giao; (08) chỉ GVHD được phân công mới giao được đề tài; (09) mỗi sinh viên có tối đa một đề tài đang hoạt động, kể cả khi hai yêu cầu đến đồng thời; (10) xem, lọc danh sách đề tài theo phạm vi vai trò. & UC0.8, UC1.1, UC1.2, UC0.6 \\
+\endlastfoot
+FR-TK -- Tài khoản, đợt và danh mục & (01) Đăng nhập bằng mã đăng nhập hoặc email, nhận access token và refresh token; (02) giữ phiên khi tải lại trang, đăng xuất làm mọi token cũ mất hiệu lực; (03) phân quyền theo ba vai trò, kiểm tra vai trò và quyền sở hữu dữ liệu ở phía máy chủ; (04) Bộ môn tạo, sửa, khóa, mở khóa tài khoản, nhập danh sách sinh viên từ Excel; (05) Bộ môn quản lý đợt đồ án, chỉ giao được đề tài trong đợt đang mở; (06) Bộ môn quản lý định hướng đề tài (mã Hxx) và tệp PDF mô tả của mỗi định hướng. & UC0.1--UC0.3, UC0.9 \\
+\hline
+FR-DT -- Phân công GVHD và đề tài & (01) Bộ môn phân công mỗi sinh viên cho đúng một GVHD, theo từng dòng hoặc hàng loạt; (02) nhập phân công từ tệp CSV, báo dòng lỗi kèm lý do; (03) ràng buộc đổi, gỡ GVHD khi sinh viên đã có đề tài: đổi GVHD thì đề tài chuyển theo GVHD mới, không được gỡ GVHD, không được đổi khi sinh viên đã được xếp lịch bảo vệ; (04) giảng viên xem lớp hướng dẫn, sinh viên xem GVHD; (05) GVHD tạo và giao đề tài cho một sinh viên trong lớp hướng dẫn, sinh viên không tự đăng ký; (06) đính kèm tệp mô tả đề tài; (07) cảnh báo tối đa 5 đề tài tương tự kèm tỷ lệ, chỉ cảnh báo, không chặn việc giao; (08) chỉ GVHD được phân công, hoặc Bộ môn khi nhập đề tài hàng loạt, mới giao được đề tài; đề tài chưa có đề cương được rút về nháp; (09) mỗi sinh viên có tối đa một đề tài đang hoạt động, kể cả khi hai yêu cầu đến đồng thời; (10) xem, lọc danh sách đề tài theo phạm vi vai trò. & UC0.8, UC1.1, UC1.2, UC0.6 \\
 \hline
 FR-DC -- Đề cương & (01) Sinh viên nộp đề cương DOCX/PDF, mỗi lần nộp tạo một phiên bản; (02) từ chối tệp có nội dung không phải DOCX/PDF hoặc lớn hơn 20 MB; (03) tự kiểm tra tên tệp, định hướng và trùng lặp nội dung (chạy nền); (04) GVHD duyệt hoặc yêu cầu sửa kèm nhận xét bắt buộc; (05) GVHD nộp lên Bộ môn khi tên tệp và định hướng đều đạt; (06) GVHD đổi tên tệp theo mẫu khi tên tệp là lỗi duy nhất; (07) Bộ môn phê duyệt bằng bản PDF đề cương đã ký; (08) Bộ môn trả lại kèm nhận xét; (09) xuất đề cương đã ký của một đợt thành tệp ZIP; (10) xem lịch sử phiên bản, nhận xét và kết quả kiểm tra. & UC2.1--UC2.5, UC0.7 \\
 \hline
@@ -213,7 +208,6 @@ FR-KHO -- Kho đồ án & (01) Tự tạo bản ghi kho khi chốt kết quả b
 FR-TB -- Thông báo & (01) Sinh thông báo trong ứng dụng khi có sự kiện về phân công, đề tài, đề cương, tiến độ, hội đồng, lịch và kết quả bảo vệ; (02) xem số thông báo chưa đọc, danh sách và đánh dấu đã đọc. & UC0.5 \\
 \hline
 FR-AI -- Kiểm tra trùng lặp & (01) So sánh ngữ nghĩa tên đề tài với kho, trả về 5 đề tài gần nhất; (02) trích văn bản DOCX/PDF, loại phần mẫu chung, so khớp từng đoạn với kho; (03) hiển thị tỷ lệ tương đồng tổng, đồ án nguồn và từng đoạn trùng cạnh đoạn nguồn; (04) kiểm tra tài liệu chạy nền với ba trạng thái \textit{Đang kiểm tra}, \textit{Hoàn tất}, \textit{Lỗi}, cho phép kiểm tra lại; (05) Bộ môn cấu hình bốn ngưỡng: tên đề tài, tài liệu theo một đồ án, tổng mọi đồ án và đoạn trùng; (06) giảng viên, Bộ môn tải một tệp bất kỳ lên để kiểm tra trùng lặp với kho, tệp không được lưu và không vào kho so sánh. & UC0.4, UC0.6, UC0.7 \\
-\hline
 \end{longtable}
 }
 
@@ -222,7 +216,7 @@ FR-AI -- Kiểm tra trùng lặp & (01) So sánh ngữ nghĩa tên đề tài v�
 Bảng~\ref{tab:c2-nfr} liệt kê 19 yêu cầu phi chức năng thuộc sáu nhóm, mỗi yêu cầu có một ngưỡng đo được; kết quả đo thực tế được trình bày ở chương~4.
 
 {\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{1.6cm}|>{\raggedright\arraybackslash}p{2.5cm}|p{10.9cm}|}
+\begin{longtable}{|p{1.6cm}|>{\raggedright\arraybackslash}p{2.5cm}|p{10.5cm}|}
 \caption{Yêu cầu phi chức năng của hệ thống}\label{tab:c2-nfr}\\
 \hline
 \textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu và ngưỡng} \\
@@ -232,7 +226,9 @@ Bảng~\ref{tab:c2-nfr} liệt kê 19 yêu cầu phi chức năng thuộc sáu n
 \textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu và ngưỡng} \\
 \hline
 \endhead
-NFR-01 & Bảo mật & Mật khẩu băm bằng bcrypt với hệ số chi phí ít nhất 12; không lưu, không ghi nhật ký mật khẩu dạng rõ; mật khẩu dài 8--128 ký tự. \\
+\hline
+\endlastfoot
+NFR-01 & Bảo mật & Mật khẩu băm bằng bcrypt với hệ số chi phí ít nhất 12; không lưu, không ghi nhật ký mật khẩu dạng rõ; mật khẩu dài 8 ký tự đến 72 byte (giới hạn đầu vào của bcrypt). \\
 \hline
 NFR-02 & Bảo mật & Access token JWT hết hạn sau 30 phút; refresh token 8 giờ trong cookie \texttt{HttpOnly}; khóa ký dài ít nhất 32 ký tự, đọc từ biến môi trường; đăng xuất thu hồi mọi token cũ. \\
 \hline
@@ -244,7 +240,7 @@ NFR-05 & Bảo mật & Dịch vụ AI không có đường dẫn công khai qua 
 \hline
 NFR-06 & Bảo mật & Toàn bộ truy cập qua HTTPS, yêu cầu HTTP được chuyển hướng 301; chỉ cho phép TLS 1.2 và TLS 1.3. \\
 \hline
-NFR-07 & Phân quyền & Mọi API (trừ đăng nhập và kiểm tra trạng thái dịch vụ) yêu cầu token hợp lệ và khai báo vai trò được phép; sai vai trò trả mã 403; dữ liệu ngoài phạm vi của người dùng bị từ chối. \\
+NFR-07 & Phân quyền & Mọi API yêu cầu token hợp lệ và khai báo vai trò được phép, trừ các đường dẫn công khai: đăng nhập, làm mới phiên, đăng xuất, kiểm tra trạng thái dịch vụ và tài liệu OpenAPI (\path{/api/docs}, \path{/api/openapi.json}); sai vai trò trả mã 403; dữ liệu ngoài phạm vi của người dùng bị từ chối. \\
 \hline
 NFR-08 & Phân quyền & Tài khoản bị khóa không đăng nhập được và mất quyền ngay với token đang có. \\
 \hline
@@ -269,7 +265,6 @@ NFR-17 & Dữ liệu thử nghiệm & Ít nhất 100 tài khoản sinh viên và
 NFR-18 & Dữ liệu thử nghiệm & Ít nhất 200 đề tài thuộc nhiều khóa (bộ thử nghiệm dùng 300 đề tài), toàn bộ đã được đánh chỉ mục; 80 truy vấn tên đề tài đã gán nhãn. \\
 \hline
 NFR-19 & Dữ liệu thử nghiệm & 50 tệp đề cương/báo cáo, gồm 25 cặp có quan hệ chủ đích thuộc bốn loại (chép nguyên văn, diễn đạt lại, cùng lĩnh vực khác đề tài, không liên quan), mỗi cặp có tỷ lệ kỳ vọng. \\
-\hline
 \end{longtable}
 }
 
@@ -297,6 +292,8 @@ Hình~\ref{fig:c2-uc-tong-quat} là sơ đồ use case tổng quát với năm u
 \textbf{Use case chính} & \textbf{Use case con} & \textbf{Tác nhân} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 UC0 -- Chức năng chung & UC0.1 Đăng nhập và đăng xuất; UC0.2 Quản lý tài khoản; UC0.3 Quản lý đợt đồ án; UC0.4 Cấu hình ngưỡng trùng lặp; UC0.5 Xem thông báo; UC0.6 Kiểm tra trùng lặp tên đề tài; UC0.7 Kiểm tra trùng lặp tài liệu; UC0.8 Phân công GVHD; UC0.9 Quản lý định hướng đề tài & SV, GV, Bộ môn, Dịch vụ AI \\
 \hline
 UC1 -- Quản lý đề tài & UC1.1 Tạo và giao đề tài; UC1.2 Xem và lọc danh sách đề tài & SV, GV, Bộ môn \\
@@ -308,13 +305,35 @@ UC3 -- Quản lý tiến độ thực hiện & UC3.1 Thiết lập mốc tiến 
 UC4 -- Quản lý bảo vệ & UC4.1 Nộp báo cáo cuối; UC4.2 Lập hội đồng và xếp lịch; UC4.3 Chấm điểm và nhận xét; UC4.4 Chốt kết quả bảo vệ; UC4.5 Xem lịch và kết quả bảo vệ & SV, GV, Bộ môn \\
 \hline
 UC5 -- Quản lý kho dữ liệu đồ án & UC5.1 Tra cứu và xem chi tiết đồ án; UC5.2 Lưu đồ án vào kho; UC5.3 Quản lý bản ghi kho; UC5.4 Nhập đồ án các khóa cũ & SV, GV, Bộ môn, Dịch vụ AI \\
-\hline
 \end{longtable}
 }
 
+Mỗi use case chính được phân rã thành các use case con trong Bảng~\ref{tab:c2-ds-uc}. Sơ đồ phân rã của UC1, UC2 và UC4 được trình bày cùng đặc tả ở mục~\ref{sec:c2-dac-ta}; ba sơ đồ còn lại là nhóm chức năng chung UC0 (Hình~\ref{fig:c2-uc0}), quản lý tiến độ UC3 (Hình~\ref{fig:c2-uc3}) và quản lý kho đồ án UC5 (Hình~\ref{fig:c2-uc5}). Trong UC0, hai use case UC0.6 và UC0.7 không có tác nhân người dùng trực tiếp vì chúng được bao hàm trong UC1.1, UC2.1 và UC4.1; trong UC5, UC5.2 được kích hoạt khi Bộ môn chốt kết quả bảo vệ (UC4.4).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{chuong_2/uc0-chuc-nang-chung.png}
+    \caption{Sơ đồ use case nhóm chức năng chung (UC0)}
+    \label{fig:c2-uc0}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{chuong_2/uc3-quan-ly-tien-do.png}
+    \caption{Sơ đồ use case quản lý tiến độ thực hiện (UC3)}
+    \label{fig:c2-uc3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{chuong_2/uc5-quan-ly-kho-do-an.png}
+    \caption{Sơ đồ use case quản lý kho dữ liệu đồ án (UC5)}
+    \label{fig:c2-uc5}
+\end{figure}
+
 \section{Đặc tả use case}\label{sec:c2-dac-ta}
 
-Mục này đặc tả ba use case thể hiện nghiệp vụ cốt lõi của hệ thống: giao đề tài kèm kiểm tra trùng tên (UC1.1, bao hàm UC0.6), nộp đề cương kèm kiểm tra trùng lặp tài liệu (UC2.1, bao hàm UC0.7), và chốt kết quả bảo vệ kèm lưu kho (UC4.4, kéo theo UC5.2). Các use case còn lại được mô tả ở mức yêu cầu trong Bảng~\ref{tab:c2-fr}. Mỗi bảng đặc tả gồm tác nhân, mô tả, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế (ký hiệu A) và ngoại lệ (ký hiệu E); lỗi do máy chủ trả về kèm mã HTTP 403 khi không có quyền, 409 khi vi phạm ràng buộc nghiệp vụ, 422 khi dữ liệu không hợp lệ.
+Mục này đặc tả tám use case có nhiều quy tắc nghiệp vụ nhất: giao đề tài kèm kiểm tra trùng tên (UC1.1, bao hàm UC0.6); nộp đề cương kèm kiểm tra trùng lặp tài liệu (UC2.1, bao hàm UC0.7); ba bước của quy trình duyệt đề cương hai cấp (UC2.2--UC2.4); lập hội đồng và xếp lịch (UC4.2); chấm điểm (UC4.3); và chốt kết quả bảo vệ kèm lưu kho (UC4.4, kéo theo UC5.2). Đặc tả của 21 use case còn lại được trình bày ở Phụ lục~5. Mỗi bảng đặc tả gồm tác nhân, mô tả, tiền điều kiện, hậu điều kiện, luồng chính, luồng thay thế (ký hiệu A) và ngoại lệ (ký hiệu E); lỗi do máy chủ trả về kèm mã HTTP 403 khi không có quyền, 409 khi vi phạm ràng buộc nghiệp vụ, 422 khi dữ liệu không hợp lệ.
 
 Ở nhóm quản lý đề tài (Hình~\ref{fig:c2-uc1}), sinh viên không tự đề xuất hay đăng ký đề tài trên hệ thống: khi hai bên đã thống nhất, GVHD tạo đề tài và giao cho sinh viên. Mỗi đề tài gắn với đúng một sinh viên và mỗi sinh viên có tối đa một đề tài đang hoạt động. Bảng~\ref{tab:c2-uc1-1} đặc tả UC1.1.
 
@@ -326,7 +345,7 @@ Mục này đặc tả ba use case thể hiện nghiệp vụ cốt lõi của h
 \end{figure}
 
 \begin{ucspec}{uc1-1}{UC1.1 -- Tạo và giao đề tài}
-Tác nhân & Giảng viên hướng dẫn; Dịch vụ AI \\ \hline
+Tác nhân & Giảng viên hướng dẫn; Bộ môn (luồng A4, A5); Dịch vụ AI \\ \hline
 Mô tả & Sau khi thống nhất đề tài với sinh viên ngoài hệ thống, GVHD tạo đề tài và giao cho sinh viên trong lớp hướng dẫn. Bao hàm UC0.6 (kiểm tra trùng lặp tên đề tài); được mở rộng bởi use case \textit{Đính kèm tệp mô tả đề tài}. \\ \hline
 Tiền điều kiện & GVHD đã đăng nhập; đợt đồ án đang mở; sinh viên thuộc lớp hướng dẫn của GVHD trong đợt và chưa có đề tài đang hoạt động. \\ \hline
 Hậu điều kiện & Đề tài ở trạng thái \textit{Đã phân công}, gắn với sinh viên, GVHD và định hướng; kết quả kiểm tra trùng tên được lưu; tên đề tài được đưa vào chỉ mục; sinh viên nhận thông báo. \\ \hline
@@ -338,10 +357,13 @@ Luồng chính & \bu{1.}GVHD mở \textit{Sinh viên của tôi}, chọn \textit
 \bu{6.}Hệ thống lưu đề tài ở trạng thái \textit{Đã phân công} cùng kết quả kiểm tra, đưa tên đề tài vào chỉ mục và gửi thông báo cho sinh viên. \\ \hline
 Luồng thay thế & \bu{A1.}Có đề tài tương tự vượt ngưỡng: GVHD sửa tên và quay lại bước 3, hoặc vẫn giao; kết quả cảnh báo được lưu cùng đề tài.
 \bu{A2.}GVHD chọn \textit{Lưu nháp}: đề tài ở trạng thái \textit{Nháp}, sinh viên chưa nhìn thấy; khi gửi, hệ thống thực hiện lại bước 5--6.
-\bu{A3.}Mở rộng \textit{Đính kèm tệp mô tả đề tài}: GVHD đính kèm tệp DOCX hoặc PDF ở trang chi tiết đề tài. \\ \hline
+\bu{A3.}Mở rộng \textit{Đính kèm tệp mô tả đề tài}: GVHD đính kèm tệp DOCX hoặc PDF ở trang chi tiết đề tài.
+\bu{A4.}Bộ môn chọn \textit{Import đề tài} ở trang \textit{Phân công GVHD} và dán các dòng gồm mã sinh viên, mã giảng viên, tên đề tài và mã định hướng (không bắt buộc), tối đa 300 dòng: mỗi dòng hợp lệ được thực hiện bước 3 và 6 với GVHD tương ứng; sinh viên đã có đề tài đang hoạt động bị bỏ qua; các dòng lỗi được liệt kê kèm lý do.
+\bu{A5.}GVHD của đề tài hoặc Bộ môn chọn \textit{Rút đề tài} khi đợt còn mở: đề tài trở về \textit{Nháp} để sửa và giao lại; lý do (không bắt buộc) được gửi trong thông báo cho sinh viên. \\ \hline
 Ngoại lệ & \bu{E1.}Dịch vụ AI không phản hồi trong 4 giây hoặc gặp lỗi: kết quả được ghi nhận là \textit{chưa kiểm tra}, việc giao đề tài không bị chặn.
 \bu{E2.}Đợt đã đóng; sinh viên không thuộc lớp hướng dẫn hoặc đã có đề tài đang hoạt động (kể cả khi hai yêu cầu đến đồng thời); định hướng đã ngừng sử dụng: hệ thống từ chối và nêu lý do.
-\bu{E3.}Sinh viên hoặc Bộ môn gọi chức năng tạo, sửa, giao đề tài: hệ thống trả mã 403. \\ \hline
+\bu{E3.}Sinh viên gọi chức năng tạo, sửa, giao đề tài, hoặc Bộ môn gọi các chức năng này ngoài luồng nhập hàng loạt: hệ thống trả mã 403.
+\bu{E4.}Rút đề tài khi sinh viên đã nộp đề cương hoặc báo cáo tiến độ, đã được xếp lịch bảo vệ hoặc đề tài đã vào kho: hệ thống từ chối (mã 409). \\
 \end{ucspec}
 
 Ở nhóm quản lý đề cương (Hình~\ref{fig:c2-uc2}), đề cương đi qua sáu trạng thái: \textit{Chưa nộp}, \textit{Chờ duyệt}, \textit{Yêu cầu sửa}, \textit{GVHD đã duyệt}, \textit{Chờ Bộ môn duyệt} và \textit{Đã duyệt}; sơ đồ trạng thái chi tiết được trình bày ở chương~3. Việc ký đề cương do Lãnh đạo Bộ môn thực hiện ngoài hệ thống; khi phê duyệt, hệ thống chỉ yêu cầu bản tải lên là tệp PDF, không đọc hay xác minh chữ ký. Bảng~\ref{tab:c2-uc2-1} đặc tả UC2.1 cùng luồng kiểm tra trùng lặp tài liệu (UC0.7); UC4.1 (nộp báo cáo cuối) bao hàm UC0.7 theo cùng cách.
@@ -369,10 +391,60 @@ Luồng thay thế & \bu{A1.}Nộp lại sau khi được yêu cầu sửa: th�
 \bu{A3.}Giảng viên hoặc Bộ môn yêu cầu kiểm tra lại: hệ thống chạy lại từ bước 3. \\ \hline
 Ngoại lệ & \bu{E1.}Tệp không phải DOCX/PDF hoặc lớn hơn 20 MB: hệ thống từ chối, không tạo phiên bản.
 \bu{E2.}Đề cương đang chờ duyệt hoặc đã được duyệt: hệ thống không cho nộp phiên bản mới; hai lần nộp đến đồng thời: chỉ một lần được ghi nhận.
-\bu{E3.}Dịch vụ AI lỗi, vượt thời gian chờ (NFR-10) hoặc không trích được văn bản từ tệp: trạng thái kiểm tra chuyển \textit{Lỗi}; quy trình duyệt không bị chặn. \\ \hline
+\bu{E3.}Dịch vụ AI lỗi, vượt thời gian chờ (NFR-10) hoặc không trích được văn bản từ tệp: trạng thái kiểm tra chuyển \textit{Lỗi}; quy trình duyệt không bị chặn. \\
 \end{ucspec}
 
-Nhóm quản lý bảo vệ (Hình~\ref{fig:c2-uc4}) bao phủ từ khi sinh viên nộp báo cáo cuối đến khi có kết quả bảo vệ; quyền xem báo cáo và chấm điểm của giảng viên được xác định theo danh sách thành viên của từng hội đồng. Khi kết quả được chốt, đồ án được lưu vào kho, vừa là nơi tra cứu cho các khóa sau, vừa là nguồn so sánh của dịch vụ AI. Bảng~\ref{tab:c2-uc4-4} đặc tả UC4.4 cùng bước lưu kho (UC5.2).
+Sau khi sinh viên nộp, đề cương đi qua hai cấp duyệt: GVHD duyệt nội dung (UC2.2), nộp lên Bộ môn khi tên tệp và định hướng đều đạt (UC2.3), rồi Bộ môn phê duyệt bằng bản đề cương đã ký hoặc trả lại (UC2.4). Ba bảng sau đặc tả các bước này.
+
+\begin{ucspec}{uc2-2}{UC2.2 -- Duyệt hoặc yêu cầu sửa đề cương}
+Tác nhân & Giảng viên hướng dẫn \\ \hline
+Mô tả & GVHD xem đề cương cùng các kết quả kiểm tra tự động, sau đó duyệt hoặc yêu cầu sinh viên sửa. \\ \hline
+Tiền điều kiện & GVHD đã đăng nhập; đề cương của sinh viên mình hướng dẫn ở trạng thái \textit{Chờ duyệt}. \\ \hline
+Hậu điều kiện & Duyệt: đề cương ở trạng thái \textit{GVHD đã duyệt}. Yêu cầu sửa: đề cương ở trạng thái \textit{Yêu cầu sửa} kèm nhận xét. Sinh viên nhận thông báo trong cả hai trường hợp. \\ \hline
+Luồng chính & \bu{1.}GVHD mở danh sách đề cương và chọn một đề cương \textit{Chờ duyệt}.
+\bu{2.}Hệ thống hiển thị tệp đề cương và ba kết quả kiểm tra: tên tệp, định hướng, trùng lặp nội dung (tỷ lệ, đồ án nguồn, đoạn trùng).
+\bu{3.}GVHD chọn \textit{Duyệt}, có thể kèm nhận xét.
+\bu{4.}Hệ thống chuyển đề cương sang \textit{GVHD đã duyệt}, lưu nhận xét và thông báo cho sinh viên. \\ \hline
+Luồng thay thế & \bu{A1.}GVHD chọn \textit{Từ chối} và nhập nhận xét: hệ thống chuyển đề cương sang \textit{Yêu cầu sửa} và thông báo cho sinh viên; sinh viên nộp lại theo UC2.1.
+\bu{A2.}Đề cương đã được GVHD duyệt nhưng chưa nộp lên Bộ môn: GVHD vẫn có thể trả lại như A1. \\ \hline
+Ngoại lệ & \bu{E1.}Sinh viên vừa nộp phiên bản mới trong lúc GVHD đang xem: hệ thống từ chối thao tác và yêu cầu tải lại để duyệt đúng phiên bản mới nhất.
+\bu{E2.}Yêu cầu sửa không có nhận xét: hệ thống từ chối.
+\bu{E3.}Người thao tác không phải GVHD của đề tài: hệ thống trả mã 403. \\
+\end{ucspec}
+
+\begin{ucspec}{uc2-3}{UC2.3 -- Nộp đề cương lên Bộ môn}
+Tác nhân & Giảng viên hướng dẫn \\ \hline
+Mô tả & GVHD nộp đề cương đã duyệt lên Bộ môn. Được mở rộng bởi use case \textit{Đổi tên tệp theo mẫu}. \\ \hline
+Tiền điều kiện & Đề cương ở trạng thái \textit{GVHD đã duyệt}. \\ \hline
+Hậu điều kiện & Đề cương ở trạng thái \textit{Chờ Bộ môn duyệt}; Bộ môn và sinh viên nhận thông báo. \\ \hline
+Luồng chính & \bu{1.}GVHD mở đề cương đã duyệt; hệ thống hiển thị danh sách kiểm tra trước khi nộp: tên tệp, định hướng (bắt buộc đạt) và trùng lặp nội dung (để tham khảo).
+\bu{2.}GVHD chọn \textit{Nộp lên Bộ môn}.
+\bu{3.}Hệ thống kiểm tra lại tên tệp và định hướng đều đạt.
+\bu{4.}Hệ thống chuyển đề cương sang \textit{Chờ Bộ môn duyệt} và gửi thông báo. \\ \hline
+Luồng thay thế & \bu{A1.}Mở rộng \textit{Đổi tên tệp theo mẫu}: khi tên tệp là lỗi duy nhất và định hướng đúng, GVHD chọn \textit{Đổi tên theo mẫu}; hệ thống đổi tên tệp thành tên đúng quy tắc, ghi tên cũ vào nhận xét, sau đó GVHD tiếp tục từ bước 2. \\ \hline
+Ngoại lệ & \bu{E1.}Kiểm tra tên tệp hoặc định hướng chưa đạt: hệ thống từ chối nộp; GVHD đổi tên theo A1 hoặc trả lại cho sinh viên (UC2.2, A2).
+\bu{E2.}Định hướng trong tên tệp không khớp định hướng của đề tài: không được đổi tên theo mẫu, đề cương phải trả lại cho sinh viên.
+\bu{E3.}Đề cương chưa được GVHD duyệt hoặc đã được nộp: hệ thống từ chối. \\
+\end{ucspec}
+
+\begin{ucspec}{uc2-4}{UC2.4 -- Phê duyệt hoặc trả lại đề cương}
+Tác nhân & Bộ môn \\ \hline
+Mô tả & Bộ môn xem đề cương GVHD đã nộp, phê duyệt bằng bản PDF đề cương đã được Lãnh đạo Bộ môn ký, hoặc trả lại. Được mở rộng bởi use case \textit{Xuất thư mục đề cương đã ký}. \\ \hline
+Tiền điều kiện & Bộ môn đã đăng nhập; đề cương ở trạng thái \textit{Chờ Bộ môn duyệt}. \\ \hline
+Hậu điều kiện & Phê duyệt: đề cương ở trạng thái \textit{Đã duyệt}, bản đề cương đã ký được lưu vào thư mục đề cương của đợt. Trả lại: đề cương ở trạng thái \textit{Yêu cầu sửa} kèm nhận xét. Sinh viên và GVHD nhận thông báo. \\ \hline
+Luồng chính & \bu{1.}Bộ môn mở danh sách đề cương \textit{Chờ Bộ môn duyệt} và chọn một đề cương.
+\bu{2.}Hệ thống hiển thị tệp đề cương, nhận xét của GVHD và kết quả kiểm tra.
+\bu{3.}Bộ môn tải tệp về; Lãnh đạo Bộ môn ký đề cương ngoài hệ thống (ký tay rồi quét thành PDF, hoặc ký bằng công cụ của mình).
+\bu{4.}Bộ môn tải lên bản PDF đã ký và chọn \textit{Phê duyệt}.
+\bu{5.}Hệ thống kiểm tra tệp là PDF và không vượt dung lượng tối đa; hệ thống không đọc hay xác minh chữ ký trong tệp.
+\bu{6.}Hệ thống lưu bản đề cương đã ký vào thư mục đề cương của đợt, chuyển đề cương sang \textit{Đã duyệt} và thông báo cho sinh viên, GVHD. \\ \hline
+Luồng thay thế & \bu{A1.}Bộ môn chọn \textit{Trả lại} và nhập nhận xét: hệ thống chuyển đề cương sang \textit{Yêu cầu sửa} và thông báo cho sinh viên, GVHD.
+\bu{A2.}Mở rộng \textit{Xuất thư mục đề cương đã ký}: Bộ môn chọn đợt và xuất; hệ thống trả về một tệp ZIP chứa các bản đề cương đã ký của đợt để nộp về Khoa. \\ \hline
+Ngoại lệ & \bu{E1.}Tệp tải lên không phải PDF hoặc vượt dung lượng tối đa: hệ thống từ chối, đề cương giữ nguyên trạng thái.
+\bu{E2.}Trả lại không có nhận xét: hệ thống từ chối. \\
+\end{ucspec}
+
+Nhóm quản lý bảo vệ (Hình~\ref{fig:c2-uc4}) bao phủ từ khi sinh viên nộp báo cáo cuối đến khi có kết quả bảo vệ; quyền xem báo cáo và chấm điểm của giảng viên được xác định theo danh sách thành viên của từng hội đồng. Khi kết quả được chốt, đồ án được lưu vào kho, vừa là nơi tra cứu cho các khóa sau, vừa là nguồn so sánh của dịch vụ AI.
 
 \begin{figure}[H]
     \centering
@@ -380,6 +452,43 @@ Nhóm quản lý bảo vệ (Hình~\ref{fig:c2-uc4}) bao phủ từ khi sinh vi�
     \caption{Sơ đồ use case quản lý bảo vệ (UC4)}
     \label{fig:c2-uc4}
 \end{figure}
+
+Bộ môn lập hội đồng và xếp lịch (UC4.2) với các ràng buộc về thành phần hội đồng và việc GVHD không ngồi hội đồng của sinh viên mình hướng dẫn; từ ngày bảo vệ, thành viên hội đồng chấm điểm (UC4.3). Bảng~\ref{tab:c2-uc4-2}, \ref{tab:c2-uc4-3} và~\ref{tab:c2-uc4-4} đặc tả ba bước này.
+
+\begin{ucspec}{uc4-2}{UC4.2 -- Lập hội đồng và xếp lịch}
+Tác nhân & Bộ môn \\ \hline
+Mô tả & Bộ môn lập hội đồng bảo vệ và xếp sinh viên vào hội đồng. \\ \hline
+Tiền điều kiện & Bộ môn đã đăng nhập; có sinh viên đủ điều kiện bảo vệ (đề cương đã duyệt, đã nộp báo cáo cuối). \\ \hline
+Hậu điều kiện & Hội đồng được tạo với thành viên, ngày, giờ, phòng và danh sách sinh viên theo thứ tự; thành viên hội đồng và sinh viên nhận thông báo. \\ \hline
+Luồng chính & \bu{1.}Bộ môn chọn \textit{Thêm hội đồng}, nhập tên, ngày bảo vệ, giờ bắt đầu, phòng.
+\bu{2.}Bộ môn chọn 3--5 giảng viên và vai trò của từng người: đúng một chủ tịch, tối đa một thư ký, còn lại là ủy viên.
+\bu{3.}Hệ thống kiểm tra thành viên, lưu hội đồng và thông báo cho các thành viên.
+\bu{4.}Bộ môn chọn sinh viên từ danh sách đủ điều kiện để thêm vào hội đồng.
+\bu{5.}Hệ thống kiểm tra sinh viên chưa thuộc hội đồng khác và GVHD của sinh viên không phải thành viên hội đồng; xếp thứ tự và tính giờ bảo vệ (mỗi lượt 30 phút); thông báo lịch cho sinh viên. \\ \hline
+Luồng thay thế & \bu{A1.}Bộ môn sửa thông tin hoặc thành viên của hội đồng khi hội đồng chưa có điểm.
+\bu{A2.}Bộ môn gỡ sinh viên khỏi hội đồng khi lịch của sinh viên chưa có điểm.
+\bu{A3.}Bộ môn xóa hội đồng chưa có sinh viên. \\ \hline
+Ngoại lệ & \bu{E1.}Số thành viên ngoài khoảng 3--5, thiếu chủ tịch, nhiều hơn một thư ký, một giảng viên xuất hiện hai lần, hoặc giảng viên bị khóa: hệ thống từ chối.
+\bu{E2.}GVHD của sinh viên là thành viên hội đồng: hệ thống không cho xếp sinh viên vào hội đồng đó.
+\bu{E3.}Sinh viên chưa đủ điều kiện hoặc đã thuộc hội đồng khác: hệ thống từ chối.
+\bu{E4.}Sửa hội đồng đã có điểm, hoặc xóa hội đồng còn sinh viên: hệ thống từ chối. \\
+\end{ucspec}
+
+\begin{ucspec}{uc4-3}{UC4.3 -- Chấm điểm và nhận xét}
+Tác nhân & Giảng viên (thành viên hội đồng) \\ \hline
+Mô tả & Thành viên hội đồng xem báo cáo cuối, kết quả kiểm tra trùng lặp của sinh viên thuộc hội đồng mình và nhập điểm kèm nhận xét. \\ \hline
+Tiền điều kiện & Giảng viên đã đăng nhập và là thành viên của hội đồng; đã đến ngày bảo vệ. \\ \hline
+Hậu điều kiện & Điểm và nhận xét của thành viên cho sinh viên được lưu. \\ \hline
+Luồng chính & \bu{1.}Giảng viên mở trang \textit{Hội đồng của tôi}; hệ thống chỉ hiển thị các hội đồng mà giảng viên là thành viên và danh sách sinh viên theo thứ tự bảo vệ.
+\bu{2.}Giảng viên chọn một sinh viên, xem báo cáo cuối và kết quả kiểm tra trùng lặp.
+\bu{3.}Giảng viên nhập điểm (thang 10) và nhận xét (tối đa 5.000 ký tự).
+\bu{4.}Hệ thống lưu điểm và hiển thị tiến độ chấm của hội đồng. \\ \hline
+Luồng thay thế & \bu{A1.}Giảng viên sửa điểm của mình khi kết quả chưa được chốt. \\ \hline
+Ngoại lệ & \bu{E1.}Giảng viên không thuộc hội đồng của sinh viên (kể cả truy cập qua đường dẫn trực tiếp): hệ thống trả mã 403.
+\bu{E2.}Chưa đến ngày bảo vệ: hệ thống từ chối và hiển thị ngày bảo vệ.
+\bu{E3.}Kết quả đã được chốt: hệ thống không cho sửa điểm.
+\bu{E4.}Điểm ngoài khoảng 0--10: hệ thống từ chối. \\
+\end{ucspec}
 
 \begin{ucspec}{uc4-4}{UC4.4 -- Chốt kết quả bảo vệ}
 Tác nhân & Bộ môn; Dịch vụ AI \\ \hline
@@ -395,11 +504,47 @@ Luồng thay thế & Không có. \\ \hline
 Ngoại lệ & \bu{E1.}Chưa đủ thành viên chấm điểm: hệ thống từ chối và cho biết số thành viên đã chấm trên tổng số.
 \bu{E2.}Kết quả đã được chốt trước đó: hệ thống từ chối.
 \bu{E3.}Đề tài đã có trong kho: hệ thống báo trùng, không tạo bản ghi kho thứ hai.
-\bu{E4.}Dịch vụ AI không phản hồi hoặc lỗi: bản ghi kho vẫn được giữ, đánh dấu \textit{Chưa index} để Bộ môn đánh chỉ mục lại (UC5.3). \\ \hline
+\bu{E4.}Dịch vụ AI không phản hồi hoặc lỗi: bản ghi kho vẫn được giữ, đánh dấu \textit{Chưa index} để Bộ môn đánh chỉ mục lại (UC5.3). \\
 \end{ucspec}
 
-\section*{Kết luận chương 2}
+\section{Kế hoạch thực hiện}\label{sec:c2-ke-hoach}
 
-Chương 2 đã khảo sát quy trình quản lý đồ án tại Khoa, mô hình hóa quy trình đề xuất bằng BPMN, xác định 50 yêu cầu chức năng, 19 yêu cầu phi chức năng và 29 use case con, trong đó ba use case cốt lõi được đặc tả chi tiết. Đây là cơ sở để chương~3 thiết kế hệ thống.
+Khóa luận được thực hiện trong 10 tuần, từ 28/09/2026 đến 07/12/2026, theo tiến độ đã đăng ký trong đề cương. Bảng~\ref{tab:c2-ke-hoach} ghi công việc, sản phẩm và tình trạng thực hiện của từng giai đoạn. Các công việc cài đặt hoàn thành sớm hơn kế hoạch: lần kiểm thử toàn hệ thống đầu tiên chạy ngày 14/10/2026. Thời gian còn lại được dùng để điều chỉnh theo góp ý của GVHD (duyệt đề cương hai cấp, định hướng đề tài, ngưỡng tổng), nạp đồ án thật lên máy chủ thử nghiệm và đánh giá trên đồ án thật.
+
+{\renewcommand{\arraystretch}{1.2}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\caption{Kế hoạch và tình trạng thực hiện}\label{tab:c2-ke-hoach}\\
+\hline
+\textbf{Tuần} & \textbf{Thời gian} & \textbf{Công việc} & \textbf{Sản phẩm} & \textbf{Tình trạng} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Tuần} & \textbf{Thời gian} & \textbf{Công việc} & \textbf{Sản phẩm} & \textbf{Tình trạng} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+1 & 28/09--04/10 & Khảo sát hiện trạng & Phiếu khảo sát 13 câu, 18 phiếu hợp lệ; bảng vấn đề VĐ1--VĐ7 & Hoàn thành; khảo sát ngày 01/10 \\
+\hline
+2--3 & 05/10--18/10 & Phân tích yêu cầu & Sáu cặp sơ đồ BPMN; 50 yêu cầu chức năng, 19 yêu cầu phi chức năng; sơ đồ và đặc tả 29 use case con & Hoàn thành \\
+\hline
+4 & 19/10--25/10 & Thiết kế dữ liệu và kiến trúc & Sơ đồ lớp 22 lớp; ERD hai schema; sơ đồ thành phần, triển khai, tuần tự & Hoàn thành \\
+\hline
+5 & 26/10--01/11 & Thiết kế giao diện, thu thập kho đồ án & Prototype 16 màn hình; kho 106/128 đồ án thật trên máy chủ thử nghiệm & Hoàn thành \\
+\hline
+6--7 & 02/11--15/11 & Cài đặt CSDL, Web API, client Web và năm UC chính & Hai schema với migration Alembic; Web API, client React cho ba vai trò & Hoàn thành \\
+\hline
+8 & 16/11--22/11 & Cài đặt tính năng AI kiểm tra trùng lặp & Dịch vụ AI, chọn mô hình, hiệu chỉnh và kiểm chứng ngưỡng; đánh giá kiểu PAN & Hoàn thành \\
+\hline
+9 & 23/11--29/11 & Triển khai, dữ liệu thử nghiệm, kiểm thử & Máy chủ thử nghiệm qua HTTPS; dữ liệu thử nghiệm; kiểm thử tự động, đo yêu cầu phi chức năng & Hoàn thành \\
+\hline
+10 & 30/11--07/12 & Hoàn thiện sản phẩm, báo cáo và slide & Báo cáo khóa luận, slide và video trình bày & Đang thực hiện: chỉnh sửa báo cáo theo góp ý ngày 06/12 \\
+\end{longtable}
+}
+
+\section{Kết luận chương}
+
+Chương 2 đã khảo sát quy trình quản lý đồ án tại Khoa, mô hình hóa quy trình hiện tại và quy trình đề xuất bằng BPMN, xác định 50 yêu cầu chức năng, 19 yêu cầu phi chức năng và 29 use case con, trong đó tám use case có nhiều quy tắc nghiệp vụ nhất được đặc tả chi tiết, và trình bày kế hoạch thực hiện. Đây là cơ sở để chương~3 thiết kế hệ thống.
 
 \end{document}

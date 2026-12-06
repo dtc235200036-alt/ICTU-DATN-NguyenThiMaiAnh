@@ -4,13 +4,13 @@
 
 \textit{Chương này trình bày thiết kế hệ thống dựa trên các yêu cầu đã phân tích ở chương 2. Các mục lần lượt trình bày sơ đồ lớp thực thể, thiết kế cơ sở dữ liệu, kiến trúc hướng dịch vụ mô tả bằng các sơ đồ UML và thiết kế giao diện cho ba vai trò.}
 
-Các sơ đồ trong chương dùng ký pháp UML 2.5.1~\cite{uml251} và được vẽ bằng PlantUML~\cite{plantuml} (Chương 1). Thiết kế được đối chiếu với mã nguồn ở phiên bản cuối: schema \texttt{thesis\_core} sau 19 migration Alembic và schema \texttt{thesis\_ai} sau 3 migration.
+Các sơ đồ trong chương dùng ký pháp UML 2.5.1~\cite{uml251} và được vẽ bằng PlantUML~\cite{plantuml} (Chương 1). Thiết kế được đối chiếu với mã nguồn ở phiên bản cuối: schema \texttt{thesis\_core} sau 20 migration Alembic và schema \texttt{thesis\_ai} sau 3 migration.
 
 %=====================================================================
 \section{Sơ đồ lớp thực thể}\label{sec:c3-lop}
 %=====================================================================
 
-Mô hình miền gồm 22 lớp thực thể. Mỗi lớp ánh xạ sang đúng một bảng của schema \texttt{thesis\_core} (mục~\ref{sec:c3-csdl}). Tên lớp viết tiếng Việt không dấu theo kiểu PascalCase; tên thuộc tính viết theo kiểu snake\_case và trùng với tên cột, để việc đối chiếu sơ đồ lớp, sơ đồ thực thể liên kết và mã nguồn được thuận tiện. Các lớp được chia nhóm theo phân hệ nghiệp vụ của chương 2 (Bảng~\ref{tab:c3-nhom-lop}). Hình~\ref{fig:c3-lop-tong-quat} thể hiện toàn bộ 22 lớp cùng bội số của các liên kết, không kèm thuộc tính; thuộc tính của từng lớp được thể hiện qua các cột tương ứng trong sơ đồ thực thể liên kết ở mục~\ref{subsec:c3-erd}.
+Mô hình miền gồm 22 lớp thực thể. Mỗi lớp ánh xạ sang đúng một bảng của schema \texttt{thesis\_core} (mục~\ref{sec:c3-csdl}). Tên lớp viết tiếng Việt không dấu theo kiểu PascalCase; tên thuộc tính viết theo kiểu snake\_case và trùng với tên cột, để việc đối chiếu sơ đồ lớp, sơ đồ thực thể liên kết và mã nguồn được thuận tiện. Các lớp được chia nhóm theo phân hệ nghiệp vụ của chương 2 (Bảng~\ref{tab:c3-nhom-lop}). Hình~\ref{fig:c3-lop-tong-quat} thể hiện 22 lớp cùng bội số của các liên kết chính, không kèm thuộc tính để giữ sơ đồ đọc được; một số liên kết phụ (như giữa DoAnKho với SinhVien, GiangVien) chỉ thể hiện trên ERD. Hình~\ref{fig:c3-lop-trung-tam} vẽ chi tiết chín lớp trung tâm của luồng đề tài, đề cương, kiểm tra trùng lặp và bảo vệ, kèm thuộc tính có kiểu và các thao tác chính; tên thao tác là tên hàm nghiệp vụ trong mã nguồn, nhóm theo mô-đun xử lý. Thuộc tính đầy đủ của mọi lớp được thể hiện qua các cột tương ứng trong ERD (mục~\ref{subsec:c3-erd}) và Phụ lục~6.
 
 {\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{3.6cm}|p{6.9cm}|p{4.2cm}|}
@@ -23,6 +23,8 @@ Mô hình miền gồm 22 lớp thực thể. Mỗi lớp ánh xạ sang đúng 
 \textbf{Nhóm} & \textbf{Lớp thực thể} & \textbf{Use case liên quan} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 Người dùng và tổ chức đợt & TaiKhoan, SinhVien, GiangVien, DotDoAn, PhanCongHuongDan, DinhHuong, CauHinhNguong, ThongBao & UC0.1--UC0.5, UC0.8, UC0.9 \\
 \hline
 Đề tài & DeTai & UC1.1, UC1.2 \\
@@ -34,7 +36,6 @@ Tiến độ & MocTienDo, BaoCaoTienDo & UC3.1--UC3.4 \\
 Bảo vệ & HoiDong, ThanhVienHoiDong, LichBaoVe, DiemBaoVe & UC4.1--UC4.5 \\
 \hline
 Kho đồ án và kiểm tra trùng lặp & DoAnKho, KetQuaKiemTraTrungLap, ChiTietTrungLap & UC5.1--UC5.4, UC0.6, UC0.7 \\
-\hline
 \end{longtable}
 }
 
@@ -45,6 +46,13 @@ Kho đồ án và kiểm tra trùng lặp & DoAnKho, KetQuaKiemTraTrungLap, ChiT
     \label{fig:c3-lop-tong-quat}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong_3/lop_trung_tam.png}
+    \caption{Sơ đồ lớp trung tâm với thuộc tính và thao tác chính}
+    \label{fig:c3-lop-trung-tam}
+\end{figure}
+
 Mô hình có bốn đặc điểm chính:
 \begin{itemize}
     \item \textit{Tách tài khoản khỏi hồ sơ.} TaiKhoan giữ thông tin đăng nhập và vai trò; SinhVien và GiangVien giữ hồ sơ (mã số, lớp, học vị). Mỗi tài khoản có tối đa một hồ sơ; tài khoản Bộ môn không có hồ sơ riêng.
@@ -53,7 +61,7 @@ Mô hình có bốn đặc điểm chính:
     \item \textit{Lớp liên kết tường minh.} Quan hệ nhiều--nhiều được mô hình hóa thành lớp riêng có thuộc tính: PhanCongHuongDan (sinh viên và giảng viên trong một đợt), ThanhVienHoiDong (giảng viên trong hội đồng, kèm vai trò) và DiemBaoVe (giảng viên chấm một lịch bảo vệ).
 \end{itemize}
 
-Quy trình duyệt hai cấp dùng hai lớp lượt duyệt: LuotDuyetDeCuong là kết luận của GVHD cho một phiên bản đề cương (đã duyệt hoặc yêu cầu sửa, UC2.2); LuotDuyetBoMon là kết luận của Lãnh đạo bộ môn (phê duyệt hoặc trả lại, UC2.4), khi phê duyệt thì tham chiếu tới bản PDF đề cương đã ký. Phần kiểm tra trùng lặp gồm KetQuaKiemTraTrungLap, là kết quả một lần kiểm tra cho tên đề tài hoặc cho một phiên bản tài liệu, và ChiTietTrungLap, là một dòng chi tiết gồm đồ án trùng, tỷ lệ, đoạn trong tài liệu nộp, đoạn nguồn và vị trí. Bốn ngưỡng cảnh báo (tên đề tài, tài liệu theo một đồ án, tổng mọi đồ án và từng đoạn) lưu ở CauHinhNguong (UC0.4). DoAnKho là bản ghi kho đồ án, được tạo tự động khi Bộ môn chốt kết quả bảo vệ hoặc nhập từ dữ liệu các khóa cũ.
+Quy trình duyệt hai cấp dùng hai lớp lượt duyệt: LuotDuyetDeCuong là kết luận của GVHD cho một phiên bản đề cương (đã duyệt hoặc yêu cầu sửa, UC2.2); LuotDuyetBoMon là kết luận của Lãnh đạo Bộ môn (phê duyệt hoặc trả lại, UC2.4), khi phê duyệt thì tham chiếu tới bản PDF đề cương đã ký. Phần kiểm tra trùng lặp gồm KetQuaKiemTraTrungLap, là kết quả một lần kiểm tra cho tên đề tài hoặc cho một phiên bản tài liệu, và ChiTietTrungLap, là một dòng chi tiết gồm đồ án trùng, tỷ lệ, đoạn trong tài liệu nộp, đoạn nguồn và vị trí. Bốn ngưỡng cảnh báo (tên đề tài, tài liệu theo một đồ án, tổng mọi đồ án và từng đoạn) lưu ở CauHinhNguong (UC0.4). DoAnKho là bản ghi kho đồ án, được tạo tự động khi Bộ môn chốt kết quả bảo vệ hoặc nhập từ dữ liệu các khóa cũ.
 
 Các thuộc tính có tập giá trị cố định được khai báo thành kiểu liệt kê. Quan trọng nhất là TrangThaiDeTai (\path{NHAP}, \path{DA_PHAN_CONG}), TrangThaiDeCuong (sáu trạng thái, mục~\ref{subsec:c3-trang-thai}), LoaiTaiLieu (\path{DE_TAI}, \path{DE_CUONG}, \path{DE_CUONG_KY_SO}, \path{BAO_CAO_TIEN_DO}, \path{BAO_CAO_CUOI}, \path{KHO}), LoaiKiemTra (\path{TEN_DE_TAI}, \path{TAI_LIEU}) và TrangThaiKiemTra (\path{DANG_KIEM_TRA}, \path{HOAN_TAT}, \path{LOI}). Một số kiểu giữ lại giá trị cũ của luồng nghiệp vụ trước khi điều chỉnh, như \path{CHO_DUYET}, \path{DA_DUYET}, \path{TU_CHOI} của đề tài, để dữ liệu đã có vẫn hợp lệ; hệ thống không còn tạo ra các giá trị đó.
 
@@ -63,7 +71,7 @@ Các thuộc tính có tập giá trị cố định được khai báo thành k
 
 \subsection{Nguyên tắc thiết kế}\label{subsec:c3-thesis-ai}
 
-Hệ thống dùng MySQL 8 với hai schema trên cùng một máy chủ CSDL: \texttt{thesis\_core} thuộc sở hữu của Web API, chứa toàn bộ dữ liệu nghiệp vụ; \texttt{thesis\_ai} thuộc sở hữu của dịch vụ AI, chứa văn bản đã tách đoạn và vector embedding. Không có khóa ngoại hay câu truy vấn nào đi qua hai schema; dữ liệu chỉ trao đổi qua API nội bộ của dịch vụ AI. Ranh giới này là điều kiện để hai dịch vụ được triển khai và thay đổi độc lập, đúng nguyên tắc sở hữu dữ liệu riêng của SOA (Chương 1). Mọi bảng và cột văn bản dùng \path{utf8mb4} với collation \path{utf8mb4_vietnamese_ci}~\cite{mysqlutf8mb4}, và mọi văn bản được chuẩn hóa NFC~\cite{unicodetr15} tại điểm nhập liệu, nên lưu trữ, so sánh và sắp xếp tiếng Việt có dấu đều đúng. Mọi bảng có khóa chính thay thế \texttt{id} kiểu \texttt{BIGINT} tự tăng; khóa tự nhiên như mã số sinh viên được bảo vệ bằng ràng buộc UNIQUE. Kiểu liệt kê được lưu bằng cột \texttt{VARCHAR} kèm ràng buộc \texttt{CHECK} có tên thay cho kiểu \texttt{ENUM}, nên khi thêm giá trị mới, migration chỉ cần thay ràng buộc \texttt{CHECK}; ngoại lệ duy nhất là cột \path{vai_tro} của bảng \path{tai_khoan}. Mỗi schema có bộ migration Alembic~\cite{alembic} riêng.
+Hệ thống dùng MySQL 8 với hai schema trên cùng một máy chủ CSDL: \texttt{thesis\_core} thuộc sở hữu của Web API, chứa toàn bộ dữ liệu nghiệp vụ; \texttt{thesis\_ai} thuộc sở hữu của dịch vụ AI, chứa văn bản đã tách đoạn và vector embedding. Không có khóa ngoại hay câu truy vấn nào đi qua hai schema; dữ liệu chỉ trao đổi qua API nội bộ của dịch vụ AI. Ranh giới này là điều kiện để hai dịch vụ được triển khai và thay đổi độc lập, đúng nguyên tắc sở hữu dữ liệu riêng của SOA (Chương 1). Mọi bảng và cột văn bản dùng \path{utf8mb4} với collation \path{utf8mb4_vietnamese_ci}~\cite{mysqlutf8mb4}, và mọi văn bản được chuẩn hóa NFC~\cite{unicodetr15} tại điểm nhập liệu, nên lưu trữ, so sánh và sắp xếp tiếng Việt có dấu đều đúng. Mọi bảng có khóa chính thay thế \texttt{id} kiểu \texttt{BIGINT} tự tăng; khóa tự nhiên như mã số sinh viên được bảo vệ bằng ràng buộc UNIQUE. Kiểu liệt kê được lưu bằng cột \texttt{VARCHAR}, phần lớn kèm ràng buộc \texttt{CHECK} có tên thay cho kiểu \texttt{ENUM}, nên khi thêm giá trị mới, migration chỉ cần thay ràng buộc \texttt{CHECK}; ngoại lệ là cột \path{vai_tro} của bảng \path{tai_khoan} dùng \texttt{ENUM}, còn hai cột \path{thong_bao.loai} và \path{de_cuong.ket_qua_bo_mon} chỉ được kiểm tra ở tầng ứng dụng. Mỗi schema có bộ migration Alembic~\cite{alembic} riêng.
 
 Mỗi lớp thực thể ánh xạ sang đúng một bảng có tên là tên lớp viết theo kiểu snake\_case (DeTai thành \path{de_tai}, KetQuaKiemTraTrungLap thành \path{ket_qua_kiem_tra_trung_lap}); thuộc tính ánh xạ sang cột cùng tên; liên kết ánh xạ sang khóa ngoại ở phía bội số nhiều. Các bảng \path{phan_cong_huong_dan}, \path{dinh_huong} và \path{luot_duyet_bo_mon} được bổ sung ở migration 0015 và 0016.
 
@@ -71,147 +79,44 @@ Schema \texttt{thesis\_ai} gồm ba bảng. Bảng \path{chunk} lưu một đơn
 
 \subsection{Sơ đồ thực thể liên kết và các bảng chính}\label{subsec:c3-erd}\label{subsec:c3-rang-buoc}
 
-Sơ đồ thực thể liên kết (ERD) của \texttt{thesis\_core} được chia thành ba hình theo cùng cách chia nhóm của sơ đồ lớp (Hình~\ref{fig:c3-erd-nguoi-dung-de-tai}, \ref{fig:c3-erd-de-cuong-tien-do} và \ref{fig:c3-erd-bao-ve-kho}). Trong các hình, dấu \texttt{*} trước tên cột chỉ cột \texttt{NOT NULL}; \texttt{<<PK>>}, \texttt{<<FK>>}, \texttt{<<UQ>>}, \texttt{<<CHECK>>} là khóa chính, khóa ngoại, ràng buộc UNIQUE và ràng buộc CHECK; đường nối dùng ký pháp chân chim; bảng vẽ nét đứt thuộc nhóm khác, chỉ thể hiện khóa chính để chỉ ra khóa ngoại trỏ tới.
-Bốn bảng của luồng nghiệp vụ chính được mô tả ở Bảng~\ref{tab:c3-bang-de-tai}--\ref{tab:c3-bang-ket-qua}, chỉ gồm các cột chính. Cột ``Ràng buộc'' dùng các ký hiệu PK (khóa chính), FK (khóa ngoại), NN (\texttt{NOT NULL}), UQ (\texttt{UNIQUE}) và CHECK.
+Sơ đồ thực thể liên kết (ERD) của \texttt{thesis\_core} được chia thành bốn hình theo nhóm nghiệp vụ (Hình~\ref{fig:c3-erd-nguoi-dung-de-tai}--\ref{fig:c3-erd-trung-lap}); Hình~\ref{fig:c3-erd-thesis-ai} là ERD của \texttt{thesis\_ai}. Trong các hình, dấu \texttt{*} trước tên cột chỉ cột \texttt{NOT NULL}; \texttt{<<PK>>}, \texttt{<<FK>>}, \texttt{<<UQ>>}, \texttt{<<CHECK>>} là khóa chính, khóa ngoại, ràng buộc UNIQUE và ràng buộc CHECK; đường nối dùng ký pháp chân chim; bảng vẽ nét đứt thuộc nhóm khác, chỉ thể hiện khóa chính để chỉ ra khóa ngoại trỏ tới. Đặc tả đầy đủ các cột, kiểu dữ liệu và ràng buộc của cả 25 bảng được trình bày ở Phụ lục~6.
 
-\begin{figure}[H]
+\begin{figure}[p]
     \centering
-    \includegraphics[width=\textwidth]{chuong_3/erd_nguoi_dung_de_tai.png}
+    \includegraphics[height=0.9\textheight]{chuong_3/erd_nguoi_dung_de_tai.png}
     \caption{ERD nhóm người dùng, đợt đồ án và đề tài}
     \label{fig:c3-erd-nguoi-dung-de-tai}
 \end{figure}
 
-{\renewcommand{\arraystretch}{1.15}
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
-\caption{Bảng \texttt{de\_tai}}\label{tab:c3-bang-de-tai}\\
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endhead
-\path{dot_do_an_id} & \texttt{BIGINT} & FK, NN & Đợt đồ án chứa đề tài \\
-\hline
-\path{giang_vien_id} & \texttt{BIGINT} & FK & GVHD tạo và hướng dẫn đề tài \\
-\hline
-\path{sinh_vien_id} & \texttt{BIGINT} & FK & Sinh viên được giao đề tài \\
-\hline
-\path{sinh_vien_id_dang_hoat_dong} & \texttt{BIGINT} & Cột sinh, UQ & Bằng \path{sinh_vien_id} khi đề tài đang hoạt động, ngược lại là \texttt{NULL} \\
-\hline
-\path{ten_de_tai} & \texttt{VARCHAR(255)} & NN & Tên đề tài \\
-\hline
-\path{dinh_huong_id} & \texttt{BIGINT} & FK & Định hướng đề tài; rỗng ở đề tài tạo trước khi có danh mục định hướng \\
-\hline
-\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{NHAP} hoặc \path{DA_PHAN_CONG}, cùng ba giá trị cũ \\
-\hline
-\end{longtable}
-}
-
-\begin{figure}[H]
+\begin{figure}[p]
     \centering
-    \includegraphics[width=\textwidth]{chuong_3/erd_de_cuong_tien_do.png}
-    \caption{ERD nhóm đề cương và tiến độ}
+    \includegraphics[height=0.9\textheight]{chuong_3/erd_de_cuong_tien_do.png}
+    \caption{ERD nhóm đề cương, tài liệu và tiến độ}
     \label{fig:c3-erd-de-cuong-tien-do}
 \end{figure}
 
-{\renewcommand{\arraystretch}{1.15}
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
-\caption{Bảng \texttt{de\_cuong}}\label{tab:c3-bang-de-cuong}\\
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endhead
-\path{de_tai_id} & \texttt{BIGINT} & FK, NN, UQ & Đề tài sở hữu đề cương; mỗi đề tài có tối đa một đề cương \\
-\hline
-\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & Một trong sáu trạng thái đề cương \\
-\hline
-\path{nop_bo_mon_luc} & \texttt{DATETIME} & & Lần GVHD nộp đề cương lên Bộ môn gần nhất \\
-\hline
-\path{ket_qua_bo_mon} & \texttt{VARCHAR(20)} & & Kết quả gần nhất của Bộ môn (\path{DA_DUYET} hoặc \path{TRA_LAI}); được xóa khi sinh viên nộp phiên bản mới \\
-\hline
-\end{longtable}
-}
-
-{\renewcommand{\arraystretch}{1.15}
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
-\caption{Bảng \texttt{tai\_lieu\_do\_an}}\label{tab:c3-bang-tai-lieu}\\
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endhead
-\path{de_tai_id} & \texttt{BIGINT} & FK, NN & Đề tài của tài liệu \\
-\hline
-\path{de_cuong_id} & \texttt{BIGINT} & FK & Đề cương, với tài liệu thuộc quy trình đề cương \\
-\hline
-\path{loai} & \texttt{VARCHAR(20)} & NN, CHECK & Loại tài liệu, một trong sáu loại \\
-\hline
-\path{so_phien_ban} & \texttt{INT} & NN & Số phiên bản trong cùng loại của một đề tài \\
-\hline
-\path{ten_luu_tru} & \texttt{VARCHAR(255)} & NN, UQ & Tên tệp do hệ thống sinh trong kho tệp \\
-\hline
-\path{dinh_dang} & \texttt{VARCHAR(10)} & NN, CHECK & \texttt{DOCX} hoặc \texttt{PDF}, xác định theo nội dung nhị phân của tệp \\
-\hline
-\path{noi_dung_trich_xuat} & \texttt{LONGTEXT} & & Văn bản trích xuất đã chuẩn hóa NFC, đầu vào của kiểm tra trùng lặp \\
-\hline
-\path{da_index_luc} & \texttt{DATETIME} & & Thời điểm tài liệu vào chỉ mục của dịch vụ AI; \texttt{NULL} là chưa vào \\
-\hline
-\end{longtable}
-}
-
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{chuong_3/erd_bao_ve_kho_trung_lap.png}
-    \caption{ERD nhóm bảo vệ, kho đồ án và kiểm tra trùng lặp}
+    \includegraphics[width=\textwidth]{chuong_3/erd_bao_ve_kho.png}
+    \caption{ERD nhóm hội đồng, bảo vệ và kho đồ án}
     \label{fig:c3-erd-bao-ve-kho}
 \end{figure}
 
-{\renewcommand{\arraystretch}{1.15}
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
-\caption{Bảng \texttt{ket\_qua\_kiem\_tra\_trung\_lap}}\label{tab:c3-bang-ket-qua}\\
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
-\hline
-\endhead
-\path{de_tai_id} & \texttt{BIGINT} & FK & Đề tài liên quan \\
-\hline
-\path{tai_lieu_do_an_id} & \texttt{BIGINT} & FK, UQ & Phiên bản tài liệu được kiểm tra; rỗng với kiểm tra tên và tệp tải lên \\
-\hline
-\path{tai_khoan_id} & \texttt{BIGINT} & FK & Người tải tệp lên kiểm tra đạo văn; rỗng với tài liệu đã nộp \\
-\hline
-\path{loai_kiem_tra} & \texttt{VARCHAR(20)} & NN, CHECK & \path{TEN_DE_TAI} hoặc \path{TAI_LIEU} \\
-\hline
-\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DANG_KIEM_TRA}, \path{HOAN_TAT} hoặc \path{LOI} \\
-\hline
-\path{ty_le_tong} & \texttt{DECIMAL(5,2)} & & Tỷ lệ ký tự bị gắn cờ trùng trên toàn văn bản (\%); giá trị được so với ngưỡng tổng \\
-\hline
-\path{ty_le_nguon_cao_nhat} & \texttt{DECIMAL(5,2)} & & Tỷ lệ trùng với một nguồn cao nhất; giá trị được so với ngưỡng tài liệu \\
-\hline
-\path{nguong_ap_dung} & \texttt{DECIMAL(5,2)} & NN & Ngưỡng tại thời điểm kiểm tra \\
-\hline
-\path{nguong_tong_ap_dung} & \texttt{DECIMAL(5,2)} & & Ngưỡng tổng mọi nguồn tại thời điểm kiểm tra tài liệu \\
-\hline
-\end{longtable}
-}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{chuong_3/erd_kiem_tra_trung_lap.png}
+    \caption{ERD nhóm kiểm tra trùng lặp}
+    \label{fig:c3-erd-trung-lap}
+\end{figure}
 
-Ngưỡng áp dụng được lưu cùng kết quả, nên khi Bộ môn đổi ngưỡng, kết quả cũ vẫn hiển thị đúng nhãn vượt hay dưới ngưỡng tại thời điểm kiểm tra. Mỗi dòng \path{chi_tiet_trung_lap} ghi nhãn đoạn (trùng nguyên văn, trùng sửa nhẹ hoặc trùng ngữ nghĩa) và xác định nguồn bằng cặp (\path{loai_nguon}, \path{nguon_id}), không có khóa ngoại vì nguồn có thể thuộc ba bảng khác nhau.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong_3/erd_thesis_ai.png}
+    \caption{ERD schema \texttt{thesis\_ai} của dịch vụ AI}
+    \label{fig:c3-erd-thesis-ai}
+\end{figure}
+
+Bảng \path{ket_qua_kiem_tra_trung_lap} lưu một lần kiểm tra cho tên đề tài, cho một phiên bản tài liệu đã nộp hoặc cho một tệp giảng viên tải lên để kiểm tra; ngoài trạng thái, nó lưu tỷ lệ tổng mọi nguồn, tỷ lệ của nguồn cao nhất và các ngưỡng tại thời điểm kiểm tra. Ngưỡng áp dụng được lưu cùng kết quả, nên khi Bộ môn đổi ngưỡng, kết quả cũ vẫn hiển thị đúng nhãn vượt hay dưới ngưỡng tại thời điểm kiểm tra. Mỗi dòng \path{chi_tiet_trung_lap} ghi một đoạn trùng; nhãn đoạn (trùng nguyên văn, trùng sửa nhẹ hoặc trùng ngữ nghĩa) được ghi kèm vị trí trong cột \path{vi_tri}, và nguồn được xác định bằng cặp (\path{loai_nguon}, \path{nguon_id}), không có khóa ngoại vì nguồn có thể thuộc ba bảng khác nhau.
 
 \textbf{Ràng buộc toàn vẹn và xử lý đồng thời.} Các quy tắc nghiệp vụ quan trọng được biểu diễn bằng ràng buộc của CSDL thay vì chỉ kiểm tra ở tầng ứng dụng, vì kiểu kiểm tra rồi mới ghi có thể để lọt cả hai yêu cầu đến gần như đồng thời. Quy tắc mỗi sinh viên có tối đa một đề tài đang hoạt động dùng cột sinh \path{sinh_vien_id_dang_hoat_dong} kèm chỉ mục UNIQUE: MySQL cho phép nhiều giá trị \texttt{NULL} trong chỉ mục UNIQUE, nên ràng buộc chỉ chặn khi cùng một sinh viên xuất hiện ở hai đề tài đang hoạt động, và Web API trả mã 409 cho yêu cầu ghi thứ hai. Ràng buộc UNIQUE trên \path{tai_lieu_do_an_id} của bảng kết quả bảo đảm mỗi phiên bản tài liệu có tối đa một kết quả kiểm tra, nên kết quả về muộn của phiên bản cũ không ghi đè kết quả của phiên bản mới; các ràng buộc UNIQUE khác thể hiện trên ERD. Các thao tác đổi trạng thái được viết thành câu \texttt{UPDATE} có điều kiện trên trạng thái hiện tại rồi kiểm tra số dòng bị ảnh hưởng; thao tác cần đọc nhiều bảng trước khi ghi, như nộp đề cương hay lưu phân công, khóa dòng bằng \texttt{SELECT \ldots{} FOR UPDATE} trong cùng transaction. Riêng quy tắc chỉ chốt điểm bảo vệ khi mọi thành viên hội đồng đã chấm được kiểm tra trong transaction ở tầng ứng dụng.
 
@@ -251,7 +156,7 @@ Hình~\ref{fig:c3-trien-khai} là sơ đồ triển khai ở mức thiết kế.
 
 Client gọi Web API bằng REST/JSON với JWT trong header \texttt{Authorization}; Web API gọi dịch vụ AI bằng REST/JSON nội bộ với khóa trong header \texttt{X-API-Key}. Mỗi dịch vụ truy cập schema của mình bằng tài khoản CSDL riêng, Web API qua SQLAlchemy~\cite{sqlalchemy}; tài khoản phục vụ của dịch vụ AI không có quyền DDL. Kho tệp tải lên nằm ngoài thư mục gốc của Apache: người dùng chỉ tải được tệp qua endpoint của Web API, sau khi Web API kiểm tra quyền xem tài liệu đó. Thiết kế này được hiện thực bằng Docker Compose~\cite{dockercompose}: mỗi thành phần là một container, vùng nội bộ là một mạng Docker riêng, và chỉ container Apache công bố cổng 80 và 443 (chi tiết ở chương 4).
 
-\subsection{Hợp đồng API và sơ đồ tuần tự kiểm tra trùng lặp}
+\subsection{Hợp đồng API và sơ đồ tuần tự}
 
 Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endpoint nghiệp vụ yêu cầu khóa \texttt{X-API-Key} dài tối thiểu 32 ký tự và được so sánh bằng hàm so sánh thời gian hằng; endpoint \texttt{/health} chỉ trả trạng thái để kiểm tra sống, không cần khóa. Trường \path{loai_tru} của \texttt{/check-document} chứa định danh các phiên bản khác của cùng đề tài: dịch vụ AI không biết khái niệm đề tài, nên Web API gửi tường minh danh sách này để một phiên bản mới không bị coi là trùng với phiên bản trước của chính nó.
 
@@ -267,6 +172,8 @@ Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endp
 \textbf{Endpoint} & \textbf{Đầu vào} & \textbf{Đầu ra} & \textbf{Bên gọi, thời điểm} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 \texttt{POST} \path{/check-title} & \path{text}, \path{top_k}, \path{nguong} & Danh sách \path{matches} gồm \path{ref_id}, \path{loai} (\path{TOPIC} hoặc \path{ARCHIVE}), \path{ty_le} & Web API, đồng bộ khi GVHD nhập hoặc giao đề tài; thời gian chờ 4 giây \\
 \hline
 \texttt{POST} \path{/check-document} & \path{ref_id}, \path{text}, \path{top_k}, \path{nguong_doan}, \path{nguong_nguyen_van}, \path{loai_tru} & \path{ty_le_tong}, \path{do_an_trung}, \path{chi_tiet} (đoạn nguồn, đoạn trùng, vị trí, nhãn \path{NGUYEN_VAN}, \path{SUA_NHE} hoặc \path{NGU_NGHIA}), \path{so_doan}, \path{so_doan_loai_tru}, \path{ty_le_loai_tru} & Tác vụ nền sau khi nộp tài liệu; thời gian chờ tăng theo độ dài văn bản, tối đa 240 giây \\
@@ -276,7 +183,6 @@ Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endp
 \texttt{POST} \path{/reindex} & Danh sách mục ingest (tùy chọn) & \path{indexed_count} & Nạp kho hàng loạt; mã hóa bổ sung vector còn thiếu sau khi đổi mô hình \\
 \hline
 \texttt{GET} \path{/health} & Không có & Trạng thái, tên mô hình, kích thước chỉ mục, số đơn vị thiếu vector & Kiểm tra sống khi khởi động và giám sát \\
-\hline
 \end{longtable}
 }
 
@@ -298,6 +204,22 @@ Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endp
     \label{fig:c3-tuan-tu-tai-lieu}
 \end{figure}
 
+Hai luồng nhiều quy tắc nhất ngoài kiểm tra trùng lặp là duyệt đề cương hai cấp và chốt kết quả bảo vệ. Ở luồng duyệt đề cương (Hình~\ref{fig:c3-tuan-tu-duyet-de-cuong}), mỗi bước chuyển trạng thái là một câu \texttt{UPDATE} có điều kiện trên trạng thái hiện tại: nếu một thao tác khác đã đổi trạng thái trước, số dòng bị ảnh hưởng bằng 0 và Web API trả mã 409; GVHD chỉ nộp lên Bộ môn được khi tên tệp và định hướng hợp lệ (nếu không, mã 422); khi Bộ môn phê duyệt, bản PDF đã ký được lưu thành một phiên bản tài liệu và hai bên nhận thông báo. Ở luồng chốt kết quả (Hình~\ref{fig:c3-tuan-tu-chot-bao-ve}), Web API khóa dòng lịch bảo vệ, kiểm tra mọi thành viên hội đồng đã chấm, tính điểm trung bình và ghi bản ghi kho trong cùng một transaction; việc gửi báo cáo cuối sang dịch vụ AI để đưa vào chỉ mục chạy sau khi đã trả kết quả, nên lỗi của dịch vụ AI không làm hỏng việc chốt điểm mà chỉ để bản ghi kho ở trạng thái \textit{Chưa index}.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\textwidth]{chuong_3/tuan_tu_duyet_de_cuong.png}
+    \caption{Sơ đồ tuần tự duyệt đề cương hai cấp (UC2.2--UC2.4)}
+    \label{fig:c3-tuan-tu-duyet-de-cuong}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=0.95\textwidth]{chuong_3/tuan_tu_chot_bao_ve.png}
+    \caption{Sơ đồ tuần tự chốt kết quả bảo vệ và tự động lưu kho (UC4.4, UC5.2)}
+    \label{fig:c3-tuan-tu-chot-bao-ve}
+\end{figure}
+
 \subsection{Sơ đồ trạng thái}\label{subsec:c3-trang-thai}
 
 \textbf{Đề tài} (Hình~\ref{fig:c3-trang-thai-de-tai}). GVHD có thể lưu nháp hoặc giao ngay. Bản nháp chỉ GVHD thấy; khi GVHD gửi, đề tài chuyển sang đã phân công và sinh viên nhận thông báo. Đề tài không còn bước duyệt riêng, vì sinh viên đã thống nhất đề tài với GVHD trước khi GVHD giao trên hệ thống.
@@ -309,7 +231,7 @@ Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endp
     \label{fig:c3-trang-thai-de-tai}
 \end{figure}
 
-\textbf{Đề cương} (Hình~\ref{fig:c3-trang-thai-de-cuong}). Đề cương đi qua hai cấp duyệt: GVHD duyệt nội dung, sau đó Lãnh đạo bộ môn phê duyệt bằng bản đề cương đã ký để nộp về khoa. Sinh viên nộp phiên bản đầu tiên (UC2.1) đưa đề cương từ \path{CHUA_NOP} sang \path{CHO_DUYET}, kích hoạt kiểm tra trùng lặp và thông báo cho GVHD. GVHD duyệt phiên bản mới nhất (\path{GVHD_DA_DUYET}) hoặc yêu cầu sửa kèm nhận xét (\path{YEU_CAU_SUA}, UC2.2), và có thể trả lại đề cương đã duyệt. GVHD nộp lên Bộ môn (\path{CHO_BO_MON_DUYET}, UC2.3) khi tên tệp đúng mẫu và mã định hướng khớp đề tài. Bộ môn phê duyệt bằng cách tải lên bản PDF đề cương đã ký (\path{DA_DUYET}), hoặc trả lại về \path{YEU_CAU_SUA} kèm nhận xét bắt buộc (UC2.4). Từ \path{YEU_CAU_SUA}, sinh viên nộp phiên bản mới để quay lại \path{CHO_DUYET}; phiên bản cũ được giữ. \path{DA_DUYET} là trạng thái cuối; báo cáo tiến độ và bảo vệ chỉ mở cho đề tài có đề cương ở trạng thái này. Hệ thống không đọc hay xác minh chữ ký trong bản PDF tải lên; việc ký thuộc trách nhiệm của Lãnh đạo bộ môn.
+\textbf{Đề cương} (Hình~\ref{fig:c3-trang-thai-de-cuong}). Đề cương đi qua hai cấp duyệt: GVHD duyệt nội dung, sau đó Lãnh đạo Bộ môn phê duyệt bằng bản đề cương đã ký để nộp về khoa. Sinh viên nộp phiên bản đầu tiên (UC2.1) đưa đề cương từ \path{CHUA_NOP} sang \path{CHO_DUYET}, kích hoạt kiểm tra trùng lặp và thông báo cho GVHD. GVHD duyệt phiên bản mới nhất (\path{GVHD_DA_DUYET}) hoặc yêu cầu sửa kèm nhận xét (\path{YEU_CAU_SUA}, UC2.2), và có thể trả lại đề cương đã duyệt. GVHD nộp lên Bộ môn (\path{CHO_BO_MON_DUYET}, UC2.3) khi tên tệp đúng mẫu và mã định hướng khớp đề tài. Bộ môn phê duyệt bằng cách tải lên bản PDF đề cương đã ký (\path{DA_DUYET}), hoặc trả lại về \path{YEU_CAU_SUA} kèm nhận xét bắt buộc (UC2.4). Từ \path{YEU_CAU_SUA}, sinh viên nộp phiên bản mới để quay lại \path{CHO_DUYET}; phiên bản cũ được giữ. \path{DA_DUYET} là trạng thái cuối; báo cáo tiến độ và bảo vệ chỉ mở cho đề tài có đề cương ở trạng thái này. Hệ thống không đọc hay xác minh chữ ký trong bản PDF tải lên; việc ký thuộc trách nhiệm của Lãnh đạo Bộ môn.
 
 \begin{figure}[H]
     \centering
@@ -322,7 +244,7 @@ Dịch vụ AI cung cấp năm endpoint (Bảng~\ref{tab:c3-api-ai}). Bốn endp
 \section{Thiết kế giao diện}\label{sec:c3-giao-dien}
 %=====================================================================
 
-Giao diện được thiết kế trước khi thi công dưới dạng prototype HTML/CSS tĩnh (Chương 1). Mỗi màn hình là một trang HTML dùng tên class theo quy ước component của Ant Design~\cite{antd}, nên khi thi công bằng React, mỗi vùng của prototype ứng với một component có sẵn. Ảnh trong mục này được chụp tự động từ prototype bằng trình duyệt Chrome chạy không giao diện, ở độ rộng 1440 điểm ảnh; dữ liệu trong các màn hình đều là dữ liệu hư cấu. Giao diện theo phong cách quản trị của Ant Design và được thiết kế cho máy tính, vì người dùng chính là giảng viên và Bộ môn: menu dọc nền tối bên trái, thanh tiêu đề có đường dẫn điều hướng (breadcrumb), chuông thông báo và tên người dùng; nội dung chính là bảng và biểu mẫu đặt trong thẻ (Card). Mỗi trạng thái nghiệp vụ hiển thị bằng Tag có màu kèm nhãn chữ, nên vẫn đọc được khi in trắng đen. Các trạng thái khác của cùng màn hình (đang kiểm tra, lỗi, hộp thoại) được minh họa trong khối riêng bên dưới màn hình chính.
+Giao diện được thiết kế trước khi cài đặt dưới dạng prototype HTML/CSS tĩnh (Chương 1). Mỗi màn hình là một trang HTML dùng tên class theo quy ước component của Ant Design~\cite{antd}, nên khi cài đặt bằng React, mỗi vùng của prototype ứng với một component có sẵn. Ảnh trong mục này được chụp tự động từ prototype bằng trình duyệt Chrome chạy không giao diện, ở độ rộng 1440 điểm ảnh; dữ liệu trong các màn hình đều là dữ liệu hư cấu. Giao diện theo phong cách quản trị của Ant Design và được thiết kế cho máy tính, vì người dùng chính là giảng viên và Bộ môn: menu dọc nền tối bên trái, thanh tiêu đề có đường dẫn điều hướng (breadcrumb), chuông thông báo và tên người dùng; nội dung chính là bảng và biểu mẫu đặt trong thẻ (Card). Mỗi trạng thái nghiệp vụ hiển thị bằng Tag có màu kèm nhãn chữ, nên vẫn đọc được khi in trắng đen. Các trạng thái khác của cùng màn hình (đang kiểm tra, lỗi, hộp thoại) được minh họa trong khối riêng bên dưới màn hình chính.
 
 Ba vai trò dùng chung bố cục, chỉ khác menu. Menu của sinh viên gồm Tổng quan, Đề tài của tôi, Đề cương, Báo cáo tiến độ, Bảo vệ và Kho đồ án. Menu của giảng viên gồm Tổng quan, Sinh viên của tôi, Đề tài hướng dẫn, Giao đề tài, Duyệt đề cương, Nhận xét tiến độ, Hội đồng bảo vệ và Kho đồ án. Menu của Bộ môn gồm Tổng quan toàn khoa, Quản lý đợt đồ án, Phân công GVHD, Đề tài toàn khoa, Duyệt đề cương, Tiến độ toàn khoa, Hội đồng và lịch bảo vệ, Kho đồ án và Cấu hình ngưỡng trùng lặp. Phía máy chủ, Web API vẫn kiểm tra vai trò ở từng endpoint, nên việc ẩn menu chỉ là lớp hỗ trợ sử dụng, không phải cơ chế bảo mật.
 
@@ -340,6 +262,8 @@ Bộ thiết kế gồm 16 màn hình chính (Bảng~\ref{tab:c3-man-hinh}), ph�
 \textbf{Mã} & \textbf{Tên màn hình} & \textbf{Vai trò} & \textbf{Use case} \\
 \hline
 \endhead
+\hline
+\endlastfoot
 MH-01 & Đăng nhập & Cả ba vai trò & UC0.1 \\
 \hline
 MH-02 & Tổng quan của sinh viên & Sinh viên & UC0.5, UC4.5 \\
@@ -371,20 +295,10 @@ MH-14 & Chi tiết kết quả kiểm tra trùng lặp & Giảng viên, Bộ mô
 MH-15 & Phân công GVHD & Bộ môn & UC0.8 \\
 \hline
 MH-16 & Sinh viên của tôi & Giảng viên & UC0.8, UC1.1 \\
-\hline
 \end{longtable}
 }
 
-Phần tiếp theo trình bày các màn hình gắn với luồng nghiệp vụ chính: trang tổng quan, giao đề tài, duyệt đề cương và kết quả kiểm tra trùng lặp.
-
-\textbf{MH-02 -- Tổng quan của sinh viên} (Hình~\ref{fig:c3-mh-02}). Bốn thẻ cho sinh viên thấy ngay tình trạng của mình: đề tài và GVHD, đề cương (phiên bản, trạng thái duyệt, tỷ lệ trùng lặp gần nhất), tiến độ theo các mốc, lịch và kết quả bảo vệ. Ảnh minh họa mở sẵn danh sách thông báo chưa đọc của chuông thông báo.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{chuong_3/mh_02.png}
-    \caption{MH-02 -- Tổng quan của sinh viên}
-    \label{fig:c3-mh-02}
-\end{figure}
+Phần tiếp theo trình bày ba màn hình gắn với luồng nghiệp vụ chính: giao đề tài, duyệt đề cương và kết quả kiểm tra trùng lặp; prototype của các màn hình còn lại được lưu cùng mã nguồn.
 
 \textbf{MH-06 -- Giao đề tài} (Hình~\ref{fig:c3-mh-06}). GVHD nhập tên, chọn sinh viên trong lớp hướng dẫn, chọn định hướng (bắt buộc) và nhập mô tả. Ngay khi nhập tên, khối cảnh báo liệt kê các đề tài tương tự trong kho kèm khóa, GVHD và tỷ lệ tương đồng. Cảnh báo không chặn việc giao: GVHD có thể sửa tên hoặc vẫn giao. GVHD cũng có thể lưu nháp để giao sau.
 
@@ -395,7 +309,7 @@ Phần tiếp theo trình bày các màn hình gắn với luồng nghiệp vụ
     \label{fig:c3-mh-06}
 \end{figure}
 
-\textbf{MH-09 -- Duyệt đề cương} (Hình~\ref{fig:c3-mh-09}). Màn hình phục vụ cả hai cấp duyệt. Phần trên dành cho GVHD: nội dung tóm tắt của phiên bản mới nhất, bảng kiểm tra trước khi nộp lên khoa (tên tệp đúng mẫu, mã định hướng khớp đề tài, trích xuất được nội dung), ô nhận xét và hai nút yêu cầu sửa hoặc duyệt. Bên phải là kết quả kiểm tra trùng lặp với tỷ lệ tổng, ngưỡng áp dụng và các đồ án trùng nhiều nhất. Khối giữa minh họa trạng thái khi kết quả chưa có: GVHD vẫn duyệt được. Khối cuối minh họa hai trạng thái sau: GVHD nộp đề cương đã duyệt lên Bộ môn, và Lãnh đạo bộ môn tải lên bản PDF đề cương đã ký để phê duyệt hoặc trả lại kèm nhận xét.
+\textbf{MH-09 -- Duyệt đề cương} (Hình~\ref{fig:c3-mh-09}). Màn hình phục vụ cả hai cấp duyệt. Phần trên dành cho GVHD: nội dung tóm tắt của phiên bản mới nhất, bảng kiểm tra trước khi nộp lên khoa (tên tệp đúng mẫu, mã định hướng khớp đề tài, trích xuất được nội dung), ô nhận xét và hai nút yêu cầu sửa hoặc duyệt. Bên phải là kết quả kiểm tra trùng lặp với tỷ lệ tổng, ngưỡng áp dụng và các đồ án trùng nhiều nhất. Khối giữa minh họa trạng thái khi kết quả chưa có: GVHD vẫn duyệt được. Khối cuối minh họa hai trạng thái sau: GVHD nộp đề cương đã duyệt lên Bộ môn, và Lãnh đạo Bộ môn tải lên bản PDF đề cương đã ký để phê duyệt hoặc trả lại kèm nhận xét.
 
 \begin{figure}[H]
     \centering
@@ -417,6 +331,6 @@ Phần tiếp theo trình bày các màn hình gắn với luồng nghiệp vụ
 \section{Kết luận chương}
 %=====================================================================
 
-Chương 3 đã trình bày thiết kế hệ thống ở bốn khía cạnh. Mô hình miền gồm 22 lớp thực thể, chia theo năm phân hệ và nhóm chức năng chung, trong đó đề tài là trung tâm và mọi tệp nộp dùng chung một lớp tài liệu có phiên bản. Cơ sở dữ liệu gồm hai schema tách biệt: \texttt{thesis\_core} với 22 bảng do Web API sở hữu và \texttt{thesis\_ai} với ba bảng do dịch vụ AI sở hữu. Các quy tắc nghiệp vụ quan trọng như mỗi sinh viên có một đề tài đang hoạt động, mỗi phiên bản tài liệu có một kết quả kiểm tra được bảo đảm bằng ràng buộc của CSDL. Kiến trúc hướng dịch vụ gồm client Web, Web API và dịch vụ AI, với một cửa vào công khai qua Apache, dữ liệu được đẩy sang dịch vụ AI khi ghi, kiểm tra tên đồng bộ và kiểm tra tài liệu bất đồng bộ. Các sơ đồ trạng thái mô tả vòng đời đề tài và quy trình duyệt đề cương hai cấp. Mười sáu màn hình thiết kế theo quy ước Ant Design phủ đủ các use case chính của ba vai trò. Chương 4 trình bày việc thi công hệ thống theo thiết kế này.
+Chương 3 đã trình bày thiết kế hệ thống ở bốn khía cạnh. Mô hình miền gồm 22 lớp thực thể, chia theo năm phân hệ và nhóm chức năng chung, trong đó đề tài là trung tâm và mọi tệp nộp dùng chung một lớp tài liệu có phiên bản. Cơ sở dữ liệu gồm hai schema tách biệt: \texttt{thesis\_core} với 22 bảng do Web API sở hữu và \texttt{thesis\_ai} với ba bảng do dịch vụ AI sở hữu. Các quy tắc nghiệp vụ quan trọng như mỗi sinh viên có một đề tài đang hoạt động, mỗi phiên bản tài liệu có một kết quả kiểm tra được bảo đảm bằng ràng buộc của CSDL. Kiến trúc hướng dịch vụ gồm client Web, Web API và dịch vụ AI, với một cửa vào công khai qua Apache, dữ liệu được đẩy sang dịch vụ AI khi ghi, kiểm tra tên đồng bộ và kiểm tra tài liệu bất đồng bộ. Các sơ đồ trạng thái mô tả vòng đời đề tài và quy trình duyệt đề cương hai cấp. Mười sáu màn hình thiết kế theo quy ước Ant Design phủ đủ các use case chính của ba vai trò. Chương 4 trình bày việc cài đặt hệ thống theo thiết kế này.
 
 \end{document}

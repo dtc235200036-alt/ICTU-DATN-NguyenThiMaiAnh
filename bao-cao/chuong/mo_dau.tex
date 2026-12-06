@@ -31,12 +31,12 @@ Từ những lý do trên, em chọn đề tài \textit{``Phát triển hệ th�
 
 \section*{Các điều chỉnh so với đề cương}
 
-Một số nội dung của đề cương được điều chỉnh cho khớp với quy trình thực tế của khoa:
+Trong quá trình khảo sát và trao đổi với giảng viên hướng dẫn, một số nội dung của đề cương được điều chỉnh cho khớp với quy trình thực tế của Khoa; bảng đối chiếu chi tiết với từng mục của đề cương được trình bày ở Phụ lục~2.
 \begin{itemize}
-    \item \textit{Các UC chính (PI 1.3):} năm UC trong đề cương (Quản lý thông tin đơn vị, nhân sự, công việc\ldots) là của đề tài ví dụ trong biểu mẫu H01; báo cáo dùng năm UC bám theo mục 7a của đề cương: Quản lý đề tài, Quản lý đề cương, Quản lý tiến độ thực hiện, Quản lý bảo vệ, Quản lý kho dữ liệu đồ án, cùng nhóm chức năng chung.
-    \item \textit{Thành phần client (PI 3.2):} đề cương ghi client Mobile, nhưng mục tiêu 2 xác định hệ thống gồm Web API và ứng dụng Web; hệ thống dùng client Web vì người dùng chính là giảng viên và Bộ môn làm việc trên máy tính.
-    \item \textit{Cách đăng ký đề tài (mục 7a, PI 3.4):} khảo sát cho thấy sinh viên thống nhất đề tài trực tiếp với giảng viên, nên giảng viên hướng dẫn tạo và giao đề tài, và kiểm tra trùng tên đề tài chạy ngay khi giảng viên tạo hoặc giao đề tài.
-    \item \textit{Theo góp ý của giảng viên hướng dẫn:} đề cương được duyệt hai cấp (giảng viên hướng dẫn, sau đó Bộ môn phê duyệt bằng bản PDF đã được Lãnh đạo Bộ môn ký); đề tài gắn với định hướng (H01, H02,\ldots); tên tệp đề cương được kiểm tra theo quy tắc đặt tên của khoa.
+    \item \textit{Danh sách use case chính:} năm use case chính được xác định theo các khâu của quy trình đồ án mà đề cương mô tả ở phần nội dung: Quản lý đề tài, Quản lý đề cương, Quản lý tiến độ thực hiện, Quản lý bảo vệ, Quản lý kho dữ liệu đồ án, cùng nhóm chức năng chung.
+    \item \textit{Thành phần client:} hệ thống dùng ứng dụng Web thay cho ứng dụng di động, đúng với mục tiêu 2 (Web API và ứng dụng Web), vì người dùng chính là giảng viên và Bộ môn làm việc trên máy tính.
+    \item \textit{Cách đăng ký đề tài:} khảo sát cho thấy sinh viên thống nhất đề tài trực tiếp với giảng viên, nên GVHD tạo và giao đề tài trên hệ thống thay cho bước sinh viên tự đăng ký; kiểm tra trùng tên đề tài chạy ngay khi GVHD tạo hoặc giao đề tài.
+    \item \textit{Theo góp ý của giảng viên hướng dẫn:} đề cương được duyệt hai cấp (GVHD duyệt nội dung, sau đó Bộ môn phê duyệt bằng bản PDF đã được Lãnh đạo Bộ môn ký); đề tài gắn với định hướng (H01, H02,\ldots); tên tệp đề cương được kiểm tra theo quy tắc đặt tên của Khoa.
 \end{itemize}
 
 \section*{Phương pháp nghiên cứu}
@@ -44,18 +44,18 @@ Một số nội dung của đề cương được điều chỉnh cho khớp v�
 \begin{itemize}
     \item \textit{Khảo sát:} phiếu khảo sát trực tuyến cho sinh viên; nghiên cứu biểu mẫu, hướng dẫn của trường, khoa (mẫu đề cương H01, bảng định hướng đề tài CLO--PI, mẫu lời cam đoan kiểm tra mức độ tương đồng).
     \item \textit{Phân tích và thiết kế:} mô hình hóa quy trình bằng BPMN; dùng UML cho sơ đồ UC, lớp, thành phần, triển khai và tuần tự; dựng prototype giao diện bằng HTML.
-    \item \textit{Thi công và triển khai:} phát triển lặp theo từng UC, gồm Web API (FastAPI), client Web (React), dịch vụ AI tách riêng và CSDL MySQL; đóng gói bằng Docker Compose sau Apache với HTTPS.
+    \item \textit{Cài đặt và triển khai:} phát triển lặp theo từng UC, gồm Web API (FastAPI), client Web (React), dịch vụ AI tách riêng và CSDL MySQL; đóng gói bằng Docker Compose sau Apache với HTTPS.
     \item \textit{Kiểm thử và đánh giá:} kiểm thử tự động các API; thử nghiệm dịch vụ AI trên tập dữ liệu có các cặp trùng lặp tạo chủ đích; đo thời gian phản hồi trên máy chủ triển khai.
 \end{itemize}
 
-Khóa luận được thực hiện trong 10 tuần (28/09/2026--07/12/2026) theo tiến độ trong đề cương: tuần 1 khảo sát; tuần 2--3 phân tích yêu cầu; tuần 4 thiết kế dữ liệu và kiến trúc; tuần 5 thiết kế giao diện và thu thập kho đồ án; tuần 6--7 thi công CSDL, API và năm UC chính; tuần 8 thi công tính năng AI kiểm tra trùng lặp; tuần 9 triển khai, tạo dữ liệu thử nghiệm và kiểm thử; tuần 10 hoàn thiện sản phẩm, báo cáo và slide bảo vệ.
+Khóa luận được thực hiện trong 10 tuần (28/09/2026--07/12/2026); kế hoạch theo tuần kèm sản phẩm và tình trạng thực hiện được trình bày ở mục~\ref{sec:c2-ke-hoach}.
 
 \section*{Cấu trúc báo cáo}
 
-Ngoài phần Mở đầu, Kết luận và Tài liệu tham khảo, báo cáo gồm bốn chương theo cấu trúc quy định trong đề cương:
+Ngoài phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ lục, báo cáo gồm bốn chương theo cấu trúc quy định trong đề cương:
 \begin{itemize}
-    \item \textbf{Chương 1. Cơ sở lý thuyết:} các công nghệ chính và nền tảng của tính năng kiểm tra trùng lặp.
-    \item \textbf{Chương 2. Khảo sát và phân tích hệ thống:} kết quả khảo sát, quy trình nghiệp vụ BPMN, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả UC.
+    \item \textbf{Chương 1. Cơ sở lý thuyết:} các công nghệ chính, nền tảng và độ đo đánh giá của tính năng kiểm tra trùng lặp, các hệ thống liên quan.
+    \item \textbf{Chương 2. Khảo sát và phân tích hệ thống:} kết quả khảo sát, quy trình nghiệp vụ BPMN, yêu cầu chức năng và phi chức năng, sơ đồ và đặc tả UC, kế hoạch thực hiện.
     \item \textbf{Chương 3. Thiết kế hệ thống:} sơ đồ lớp thực thể, thiết kế CSDL, kiến trúc SOA và thiết kế giao diện.
     \item \textbf{Chương 4. Triển khai:} cài đặt, bảo vệ hệ thống, thử nghiệm và hướng dẫn sử dụng.
 \end{itemize}

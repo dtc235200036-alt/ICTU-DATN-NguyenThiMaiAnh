@@ -207,6 +207,28 @@ citestyle = numeric
 \renewcommand{\cftsubsecaftersnum}{.}%      % Thêm dấu chấm vào sau mỗi subsection number ở mục lục 
 
 
+% Dùng chung cho Chương 2 và Phụ lục
+% Một dòng có nhãn, thụt lề treo, dùng trong ô bảng (bước của luồng sự kiện, ngoại lệ)
+\newcommand{\bu}[1]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{#1}\ignorespaces}
+
+% Bảng đặc tả use case: #1 = khóa nhãn, #2 = mã và tên UC
+\newenvironment{ucspec}[2]{%
+  \par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7cm\relax\newpage\fi % còn dưới 7 cm thì sang trang mới
+  \renewcommand{\arraystretch}{1.2}%
+  \begin{longtable}{|p{3.2cm}|p{11.8cm}|}
+  \caption{Đặc tả #2}\label{tab:c2-#1}\\
+  \hline
+  \endfirsthead
+  \hline
+  \multicolumn{2}{|l|}{\textit{Đặc tả #2 (tiếp theo)}}\\
+  \hline
+  \endhead
+  \hline
+  \endlastfoot
+}{%
+  \end{longtable}%
+}
+
 \begin{document}
 
 % Bìa và thông tin ban đầu
@@ -285,6 +307,15 @@ citestyle = numeric
 
 \clearpage
 \printbibliography[heading=bibintoc,title={TÀI LIỆU THAM KHẢO}]
+
+\clearpage
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thechapter}{PL}
+\setcounter{chapter}{9}% neo hyperref riêng (table.9.x), không trùng bảng chương 4
+\chapter*{PHỤ LỤC}
+\addcontentsline{toc}{chapter}{PHỤ LỤC}
+\subfile{chuong/phu_luc}
 
 \clearpage
 \chapter*{NHẬN XÉT CỦA GIÁO VIÊN HƯỚNG DẪN}

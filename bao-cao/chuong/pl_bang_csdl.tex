@@ -1,0 +1,796 @@
+% Phụ lục: từ điển dữ liệu đầy đủ. Được \input bên trong \chapter*{PHỤ LỤC}.
+% Đối chiếu với backend/app/models/*.py sau migration 0020 và ai-service/app/models.py sau migration 0003.
+
+Phụ lục này liệt kê đầy đủ các cột của 22 bảng thuộc schema \texttt{thesis\_core} (sau 20 migration) và 3 bảng thuộc schema \texttt{thesis\_ai} (sau 3 migration). Ký hiệu ràng buộc: PK là khóa chính, FK là khóa ngoại, NN là NOT NULL, UQ là UNIQUE, CHECK là ràng buộc kiểm tra miền giá trị, cột sinh là cột tính từ các cột khác. Dòng ghi một bộ cột trong ngoặc là ràng buộc trên nhiều cột. Mọi khóa ngoại trỏ tới cột \texttt{id} của bảng đích.
+
+\noindent\textbf{Schema \texttt{thesis\_core}}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{tai\_khoan}}\label{tab:pl-tai-khoan}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ma_dang_nhap} & \texttt{VARCHAR(50)} & NN, UQ & Tên đăng nhập (mã sinh viên, mã giảng viên hoặc tên tài khoản Bộ môn) \\
+\hline
+\path{email} & \texttt{VARCHAR(150)} & NN, UQ & Thư điện tử của tài khoản \\
+\hline
+\path{mat_khau_bam} & \texttt{VARCHAR(255)} & NN & Mật khẩu đã băm, không lưu bản rõ \\
+\hline
+\path{vai_tro} & \texttt{ENUM} & NN & \path{SINH_VIEN}, \path{GIANG_VIEN} hoặc \path{BO_MON}; cột ENUM duy nhất của schema \\
+\hline
+\path{bi_khoa} & \texttt{BOOLEAN} & NN & Tài khoản bị khóa thì không đăng nhập được; mặc định 0 \\
+\hline
+\path{phien_ban_token} & \texttt{BIGINT} & NN & Tăng lên khi đăng xuất để thu hồi mọi token đã cấp; mặc định 0 \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{sinh\_vien}}\label{tab:pl-sinh-vien}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK, NN, UQ & Tài khoản của sinh viên (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{ma_so_sinh_vien} & \texttt{VARCHAR(20)} & UQ & Mã số sinh viên \\
+\hline
+\path{ho_ten} & \texttt{VARCHAR(150)} &  & Họ và tên \\
+\hline
+\path{email} & \texttt{VARCHAR(150)} &  & Thư điện tử liên hệ \\
+\hline
+\path{lop} & \texttt{VARCHAR(50)} &  & Lớp hành chính \\
+\hline
+\path{khoa} & \texttt{VARCHAR(100)} &  & Khóa học \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{giang\_vien}}\label{tab:pl-giang-vien}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK, NN, UQ & Tài khoản của giảng viên (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{ma_giang_vien} & \texttt{VARCHAR(20)} & UQ & Mã giảng viên \\
+\hline
+\path{ho_ten} & \texttt{VARCHAR(150)} &  & Họ và tên \\
+\hline
+\path{email} & \texttt{VARCHAR(150)} &  & Thư điện tử liên hệ \\
+\hline
+\path{hoc_vi} & \texttt{VARCHAR(50)} &  & Học vị \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{dot\_do\_an}}\label{tab:pl-dot-do-an}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ten_dot} & \texttt{VARCHAR(100)} & NN & Tên đợt \\
+\hline
+\path{khoa} & \texttt{VARCHAR(20)} & NN & Khóa sinh viên của đợt \\
+\hline
+\path{nam_hoc} & \texttt{VARCHAR(20)} &  & Năm học \\
+\hline
+\path{ngay_bat_dau} & \texttt{DATE} & NN & Ngày bắt đầu \\
+\hline
+\path{ngay_ket_thuc} & \texttt{DATE} &  & Ngày kết thúc \\
+\hline
+\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DANG_MO} (mặc định) hoặc \path{DA_DONG}; có chỉ mục \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{phan\_cong\_huong\_dan}}\label{tab:pl-phan-cong-huong-dan}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{dot_do_an_id} & \texttt{BIGINT} & FK, NN & Đợt đồ án (tham chiếu \path{dot_do_an.id}) \\
+\hline
+\path{sinh_vien_id} & \texttt{BIGINT} & FK, NN & Sinh viên được phân công (tham chiếu \path{sinh_vien.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK, NN & Giảng viên hướng dẫn (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{thoi_diem} & \texttt{DATETIME} & NN & Thời điểm phân công \\
+\hline
+\multicolumn{2}{|l|}{(\path{dot_do_an_id}, \path{sinh_vien_id})} & UQ & Mỗi sinh viên có một GVHD trong một đợt \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{dinh\_huong}}\label{tab:pl-dinh-huong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ma} & \texttt{VARCHAR(10)} & NN, UQ & Mã định hướng, dùng trong tên tệp đề cương \\
+\hline
+\path{ten} & \texttt{VARCHAR(255)} & NN & Tên định hướng \\
+\hline
+\path{mo_ta} & \texttt{TEXT} &  & Mô tả \\
+\hline
+\path{hoat_dong} & \texttt{BOOLEAN} & NN & Còn được chọn khi tạo đề tài; mặc định 1 \\
+\hline
+\path{tep_ten_goc} & \texttt{VARCHAR(255)} &  & Tên gốc của tệp mô tả định hướng \\
+\hline
+\path{tep_ten_luu_tru} & \texttt{VARCHAR(255)} & UQ & Tên tệp trên ổ lưu trữ \\
+\hline
+\path{tep_kich_thuoc} & \texttt{BIGINT} &  & Kích thước tệp (byte) \\
+\hline
+\path{tep_cap_nhat_luc} & \texttt{DATETIME} &  & Lần cập nhật tệp gần nhất \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{de\_tai}}\label{tab:pl-de-tai}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{dot_do_an_id} & \texttt{BIGINT} & FK, NN & Đợt đồ án chứa đề tài (tham chiếu \path{dot_do_an.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK & Giảng viên hướng dẫn (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{sinh_vien_id} & \texttt{BIGINT} & FK & Sinh viên thực hiện (tham chiếu \path{sinh_vien.id}) \\
+\hline
+\path{sinh_vien_id_dang_hoat_dong} & \texttt{BIGINT} & Cột sinh, UQ & Bằng \path{sinh_vien_id} khi \path{trang_thai} thuộc \path{CHO_DUYET}, \path{DA_DUYET}, \path{DA_PHAN_CONG}, ngược lại NULL; UNIQUE bảo đảm mỗi sinh viên có tối đa một đề tài đang hoạt động \\
+\hline
+\path{ten_de_tai} & \texttt{VARCHAR(255)} & NN & Tên đề tài \\
+\hline
+\path{mo_ta} & \texttt{TEXT} &  & Mô tả \\
+\hline
+\path{linh_vuc} & \texttt{VARCHAR(100)} &  & Lĩnh vực (cột cũ, giữ lại; thay bằng định hướng) \\
+\hline
+\path{dinh_huong_id} & \texttt{BIGINT} & FK & Định hướng của đề tài (tham chiếu \path{dinh_huong.id}) \\
+\hline
+\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{NHAP}, \path{CHO_DUYET}, \path{DA_DUYET}, \path{TU_CHOI}, \path{DA_PHAN_CONG}; mã nguồn hiện chỉ sinh \path{NHAP} và \path{DA_PHAN_CONG}, ba giá trị còn lại giữ cho dữ liệu cũ \\
+\hline
+\path{loai_nguoi_de_xuat} & \texttt{VARCHAR(10)} & NN, CHECK & \path{GIANG_VIEN} hoặc \path{SINH_VIEN} \\
+\hline
+\path{ly_do_tu_choi} & \texttt{TEXT} &  & Lý do từ chối hoặc rút đề tài \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{thong\_bao}}\label{tab:pl-thong-bao}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK, NN & Người nhận (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{loai} & \texttt{VARCHAR(30)} & NN & Loại sự kiện, ví dụ \path{DE_CUONG_DUYET}, \path{LICH_BAO_VE}, \path{KET_QUA_BAO_VE}; không có CHECK \\
+\hline
+\path{noi_dung} & \texttt{TEXT} & NN & Nội dung hiển thị \\
+\hline
+\path{lien_ket} & \texttt{VARCHAR(255)} &  & Đường dẫn tới màn hình liên quan \\
+\hline
+\path{da_doc} & \texttt{BOOLEAN} & NN & Đã đọc; mặc định 0 \\
+\hline
+\path{thoi_diem} & \texttt{DATETIME} & NN & Thời điểm tạo; chỉ mục (\path{tai_khoan_id}, \path{da_doc}, \path{thoi_diem}) \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{cau\_hinh\_nguong}}\label{tab:pl-cau-hinh-nguong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{loai} & \texttt{VARCHAR(30)} & NN, UQ & \path{NGUONG_TEN_DE_TAI}, \path{NGUONG_TAI_LIEU}, \path{NGUONG_DOAN_TRUNG} hoặc \path{NGUONG_TONG_TAI_LIEU} \\
+\hline
+\path{gia_tri} & \texttt{DECIMAL(5,2)} & NN, CHECK & Giá trị ngưỡng, từ 0 đến 100 (\%) \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK & Người cập nhật gần nhất (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{thoi_diem_cap_nhat} & \texttt{DATETIME} & NN & Thời điểm cập nhật \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{de\_cuong}}\label{tab:pl-de-cuong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK, NN, UQ & Đề tài; mỗi đề tài có tối đa một đề cương (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{CHUA_NOP}, \path{CHO_DUYET}, \path{YEU_CAU_SUA}, \path{GVHD_DA_DUYET}, \path{CHO_BO_MON_DUYET} hoặc \path{DA_DUYET} \\
+\hline
+\path{ngay_nop_dau_tien} & \texttt{DATETIME} &  & Lần nộp đầu tiên \\
+\hline
+\path{nop_bo_mon_luc} & \texttt{DATETIME} &  & Thời điểm GVHD chuyển lên Bộ môn \\
+\hline
+\path{ket_qua_bo_mon} & \texttt{VARCHAR(20)} &  & Kết quả lần duyệt gần nhất của Bộ môn: \path{DA_DUYET} hoặc \path{TRA_LAI} (không có CHECK) \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{tai\_lieu\_do\_an}}\label{tab:pl-tai-lieu-do-an}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK, NN & Đề tài sở hữu tệp (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{de_cuong_id} & \texttt{BIGINT} & FK & Đề cương, nếu tệp là một phiên bản đề cương (tham chiếu \path{de_cuong.id}) \\
+\hline
+\path{loai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DE_CUONG}, \path{BAO_CAO_TIEN_DO}, \path{BAO_CAO_CUOI}, \path{KHO}, \path{DE_CUONG_KY_SO} (bản PDF Bộ môn đã ký) hoặc \path{DE_TAI} (tệp đính kèm đề tài) \\
+\hline
+\path{so_phien_ban} & \texttt{INT} & NN & Số phiên bản, tăng dần theo đề tài và loại \\
+\hline
+\path{ten_goc} & \texttt{VARCHAR(255)} & NN & Tên tệp khi tải lên \\
+\hline
+\path{ten_luu_tru} & \texttt{VARCHAR(255)} & NN, UQ & Tên tệp trên ổ lưu trữ \\
+\hline
+\path{kich_thuoc} & \texttt{BIGINT} & NN & Kích thước (byte) \\
+\hline
+\path{dinh_dang} & \texttt{VARCHAR(10)} & NN, CHECK & \path{DOCX} hoặc \path{PDF} \\
+\hline
+\path{thoi_diem_nop} & \texttt{DATETIME} & NN & Thời điểm nộp \\
+\hline
+\path{noi_dung_trich_xuat} & \texttt{LONGTEXT} &  & Văn bản trích xuất từ tệp \\
+\hline
+\path{trich_xuat_loi} & \texttt{BOOLEAN} & NN & Trích xuất văn bản thất bại; mặc định 0 \\
+\hline
+\path{da_index_luc} & \texttt{DATETIME} &  & Thời điểm đã gửi sang dịch vụ AI để index \\
+\hline
+\path{ghi_chu} & \texttt{TEXT} &  & Ghi chú của sinh viên khi nộp \\
+\hline
+\multicolumn{2}{|l|}{(\path{de_tai_id}, \path{loai}, \path{so_phien_ban})} & UQ & Không trùng số phiên bản \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{luot\_duyet\_de\_cuong}}\label{tab:pl-luot-duyet-de-cuong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_cuong_id} & \texttt{BIGINT} & FK, NN & Đề cương được duyệt (tham chiếu \path{de_cuong.id}) \\
+\hline
+\path{tai_lieu_do_an_id} & \texttt{BIGINT} & FK, NN, UQ & Phiên bản được duyệt; mỗi phiên bản một lượt (tham chiếu \path{tai_lieu_do_an.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK, NN & GVHD duyệt (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{ket_qua} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DA_DUYET} hoặc \path{YEU_CAU_SUA} \\
+\hline
+\path{nhan_xet} & \texttt{TEXT} &  & Nhận xét; bắt buộc khi yêu cầu sửa (kiểm tra ở Web API) \\
+\hline
+\path{thoi_diem} & \texttt{DATETIME} & NN & Thời điểm duyệt \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{luot\_duyet\_bo\_mon}}\label{tab:pl-luot-duyet-bo-mon}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_cuong_id} & \texttt{BIGINT} & FK, NN & Đề cương được duyệt (tham chiếu \path{de_cuong.id}) \\
+\hline
+\path{tai_lieu_do_an_id} & \texttt{BIGINT} & FK, NN & Phiên bản đề cương GVHD đã chuyển lên (tham chiếu \path{tai_lieu_do_an.id}) \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK, NN & Tài khoản Bộ môn thực hiện (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{ket_qua} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DA_DUYET} hoặc \path{TRA_LAI} \\
+\hline
+\path{nhan_xet} & \texttt{TEXT} &  & Nhận xét; bắt buộc khi trả lại (kiểm tra ở Web API) \\
+\hline
+\path{thoi_diem} & \texttt{DATETIME} & NN & Thời điểm duyệt \\
+\hline
+\path{tai_lieu_ky_so_id} & \texttt{BIGINT} & FK & Bản PDF đã ký khi phê duyệt (tham chiếu \path{tai_lieu_do_an.id}) \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{moc\_tien\_do}}\label{tab:pl-moc-tien-do}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{dot_do_an_id} & \texttt{BIGINT} & FK, NN & Đợt đồ án (tham chiếu \path{dot_do_an.id}) \\
+\hline
+\path{ten_moc} & \texttt{VARCHAR(100)} & NN & Tên mốc \\
+\hline
+\path{thu_tu} & \texttt{INT} & NN & Thứ tự mốc; chỉ mục (\path{dot_do_an_id}, \path{thu_tu}) \\
+\hline
+\path{han_nop} & \texttt{DATE} &  & Hạn nộp \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{bao\_cao\_tien\_do}}\label{tab:pl-bao-cao-tien-do}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK, NN & Đề tài (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{moc_tien_do_id} & \texttt{BIGINT} & FK, NN & Mốc tiến độ (tham chiếu \path{moc_tien_do.id}) \\
+\hline
+\path{noi_dung} & \texttt{TEXT} &  & Nội dung báo cáo \\
+\hline
+\path{thoi_diem_nop} & \texttt{DATETIME} & NN & Thời điểm nộp \\
+\hline
+\path{nhan_xet} & \texttt{TEXT} &  & Nhận xét của GVHD \\
+\hline
+\path{danh_gia} & \texttt{VARCHAR(20)} & CHECK & NULL hoặc \path{DAT}, \path{CAN_CAI_THIEN}, \path{CHUA_DAT} \\
+\hline
+\path{tai_lieu_do_an_id} & \texttt{BIGINT} & FK & Tệp đính kèm (tham chiếu \path{tai_lieu_do_an.id}) \\
+\hline
+\multicolumn{2}{|l|}{(\path{de_tai_id}, \path{moc_tien_do_id})} & UQ & Một báo cáo cho mỗi mốc \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{hoi\_dong}}\label{tab:pl-hoi-dong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ten_hoi_dong} & \texttt{VARCHAR(150)} & NN & Tên hội đồng \\
+\hline
+\path{ngay_bao_ve} & \texttt{DATE} & NN & Ngày bảo vệ \\
+\hline
+\path{gio_bao_ve} & \texttt{TIME} & NN & Giờ bắt đầu \\
+\hline
+\path{phong} & \texttt{VARCHAR(50)} & NN & Phòng \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{thanh\_vien\_hoi\_dong}}\label{tab:pl-thanh-vien-hoi-dong}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{hoi_dong_id} & \texttt{BIGINT} & FK, NN & Hội đồng (tham chiếu \path{hoi_dong.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK, NN & Giảng viên (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{vai_tro} & \texttt{VARCHAR(20)} & NN, CHECK & \path{CHU_TICH}, \path{THU_KY} hoặc \path{UY_VIEN} \\
+\hline
+\multicolumn{2}{|l|}{(\path{hoi_dong_id}, \path{giang_vien_id})} & UQ & Một giảng viên giữ một vai trò trong hội đồng \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{lich\_bao\_ve}}\label{tab:pl-lich-bao-ve}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{hoi_dong_id} & \texttt{BIGINT} & FK, NN & Hội đồng (tham chiếu \path{hoi_dong.id}) \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK, NN & Đề tài bảo vệ (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{sinh_vien_id} & \texttt{BIGINT} & FK, NN, UQ & Sinh viên; mỗi sinh viên một lịch (tham chiếu \path{sinh_vien.id}) \\
+\hline
+\path{thu_tu} & \texttt{INT} &  & Thứ tự trong buổi bảo vệ \\
+\hline
+\path{diem_trung_binh} & \texttt{DECIMAL(4,2)} &  & Điểm trung bình, tính khi chốt kết quả \\
+\hline
+\path{da_chot} & \texttt{BOOLEAN} & NN & Đã chốt kết quả; mặc định 0 \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{diem\_bao\_ve}}\label{tab:pl-diem-bao-ve}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{lich_bao_ve_id} & \texttt{BIGINT} & FK, NN & Lịch bảo vệ (tham chiếu \path{lich_bao_ve.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK, NN & Thành viên chấm (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{diem} & \texttt{DECIMAL(4,2)} & NN, CHECK & Điểm, từ 0 đến 10 \\
+\hline
+\path{nhan_xet} & \texttt{TEXT} &  & Nhận xét \\
+\hline
+\multicolumn{2}{|l|}{(\path{lich_bao_ve_id}, \path{giang_vien_id})} & UQ & Mỗi thành viên chấm một lần \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{do\_an\_kho}}\label{tab:pl-do-an-kho}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK, UQ & Đề tài gốc; rỗng với bản ghi nhập từ tệp (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{sinh_vien_id} & \texttt{BIGINT} & FK & Sinh viên (tham chiếu \path{sinh_vien.id}) \\
+\hline
+\path{giang_vien_id} & \texttt{BIGINT} & FK & GVHD; có chỉ mục (tham chiếu \path{giang_vien.id}) \\
+\hline
+\path{khoa} & \texttt{VARCHAR(20)} &  & Khóa; có chỉ mục \\
+\hline
+\path{ten_de_tai} & \texttt{VARCHAR(255)} & NN & Tên đề tài (bản sao tại thời điểm lưu kho) \\
+\hline
+\path{tu_khoa} & \texttt{VARCHAR(255)} &  & Từ khóa \\
+\hline
+\path{diem} & \texttt{DECIMAL(4,2)} & CHECK & NULL hoặc từ 0 đến 10 \\
+\hline
+\path{nguon} & \texttt{VARCHAR(20)} & NN, CHECK & \path{HE_THONG} (tự lưu khi chốt bảo vệ) hoặc \path{IMPORT} \\
+\hline
+\path{trang_thai_index} & \texttt{VARCHAR(20)} & NN, CHECK & \path{CHUA_INDEX} hoặc \path{DA_INDEX} \\
+\hline
+\path{ma_so_sinh_vien} & \texttt{VARCHAR(20)} &  & Mã số sinh viên (bản sao) \\
+\hline
+\path{ho_ten_sinh_vien} & \texttt{VARCHAR(150)} &  & Họ tên sinh viên (bản sao) \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{ket\_qua\_kiem\_tra\_trung\_lap}}\label{tab:pl-ket-qua-kiem-tra-trung-lap}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{de_tai_id} & \texttt{BIGINT} & FK & Đề tài liên quan; có chỉ mục (\path{de_tai_id}, \path{thoi_diem}) (tham chiếu \path{de_tai.id}) \\
+\hline
+\path{tai_lieu_do_an_id} & \texttt{BIGINT} & FK, UQ & Phiên bản tài liệu được kiểm tra; rỗng với kiểm tra tên và tệp tải lên (tham chiếu \path{tai_lieu_do_an.id}) \\
+\hline
+\path{tai_khoan_id} & \texttt{BIGINT} & FK & Người tải tệp lên kiểm tra; rỗng với tài liệu đã nộp (tham chiếu \path{tai_khoan.id}) \\
+\hline
+\path{loai_kiem_tra} & \texttt{VARCHAR(20)} & NN, CHECK & \path{TEN_DE_TAI} hoặc \path{TAI_LIEU} \\
+\hline
+\path{trang_thai} & \texttt{VARCHAR(20)} & NN, CHECK & \path{DANG_KIEM_TRA}, \path{HOAN_TAT} hoặc \path{LOI} \\
+\hline
+\path{ty_le_tong} & \texttt{DECIMAL(5,2)} &  & Tỷ lệ ký tự bị gắn cờ trùng trên toàn văn bản (\%) \\
+\hline
+\path{ty_le_nguon_cao_nhat} & \texttt{DECIMAL(5,2)} &  & Tỷ lệ trùng với một nguồn cao nhất (\%) \\
+\hline
+\path{so_doan} & \texttt{INT} &  & Số đoạn văn bản đã kiểm tra \\
+\hline
+\path{so_doan_loai_tru} & \texttt{INT} &  & Số đoạn bị loại khỏi phạm vi kiểm tra (phần khuôn mẫu) \\
+\hline
+\path{ty_le_loai_tru} & \texttt{DECIMAL(5,2)} &  & Tỷ lệ văn bản bị loại trừ (\%) \\
+\hline
+\path{nguong_ap_dung} & \texttt{DECIMAL(5,2)} & NN & Ngưỡng tại thời điểm kiểm tra \\
+\hline
+\path{nguong_tong_ap_dung} & \texttt{DECIMAL(5,2)} &  & Ngưỡng tổng mọi nguồn tại thời điểm kiểm tra tài liệu \\
+\hline
+\path{doi_tuong_duoc_kiem_tra} & \texttt{VARCHAR(255)} &  & Tên đề tài hoặc tên tệp được kiểm tra \\
+\hline
+\path{thoi_diem} & \texttt{DATETIME} & NN & Thời điểm kiểm tra \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{chi\_tiet\_trung\_lap}}\label{tab:pl-chi-tiet-trung-lap}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ket_qua_id} & \texttt{BIGINT} & FK, NN & Kết quả kiểm tra (tham chiếu \path{ket_qua_kiem_tra_trung_lap.id}) \\
+\hline
+\path{doi_tuong_trung} & \texttt{VARCHAR(255)} & NN & Nhãn nguồn trùng (tên đề tài hoặc tệp) \\
+\hline
+\path{ty_le} & \texttt{DECIMAL(5,2)} & NN & Độ tương đồng của đoạn hoặc đề tài (\%) \\
+\hline
+\path{doan_nguon} & \texttt{TEXT} &  & Đoạn văn của nguồn \\
+\hline
+\path{doan_trung} & \texttt{TEXT} &  & Đoạn văn bị trùng của tài liệu kiểm tra \\
+\hline
+\path{vi_tri} & \texttt{VARCHAR(50)} &  & Vị trí đoạn, kèm nhãn trùng nguyên văn, sửa nhẹ hoặc ngữ nghĩa \\
+\hline
+\path{loai_nguon} & \texttt{VARCHAR(20)} & CHECK & NULL hoặc \path{TOPIC}, \path{ARCHIVE}, \path{DOCUMENT} \\
+\hline
+\path{nguon_id} & \texttt{BIGINT} &  & Mã bản ghi nguồn theo \path{loai_nguon}; không có khóa ngoại \\
+\hline
+\path{ty_le_nguon} & \texttt{DECIMAL(5,2)} &  & Tỷ lệ trùng của cả nguồn chứa đoạn (\%) \\
+\end{longtable}
+}
+
+\noindent\textbf{Schema \texttt{thesis\_ai}}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{chunk}}\label{tab:pl-chunk}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{loai_nguon} & \texttt{VARCHAR(20)} & NN, CHECK & \path{TOPIC}, \path{ARCHIVE} hoặc \path{DOCUMENT} \\
+\hline
+\path{ma_nguon} & \texttt{BIGINT} & NN & Mã bản ghi trong \path{thesis_core} theo \path{loai_nguon} (\path{de_tai.id}, \path{do_an_kho.id} hoặc \path{tai_lieu_do_an.id}); tham chiếu logic, không có khóa ngoại \\
+\hline
+\path{thu_tu} & \texttt{INT} & NN & Thứ tự đoạn trong nguồn \\
+\hline
+\path{noi_dung} & \texttt{TEXT} & NN & Nội dung đoạn \\
+\hline
+\path{bam_noi_dung} & \texttt{CHAR(64)} & NN & Giá trị băm SHA-256 của nội dung \\
+\hline
+\path{nhom} & \texttt{BIGINT} &  & Mã đề tài của tài liệu (\path{DOCUMENT}), để loại các phiên bản cùng đề tài khi so khớp \\
+\hline
+\multicolumn{2}{|l|}{(\path{loai_nguon}, \path{ma_nguon}, \path{thu_tu})} & UQ & Không trùng thứ tự đoạn; có chỉ mục (\path{loai_nguon}, \path{ma_nguon}) \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{embedding}}\label{tab:pl-embedding}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{chunk_id} & \texttt{BIGINT} & FK, NN & Đoạn văn bản (tham chiếu \path{chunk.id}, ON DELETE CASCADE) \\
+\hline
+\path{ten_model} & \texttt{VARCHAR(100)} & NN & Tên mô hình kèm mã commit trọng số (\path{repo@} và 12 ký tự đầu của commit) \\
+\hline
+\path{so_chieu} & \texttt{INT} & NN & Số chiều của vector \\
+\hline
+\path{vector} & \texttt{BLOB} & NN & Mảng float32 đã chuẩn hóa L2, đóng gói nhị phân \\
+\hline
+\multicolumn{2}{|l|}{(\path{chunk_id}, \path{ten_model})} & UQ & Một vector cho mỗi đoạn và mô hình \\
+\end{longtable}
+}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|p{5.3cm}|}
+\caption{Bảng \texttt{index\_metadata}}\label{tab:pl-index-metadata}\\
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
+\hline
+\path{ten_model} & \texttt{VARCHAR(100)} & NN, UQ & Tên mô hình \\
+\hline
+\path{so_vector} & \texttt{BIGINT} & NN & Số vector trong chỉ mục \\
+\hline
+\path{cap_nhat_luc} & \texttt{DATETIME} & NN & Lần cập nhật chỉ mục gần nhất \\
+\end{longtable}
+}
