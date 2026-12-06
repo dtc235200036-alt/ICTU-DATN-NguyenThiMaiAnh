@@ -209,12 +209,12 @@ Tác nhân & Bộ môn \\ \hline
 Mô tả & Bộ môn tra cứu, tạo, sửa, khóa và mở khóa tài khoản sinh viên, giảng viên; tài khoản sinh viên có thể được nhập hàng loạt từ Excel. \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập. \\ \hline
 Hậu điều kiện & Tài khoản được tạo (từng tài khoản hoặc hàng loạt), cập nhật hoặc thay đổi trạng thái khóa. \\ \hline
-Luồng chính & \bu{1.}Bộ môn mở trang \textit{Tài khoản}; hệ thống hiển thị danh sách, lọc được theo vai trò, trạng thái khóa và từ khóa.
-\bu{2.}Bộ môn chọn \textit{Thêm} và nhập mã, họ tên, email, mật khẩu ban đầu; lớp và khóa với sinh viên, học vị với giảng viên.
+Luồng chính & \bu{1.}Bộ môn mở trang \textit{Quản lý tài khoản}; hệ thống hiển thị danh sách, lọc được theo vai trò, trạng thái khóa và từ khóa.
+\bu{2.}Bộ môn chọn \textit{Thêm tài khoản} và nhập mã, họ tên, email, mật khẩu ban đầu; lớp và khóa với sinh viên, học vị với giảng viên.
 \bu{3.}Hệ thống kiểm tra dữ liệu, băm mật khẩu và lưu tài khoản. \\ \hline
 Luồng thay thế & \bu{A1.}Bộ môn sửa thông tin hoặc đặt lại mật khẩu của một tài khoản.
 \bu{A2.}Bộ môn khóa tài khoản: tài khoản mất quyền truy cập ngay ở yêu cầu tiếp theo, kể cả khi đang có token còn hạn. Mở khóa để khôi phục quyền.
-\bu{A3.}Nhập sinh viên từ Excel: ở thẻ \textit{Sinh viên}, Bộ môn chọn \textit{Import sinh viên từ Excel}, dán các cột mã sinh viên, họ tên, lớp và email (tùy chọn) sao chép từ Excel, nhập mật khẩu ban đầu dùng chung cho cả lô. Hệ thống tạo tài khoản cho các mã chưa có (email bỏ trống được đặt là \texttt{<mã>@ictu.edu.vn}), bỏ qua các mã đã có mà không sửa, và trả về số tài khoản đã tạo, số dòng bỏ qua cùng danh sách dòng lỗi kèm lý do. \\ \hline
+\bu{A3.}Nhập sinh viên từ Excel: ở thẻ \textit{Sinh viên}, Bộ môn chọn \textit{Import sinh viên từ Excel}, dán các cột mã sinh viên, họ tên, lớp và email (lớp và email không bắt buộc) sao chép từ Excel, nhập mật khẩu ban đầu dùng chung cho cả lô. Hệ thống tạo tài khoản cho các mã chưa có (email bỏ trống được đặt là \texttt{<mã viết thường>@ictu.edu.vn}), bỏ qua các mã đã có mà không sửa, và trả về số tài khoản đã tạo, số dòng bỏ qua cùng danh sách dòng lỗi kèm lý do. \\ \hline
 Ngoại lệ & \bu{E1.}Mã hoặc email đã tồn tại: hệ thống từ chối và báo trùng.
 \bu{E2.}Mật khẩu ngắn hơn 8 ký tự hoặc vượt 72 byte, hoặc mã sai định dạng: hệ thống từ chối và chỉ ra trường sai.
 \bu{E3.}Khi nhập từ Excel: dòng sai số cột, mã sai định dạng, email không hợp lệ hoặc đã thuộc tài khoản khác được liệt kê là dòng lỗi, các dòng hợp lệ vẫn được tạo; danh sách quá 2.000 dòng: hệ thống từ chối cả lô. \\
@@ -225,7 +225,7 @@ Tác nhân & Bộ môn \\ \hline
 Mô tả & Bộ môn tạo đợt đồ án cho một khóa, sửa thông tin, mở và đóng đợt. Đợt là phạm vi của phân công GVHD, đề tài và mốc tiến độ. \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập. \\ \hline
 Hậu điều kiện & Đợt mới ở trạng thái \textit{Đang mở}, hoặc đợt được cập nhật, đóng hay mở lại. \\ \hline
-Luồng chính & \bu{1.}Bộ môn chọn \textit{Thêm đợt}, nhập tên đợt, khóa, năm học, ngày bắt đầu và ngày kết thúc.
+Luồng chính & \bu{1.}Bộ môn chọn \textit{Mở đợt mới}, nhập tên đợt, khóa, năm học, ngày bắt đầu và ngày kết thúc.
 \bu{2.}Hệ thống kiểm tra dữ liệu và lưu đợt ở trạng thái \textit{Đang mở}.
 \bu{3.}Bộ môn tiếp tục phân công GVHD (UC0.8) và thiết lập mốc tiến độ (UC3.1) cho đợt. \\ \hline
 Luồng thay thế & \bu{A1.}Bộ môn sửa thông tin của đợt.
@@ -238,7 +238,7 @@ Tác nhân & Bộ môn \\ \hline
 Mô tả & Bộ môn cấu hình bốn ngưỡng: ngưỡng tên đề tài (cảnh báo đề tài tương tự), ngưỡng tài liệu (cảnh báo khi tài liệu trùng nhiều với một đồ án), ngưỡng tổng (cảnh báo khi tổng phần trùng với mọi đồ án lớn, kể cả khi không đồ án nào vượt ngưỡng tài liệu) và ngưỡng đoạn trùng (mức tương đồng để một cặp đoạn được tính là trùng). \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập. \\ \hline
 Hậu điều kiện & Ngưỡng mới được lưu và áp dụng cho các lần kiểm tra sau; kết quả kiểm tra đã có không thay đổi. \\ \hline
-Luồng chính & \bu{1.}Bộ môn mở trang \textit{Cấu hình ngưỡng}; hệ thống hiển thị giá trị hiện tại của bốn ngưỡng.
+Luồng chính & \bu{1.}Bộ môn mở trang \textit{Ngưỡng trùng lặp}; hệ thống hiển thị giá trị hiện tại của bốn ngưỡng.
 \bu{2.}Bộ môn nhập giá trị mới, từ 0 đến 100\%, tối đa hai chữ số thập phân.
 \bu{3.}Hệ thống kiểm tra và lưu cấu hình. \\ \hline
 Luồng thay thế & Không có. \\ \hline
@@ -259,14 +259,14 @@ Ngoại lệ & Không có. \\
 
 \begin{ucspec}{uc0-6}{UC0.6 -- Kiểm tra trùng lặp tên đề tài}
 Tác nhân & Giảng viên hướng dẫn hoặc Bộ môn (khởi phát), Dịch vụ AI \\ \hline
-Mô tả & So sánh ngữ nghĩa tên đề tài với các đề tài và đồ án đã được đánh chỉ mục, trả về 5 đề tài gần nhất kèm tỷ lệ tương đồng. Được bao hàm trong UC1.1; cũng chạy cho từng dòng khi Bộ môn nhập đề tài hàng loạt. \\ \hline
+Mô tả & So sánh ngữ nghĩa tên đề tài với các đề tài và đồ án đã được đánh chỉ mục, trả về tối đa 5 đề tài đạt ngưỡng kèm tỷ lệ tương đồng. Được bao hàm trong UC1.1; cũng chạy cho từng dòng khi Bộ môn nhập đề tài hàng loạt. \\ \hline
 Tiền điều kiện & GVHD đang tạo hoặc giao một đề tài, hoặc Bộ môn đang nhập danh sách đề tài. \\ \hline
 Hậu điều kiện & Danh sách đề tài tương tự (có thể rỗng) được hiển thị; khi đề tài được giao, kết quả được lưu cùng đề tài. \\ \hline
 Luồng chính & \bu{1.}Web API gửi tên đề tài tới dịch vụ AI kèm khóa nội bộ.
 \bu{2.}Dịch vụ AI chuẩn hóa Unicode, tách từ tiếng Việt và tính vector embedding của tên đề tài.
-\bu{3.}Dịch vụ AI tìm các vector gần nhất trong chỉ mục tên đề tài, trả về 5 đề tài kèm tỷ lệ tương đồng.
-\bu{4.}Web API bỏ qua các đề tài đang ở trạng thái \textit{Nháp} (kể cả đề tài đã bị thu hồi), đánh dấu các đề tài vượt ngưỡng tên đề tài (UC0.4) và trả kết quả cho giao diện. \\ \hline
-Luồng thay thế & \bu{A1.}Không có đề tài nào vượt ngưỡng: giao diện hiển thị danh sách tham khảo, không có cảnh báo. \\ \hline
+\bu{3.}Dịch vụ AI tìm các vector gần nhất trong chỉ mục tên đề tài, trả về tối đa 10 nguồn kèm tỷ lệ tương đồng.
+\bu{4.}Web API bỏ qua các đề tài đang ở trạng thái \textit{Nháp} (kể cả đề tài đã bị thu hồi), chỉ giữ tối đa 5 đề tài đạt ngưỡng tên đề tài (UC0.4) và trả kết quả cho giao diện. \\ \hline
+Luồng thay thế & \bu{A1.}Không có đề tài nào đạt ngưỡng: danh sách rỗng, giao diện không hiển thị cảnh báo. \\ \hline
 Ngoại lệ & \bu{E1.}Dịch vụ AI không phản hồi trong 4 giây hoặc gặp lỗi: kết quả được ghi nhận là \textit{chưa kiểm tra}, việc giao đề tài không bị chặn. \\
 \end{ucspec}
 
@@ -282,7 +282,7 @@ Luồng chính & \bu{1.}Web API tạo bản ghi kiểm tra ở trạng thái \te
 \bu{5.}Dịch vụ AI trả tỷ lệ trùng tổng, danh sách đồ án nguồn và các cặp đoạn trùng; Web API lưu kết quả và chuyển trạng thái sang \textit{Hoàn tất}.
 \bu{6.}Người xem mở kết quả: từng đoạn trùng đặt cạnh đoạn nguồn, kèm nhãn trùng nguyên văn, trùng sửa nhẹ hoặc trùng ngữ nghĩa; tài liệu được tô cảnh báo khi tỷ lệ trùng với một đồ án vượt ngưỡng tài liệu hoặc tỷ lệ trùng tổng vượt ngưỡng tổng. \\ \hline
 Luồng thay thế & \bu{A1.}Không có đoạn nào vượt ngưỡng: kết quả \textit{Hoàn tất} với tỷ lệ 0\% và danh sách nguồn rỗng.
-\bu{A2.}Giảng viên hoặc Bộ môn yêu cầu kiểm tra lại một tài liệu; hệ thống chạy lại từ bước 1.
+\bu{A2.}Khi kết quả ở trạng thái \textit{Lỗi}, Giảng viên hoặc Bộ môn chọn \textit{Kiểm tra lại}; hệ thống chạy lại từ bước 1.
 \bu{A3.}Kiểm tra tệp tải lên: Giảng viên hoặc Bộ môn mở trang \textit{Kiểm tra đạo văn} và tải lên một tệp DOCX hoặc PDF; hệ thống chạy bước 1--6 với văn bản trích từ tệp nhưng không lưu tệp và không đưa tệp vào chỉ mục của dịch vụ AI. Kết quả chỉ người tải lên xem được, trong lịch sử 50 lần kiểm tra gần nhất của người đó. \\ \hline
 Ngoại lệ & \bu{E1.}Dịch vụ AI lỗi hoặc vượt thời gian chờ (24 giây cộng 0,25 giây cho mỗi 1.000 ký tự, tối đa 240 giây): trạng thái chuyển \textit{Lỗi}; quy trình duyệt không bị chặn.
 \bu{E2.}Không trích được văn bản từ tệp: trạng thái chuyển \textit{Lỗi}. Với tệp tải lên ở A3, tệp không trích được văn bản (ví dụ PDF dạng ảnh quét) hoặc dài quá 800.000 ký tự bị từ chối ngay, không tạo lần kiểm tra.
@@ -316,7 +316,7 @@ Hậu điều kiện & Danh mục định hướng được cập nhật. Địn
 Luồng chính & \bu{1.}Bộ môn mở trang \textit{Định hướng đề tài}; hệ thống hiển thị danh mục.
 \bu{2.}Bộ môn chọn \textit{Thêm}, nhập mã (chữ H và hai chữ số), tên và mô tả.
 \bu{3.}Hệ thống kiểm tra mã chưa tồn tại và lưu định hướng ở trạng thái đang sử dụng. \\ \hline
-Luồng thay thế & \bu{A1.}Bộ môn sửa tên, mô tả của một định hướng.
+Luồng thay thế & \bu{A1.}Bộ môn sửa mã, tên, mô tả của một định hướng; mã trùng bị từ chối (409).
 \bu{A2.}Bộ môn ngừng sử dụng hoặc sử dụng lại một định hướng. Hệ thống không cho xóa định hướng để giữ toàn vẹn dữ liệu đề tài.
 \bu{A3.}Bộ môn tải lên tệp PDF mô tả của một định hướng (tải lên lại là thay tệp cũ) hoặc gỡ tệp; sinh viên và giảng viên xem tệp ở trang \textit{Định hướng đề tài} và ở thông tin đề tài. \\ \hline
 Ngoại lệ & \bu{E1.}Mã sai định dạng hoặc đã tồn tại: hệ thống từ chối lưu.
@@ -328,8 +328,8 @@ Tác nhân & Sinh viên, Giảng viên, Bộ môn \\ \hline
 Mô tả & Người dùng xem danh sách đề tài trong phạm vi của vai trò, lọc và xem chi tiết. Sinh viên chỉ thấy đề tài được giao cho mình (không thấy bản nháp); giảng viên thấy đề tài mình hướng dẫn; Bộ môn thấy toàn bộ đề tài. \\ \hline
 Tiền điều kiện & Người dùng đã đăng nhập. \\ \hline
 Hậu điều kiện & Danh sách hoặc chi tiết đề tài được hiển thị. \\ \hline
-Luồng chính & \bu{1.}Người dùng mở trang \textit{Đề tài}.
-\bu{2.}Người dùng chọn bộ lọc: đợt, trạng thái, giảng viên, lĩnh vực, định hướng, từ khóa và cách sắp xếp.
+Luồng chính & \bu{1.}Người dùng mở trang \textit{Danh sách đề tài} (Bộ môn), \textit{Đề tài hướng dẫn} (GV) hoặc \textit{Đề tài của tôi} (SV).
+\bu{2.}Người dùng chọn bộ lọc: đợt, trạng thái, giảng viên, định hướng, từ khóa và cách sắp xếp.
 \bu{3.}Hệ thống trả danh sách đề tài thỏa điều kiện trong phạm vi của vai trò, có phân trang.
 \bu{4.}Người dùng chọn một đề tài; hệ thống hiển thị đợt, định hướng, GVHD, sinh viên, mô tả, tệp đính kèm, kết quả kiểm tra trùng tên đã lưu và lịch sử thay đổi. \\ \hline
 Luồng thay thế & \bu{A1.}Sinh viên mở đề tài được giao trực tiếp từ trang tổng quan. \\ \hline
@@ -353,7 +353,7 @@ Tác nhân & Bộ môn \\ \hline
 Mô tả & Bộ môn thiết lập các mốc tiến độ (tên mốc, hạn nộp) áp dụng cho mọi sinh viên của một đợt. \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập; đợt đồ án đang mở. \\ \hline
 Hậu điều kiện & Danh sách mốc của đợt được tạo hoặc cập nhật. \\ \hline
-Luồng chính & \bu{1.}Bộ môn mở trang \textit{Mốc tiến độ} và chọn đợt.
+Luồng chính & \bu{1.}Bộ môn mở trang \textit{Tiến độ toàn khoa}, chọn đợt và bấm \textit{Thiết lập mốc}.
 \bu{2.}Bộ môn thêm mốc mới gồm tên mốc và hạn nộp.
 \bu{3.}Hệ thống kiểm tra hạn nộp nằm trong thời gian của đợt và lưu mốc. \\ \hline
 Luồng thay thế & \bu{A1.}Bộ môn sửa tên hoặc hạn nộp của một mốc; trạng thái các báo cáo được tính lại theo hạn mới.
@@ -368,7 +368,7 @@ Tác nhân & Sinh viên \\ \hline
 Mô tả & Sinh viên nộp báo cáo tiến độ theo từng mốc, gồm nội dung mô tả công việc và tệp đính kèm tùy chọn. \\ \hline
 Tiền điều kiện & Sinh viên đã đăng nhập; đề cương ở trạng thái \textit{Đã duyệt}; đợt có ít nhất một mốc. \\ \hline
 Hậu điều kiện & Báo cáo của mốc được lưu kèm thời điểm nộp; trạng thái mốc được xác định. \\ \hline
-Luồng chính & \bu{1.}Sinh viên mở trang \textit{Tiến độ}; hệ thống hiển thị các mốc của đợt cùng hạn nộp, trạng thái và nhận xét (nếu có).
+Luồng chính & \bu{1.}Sinh viên mở trang \textit{Báo cáo tiến độ}; hệ thống hiển thị các mốc của đợt cùng hạn nộp, trạng thái và nhận xét (nếu có).
 \bu{2.}Sinh viên chọn một mốc, nhập nội dung (1--10.000 ký tự) và đính kèm tệp nếu cần.
 \bu{3.}Hệ thống lưu báo cáo và xác định trạng thái \textit{Đúng hạn} hoặc \textit{Nộp trễ} theo hạn của mốc. \\ \hline
 Luồng thay thế & \bu{A1.}Sinh viên nộp lại báo cáo cho cùng mốc khi GVHD chưa nhận xét: hệ thống ghi đè nội dung cũ (tiến độ không cần giữ lịch sử soạn thảo như đề cương). \\ \hline
@@ -382,11 +382,11 @@ Tác nhân & Giảng viên hướng dẫn \\ \hline
 Mô tả & GVHD xem tiến độ của các sinh viên mình hướng dẫn, nhận xét và đánh giá từng báo cáo. \\ \hline
 Tiền điều kiện & GVHD đã đăng nhập; sinh viên mình hướng dẫn đã nộp báo cáo cho một mốc. \\ \hline
 Hậu điều kiện & Báo cáo có nhận xét và mức đánh giá; sinh viên nhận thông báo. \\ \hline
-Luồng chính & \bu{1.}GVHD mở trang \textit{Tiến độ sinh viên}; hệ thống hiển thị danh sách sinh viên mình hướng dẫn kèm trạng thái từng mốc.
+Luồng chính & \bu{1.}GVHD mở trang \textit{Nhận xét tiến độ}; hệ thống hiển thị danh sách sinh viên mình hướng dẫn kèm trạng thái từng mốc.
 \bu{2.}GVHD chọn một sinh viên và một mốc, đọc nội dung báo cáo và tệp đính kèm.
 \bu{3.}GVHD nhập nhận xét và chọn mức đánh giá \textit{Đạt}, \textit{Cần cải thiện} hoặc \textit{Chưa đạt}.
 \bu{4.}Hệ thống lưu nhận xét và gửi thông báo cho sinh viên. \\ \hline
-Luồng thay thế & Không có. \\ \hline
+Luồng thay thế & \bu{A1.}GVHD sửa nhận xét, đánh giá đã gửi; hệ thống gửi lại thông báo cho sinh viên. \\ \hline
 Ngoại lệ & \bu{E1.}Giảng viên không phải GVHD của sinh viên: hệ thống trả mã 403. \\
 \end{ucspec}
 
@@ -395,7 +395,7 @@ Tác nhân & Bộ môn \\ \hline
 Mô tả & Bộ môn xem tổng hợp tiến độ của mọi sinh viên trong đợt theo từng mốc; hệ thống tự đánh dấu sinh viên trễ mốc. \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập; đợt có ít nhất một mốc. \\ \hline
 Hậu điều kiện & Bảng tổng hợp tiến độ được hiển thị. \\ \hline
-Luồng chính & \bu{1.}Bộ môn mở trang \textit{Theo dõi tiến độ} và chọn đợt.
+Luồng chính & \bu{1.}Bộ môn mở trang \textit{Tiến độ toàn khoa} và chọn đợt.
 \bu{2.}Hệ thống hiển thị số liệu tổng hợp theo mốc và bảng sinh viên với trạng thái từng mốc.
 \bu{3.}Khi một mốc đến hạn mà sinh viên chưa nộp, hệ thống tự hiển thị trạng thái \textit{Trễ mốc}, Bộ môn không phải thao tác thủ công. \\ \hline
 Luồng thay thế & \bu{A1.}Bộ môn lọc theo trạng thái (ví dụ chỉ sinh viên trễ mốc), theo GVHD hoặc từ khóa để xử lý ưu tiên. \\ \hline
@@ -407,7 +407,7 @@ Tác nhân & Sinh viên \\ \hline
 Mô tả & Sinh viên nộp báo cáo cuối dạng DOCX hoặc PDF. Bao hàm UC0.7. \\ \hline
 Tiền điều kiện & Sinh viên đã đăng nhập; đề cương ở trạng thái \textit{Đã duyệt}; sinh viên chưa được xếp lịch bảo vệ. \\ \hline
 Hậu điều kiện & Báo cáo cuối được lưu thành phiên bản mới; kiểm tra trùng lặp chạy nền. \\ \hline
-Luồng chính & \bu{1.}Sinh viên mở trang \textit{Báo cáo cuối}, chọn tệp DOCX hoặc PDF và nộp.
+Luồng chính & \bu{1.}Sinh viên mở tab \textit{Báo cáo cuối} ở trang \textit{Nộp đề cương}, chọn tệp DOCX hoặc PDF và nộp.
 \bu{2.}Hệ thống kiểm tra định dạng và dung lượng như UC2.1.
 \bu{3.}Hệ thống lưu phiên bản và khởi chạy kiểm tra trùng lặp tài liệu (UC0.7) ở chế độ nền.
 \bu{4.}Sinh viên theo dõi trạng thái và xem kết quả kiểm tra khi hoàn tất. \\ \hline
@@ -422,10 +422,10 @@ Tác nhân & Sinh viên \\ \hline
 Mô tả & Sinh viên xem lịch bảo vệ của mình và kết quả bảo vệ sau khi đã được chốt. \\ \hline
 Tiền điều kiện & Sinh viên đã đăng nhập. \\ \hline
 Hậu điều kiện & Lịch và (nếu đã chốt) kết quả bảo vệ được hiển thị. \\ \hline
-Luồng chính & \bu{1.}Sinh viên mở trang \textit{Bảo vệ}.
+Luồng chính & \bu{1.}Sinh viên mở trang \textit{Lịch bảo vệ}.
 \bu{2.}Hệ thống hiển thị hội đồng, thành viên, ngày, giờ, phòng bảo vệ nếu sinh viên đã được xếp lịch.
 \bu{3.}Sau khi Bộ môn chốt kết quả, hệ thống hiển thị điểm bảo vệ. \\ \hline
-Luồng thay thế & \bu{A1.}Sinh viên chưa được xếp lịch: hệ thống hiển thị tình trạng báo cáo cuối và thông báo chưa có lịch. \\ \hline
+Luồng thay thế & \bu{A1.}Sinh viên chưa được xếp lịch: hệ thống hiển thị ``Bạn chưa được xếp lịch bảo vệ'' kèm liên kết tới \textit{Nộp báo cáo cuối}. \\ \hline
 Ngoại lệ & Không có (use case chỉ đọc dữ liệu). Điểm của từng thành viên và điểm trung bình không hiển thị cho sinh viên trước khi chốt. \\
 \end{ucspec}
 
@@ -448,8 +448,8 @@ Mô tả & Khi kết quả bảo vệ được chốt (UC4.4), hệ thống tự
 Tiền điều kiện & Kết quả bảo vệ của sinh viên vừa được chốt. \\ \hline
 Hậu điều kiện & Bản ghi kho tồn tại và tra cứu được; nếu đánh chỉ mục thành công, bản ghi trở thành nguồn so sánh trùng lặp cho các đồ án sau. \\ \hline
 Luồng chính & \bu{1.}Hệ thống tạo bản ghi kho với khóa, tên đề tài, sinh viên, GVHD, điểm và tệp báo cáo cuối mới nhất.
-\bu{2.}Hệ thống gửi tên đề tài và văn bản báo cáo cuối sang dịch vụ AI ở chế độ nền.
-\bu{3.}Dịch vụ AI tính embedding, cập nhật chỉ mục tên đề tài và chỉ mục đoạn văn; hệ thống đánh dấu bản ghi \textit{Đã index}. \\ \hline
+\bu{2.}Hệ thống gửi tên đề tài sang dịch vụ AI ở chế độ nền (loại \texttt{ARCHIVE}) và gỡ vector tên của đề tài hiện hành.
+\bu{3.}Dịch vụ AI tính embedding, cập nhật chỉ mục tên đề tài; hệ thống đánh dấu bản ghi \textit{Đã index}. Văn bản báo cáo cuối đã vào chỉ mục đoạn văn từ khi lần kiểm tra trùng lặp của báo cáo hoàn tất. \\ \hline
 Luồng thay thế & Không có (hoàn toàn tự động). \\ \hline
 Ngoại lệ & \bu{E1.}Dịch vụ AI không phản hồi hoặc lỗi: bản ghi kho vẫn được giữ, đánh dấu \textit{Chưa index} để Bộ môn đánh chỉ mục lại (UC5.3). \\
 \end{ucspec}
@@ -464,7 +464,7 @@ Luồng chính & \bu{1.}Bộ môn mở trang \textit{Kho đồ án} và chọn \
 \bu{3.}Hệ thống kiểm tra, lưu bản ghi và gửi sang dịch vụ AI để đánh chỉ mục. \\ \hline
 Luồng thay thế & \bu{A1.}Bộ môn sửa một bản ghi; hệ thống lưu và đánh chỉ mục lại.
 \bu{A2.}Bộ môn xóa một bản ghi sau khi xác nhận; kết quả kiểm tra trùng lặp đã lưu trước đó không bị xóa theo.
-\bu{A3.}Bộ môn chọn \textit{Đánh chỉ mục lại} ở bản ghi \textit{Chưa index}. \\ \hline
+\bu{A3.}Bộ môn chọn \textit{Index lại} ở bản ghi \textit{Chưa index}. \\ \hline
 Ngoại lệ & \bu{E1.}Thiếu khóa hoặc tên đề tài, điểm ngoài khoảng 0--10: hệ thống từ chối lưu. \\
 \end{ucspec}
 
@@ -473,7 +473,7 @@ Tác nhân & Bộ môn, Dịch vụ AI \\ \hline
 Mô tả & Bộ môn nhập hàng loạt đồ án của các khóa trước từ tệp CSV; mỗi bản ghi được gửi sang dịch vụ AI để đánh chỉ mục như UC5.2. \\ \hline
 Tiền điều kiện & Bộ môn đã đăng nhập; có tệp CSV theo mẫu với các cột \texttt{khoa}, \texttt{ten\_de\_tai} (bắt buộc) và \texttt{ma\_so\_sinh\_vien}, \texttt{ho\_ten\_sinh\_vien}, \texttt{ma\_giang\_vien}, \texttt{tu\_khoa}, \texttt{diem} (tùy chọn). \\ \hline
 Hậu điều kiện & Các bản ghi hợp lệ được tạo và đưa vào hàng đợi đánh chỉ mục. \\ \hline
-Luồng chính & \bu{1.}Bộ môn chọn \textit{Nhập CSV} trên trang kho và tải tệp lên.
+Luồng chính & \bu{1.}Bộ môn chọn \textit{Import khóa cũ} trên trang kho, chọn \textit{Chọn file CSV} và tải tệp lên.
 \bu{2.}Hệ thống kiểm tra tệp (tối đa 2 MB, 2.000 dòng) và các cột bắt buộc.
 \bu{3.}Hệ thống kiểm tra từng dòng, tạo bản ghi cho các dòng hợp lệ.
 \bu{4.}Hệ thống trả về số dòng thành công và danh sách dòng lỗi kèm lý do, sau đó đánh chỉ mục các bản ghi mới ở chế độ nền. \\ \hline

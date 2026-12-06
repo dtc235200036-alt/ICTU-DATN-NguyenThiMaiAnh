@@ -33,7 +33,7 @@ endif
 :Tính điểm bảo vệ = trung bình\ncộng điểm các thành viên,\nkhóa điểm;
 :Thông báo in-app cho SV;
 :Tự động tạo bản ghi kho\ndữ liệu đồ án (UC5.2);
-:Gửi tên đề tài, báo cáo cuối\nsang Dịch vụ AI đánh chỉ mục\n(lỗi: "Chưa index",\nBộ môn đánh chỉ mục lại);
+:Gửi tên đề tài sang\nDịch vụ AI đánh chỉ mục tên\n(lỗi: "Chưa index",\nBộ môn đánh chỉ mục lại);
 
 |Sinh viên|
 :Xem lịch và\nkết quả bảo vệ;

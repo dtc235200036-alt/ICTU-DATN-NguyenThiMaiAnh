@@ -27,7 +27,7 @@ if (SV thuộc lớp của GVHD,\nchưa có đề tài hoạt động,\nđợt �
   :Xem đề tài được giao,\ntiếp tục nộp đề cương (UC2);
 else (không hợp lệ)
   |Hệ thống|
-  :Từ chối giao đề tài (409),\nbáo lý do cho GVHD;
+  :Từ chối giao đề tài (409/422),\nbáo lý do cho GVHD;
 endif
 
 stop

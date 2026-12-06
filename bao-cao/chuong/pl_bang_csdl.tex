@@ -221,7 +221,7 @@ Phụ lục này liệt kê đầy đủ các cột của 22 bảng thuộc sche
 \hline
 \path{loai_nguoi_de_xuat} & \texttt{VARCHAR(10)} & NN, CHECK & \path{GIANG_VIEN} hoặc \path{SINH_VIEN} \\
 \hline
-\path{ly_do_tu_choi} & \texttt{TEXT} &  & Lý do từ chối hoặc rút đề tài \\
+\path{ly_do_tu_choi} & \texttt{TEXT} &  & Lý do từ chối (cột cũ, giữ cho dữ liệu cũ; hệ thống không còn ghi) \\
 \end{longtable}
 }
 
@@ -271,7 +271,7 @@ Phụ lục này liệt kê đầy đủ các cột của 22 bảng thuộc sche
 \endlastfoot
 \path{id} & \texttt{BIGINT} & PK & Khóa chính thay thế, tự tăng \\
 \hline
-\path{loai} & \texttt{VARCHAR(30)} & NN, UQ & \path{NGUONG_TEN_DE_TAI}, \path{NGUONG_TAI_LIEU}, \path{NGUONG_DOAN_TRUNG} hoặc \path{NGUONG_TONG_TAI_LIEU} \\
+\path{loai} & \texttt{VARCHAR(30)} & NN, UQ & \path{NGUONG_TEN_DE_TAI}, \path{NGUONG_TAI_LIEU}, \path{NGUONG_DOAN_TRUNG} hoặc \path{NGUONG_TONG_TAI_LIEU} (không có CHECK) \\
 \hline
 \path{gia_tri} & \texttt{DECIMAL(5,2)} & NN, CHECK & Giá trị ngưỡng, từ 0 đến 100 (\%) \\
 \hline
@@ -737,7 +737,7 @@ Phụ lục này liệt kê đầy đủ các cột của 22 bảng thuộc sche
 \hline
 \path{bam_noi_dung} & \texttt{CHAR(64)} & NN & Giá trị băm SHA-256 của nội dung \\
 \hline
-\path{nhom} & \texttt{BIGINT} &  & Mã đề tài của tài liệu (\path{DOCUMENT}), để loại các phiên bản cùng đề tài khi so khớp \\
+\path{nhom} & \texttt{BIGINT} &  & Mã đề tài của tài liệu (\path{DOCUMENT}); các phiên bản cùng đề tài được đếm là một nhóm khi xác định cụm khuôn mẫu chung; NULL thì mỗi nguồn là một nhóm \\
 \hline
 \multicolumn{2}{|l|}{(\path{loai_nguon}, \path{ma_nguon}, \path{thu_tu})} & UQ & Không trùng thứ tự đoạn; có chỉ mục (\path{loai_nguon}, \path{ma_nguon}) \\
 \end{longtable}

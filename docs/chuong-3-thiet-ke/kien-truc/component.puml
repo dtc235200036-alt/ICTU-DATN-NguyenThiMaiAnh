@@ -15,6 +15,7 @@ package "Web API (FastAPI)" as WA {
   component "Bảo vệ" as WA_BaoVe
   component "Kho đồ án" as WA_Kho
   component "Thông báo,\ntổng quan" as WA_ThongBao
+  component "Kiểm tra đạo văn\ntệp tải lên" as WA_KiemTraTep
   component "Lưu trữ tệp,\ntrích xuất văn bản" as WA_Storage
   component "AI client\n(kiểm tra trùng lặp, ingest)" as WA_AIClient
 }
@@ -39,11 +40,14 @@ WA_Auth --> WA_TienDo
 WA_Auth --> WA_BaoVe
 WA_Auth --> WA_Kho
 WA_Auth --> WA_ThongBao
+WA_Auth --> WA_KiemTraTep
 
 WA_DeTai --> WA_AIClient
 WA_DeCuong --> WA_AIClient
 WA_BaoVe --> WA_AIClient
 WA_Kho --> WA_AIClient
+WA_KiemTraTep --> WA_AIClient
+WA_KiemTraTep --> WA_Storage
 WA_DeTai --> WA_Storage
 WA_DeCuong --> WA_Storage
 WA_TienDo --> WA_Storage

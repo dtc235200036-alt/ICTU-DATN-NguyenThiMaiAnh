@@ -1,16 +1,17 @@
 @startuml trang-thai-de-tai
 hide empty description
 
-[*] --> NHAP : GVHD tạo đề tài cho SV\n(lưu nháp — UC1.1 A4)
-[*] --> DA_PHAN_CONG : GVHD tạo và giao ngay\n(SV trong lớp hướng dẫn — UC1.1)
+[*] --> NHAP : GVHD tạo đề tài cho SV\n(lưu nháp — UC1.1 A2)
+[*] --> DA_PHAN_CONG : GVHD tạo và giao ngay\n(SV trong lớp hướng dẫn — UC1.1);\nBộ môn nhập hàng loạt (UC1.1 A4)
 
-NHAP --> DA_PHAN_CONG : GVHD gửi bản nháp\n(UC1.1 A4)
+NHAP --> DA_PHAN_CONG : GVHD gửi bản nháp\n(UC1.1 A2)
+DA_PHAN_CONG --> NHAP : GVHD hoặc Bộ môn rút đề tài\n(chưa có đề cương, báo cáo tiến độ,\nlịch bảo vệ, bản ghi kho — UC1.1 A5)
 
 DA_PHAN_CONG --> [*]
 
 note right of DA_PHAN_CONG
-  Chỉ GVHD được Bộ môn phân công (UC0.8)
-  tạo và giao đề tài; SV không tự đề xuất
+  GVHD được Bộ môn phân công (UC0.8), hoặc
+  Bộ môn khi nhập hàng loạt, giao đề tài; SV không tự đề xuất
   hay đăng ký, không còn bước duyệt. Giao
   là Đã phân công ngay, lưu kết quả kiểm tra
   tên (UC0.6) và thông báo cho SV.

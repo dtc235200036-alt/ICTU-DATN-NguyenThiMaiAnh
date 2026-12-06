@@ -12,12 +12,12 @@ participant "Dịch vụ AI" as AIService
 database "thesis_core" as DBCore
 
 User -> Client : Nộp tệp DOCX/PDF (UC2.1, UC4.1)
-Client -> WebAPI : POST /api/outlines/{id}/submit (multipart, JWT)
+Client -> WebAPI : POST /api/outlines/{id}/submit hoặc /api/final-reports/{de_tai_id} (multipart, JWT)
 WebAPI -> WebAPI : Kiểm tra magic bytes, dung lượng; lưu tệp; trích xuất văn bản (NFC)
 WebAPI -> DBCore : INSERT tai_lieu_do_an, ket_qua (DANG_KIEM_TRA); COMMIT
 WebAPI --> Client : 202 {trạng thái kiểm tra: DANG_KIEM_TRA}
 WebAPI ->> BgTask : Kích hoạt tác vụ nền
-BgTask -> AIService : POST /check-document (X-API-Key) {ref_id, text, nguong_doan, loai_tru}
+BgTask -> AIService : POST /check-document (X-API-Key) {ref_id, text, nguong_doan, top_k, loai_tru}
 
 alt Thành công trong thời gian chờ
   AIService -> AIService : Lọc mẫu chung, tách câu; so khớp vân tay (winnowing) và FAISS
