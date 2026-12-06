@@ -7,6 +7,7 @@ import numpy as np
 
 from app.fingerprint import coverage, sentence_kgrams, winnow
 from app.index import ChunkRow, VanTayIndex
+from app.nlp.normalize import nfc, syllables
 from conftest import HEADERS, make_client
 
 K, W = 4, 4
@@ -207,3 +208,52 @@ def test_common_template_sentence_and_group_update(client, db_path):
 def test_ingest_rejects_bad_group(client):
     r = client.post("/ingest", json={"id": 1, "type": "DOCUMENT", "text": "x", "nhom": 0}, headers=HEADERS)
     assert r.status_code == 422
+
+
+def _match_k6(query: str, sources: list[str]) -> float:
+    """Độ phủ qua chỉ mục với cấu hình chạy thật k = 6, w = 4 (t = 9)."""
+    idx = VanTayIndex(6, 4)
+    idx.add([ChunkRow(1 + i, "DOCUMENT", 10, 1 + i, s, 100) for i, s in enumerate(sources)])
+    return idx.snapshot().match([sentence_kgrams(query, 6)], frozenset(), pho_bien=4)[0][1]
+
+
+def test_documented_coverage_examples_k6():
+    """Các ví dụ độ phủ nêu ở chương 4 (mục 4.4.1), k = 6, w = 4; câu 6–8 âm
+    tiết chép trọn vẫn có độ phủ 1,0 (đoạn chung tối thiểu = min(t, số âm tiết))."""
+    rng = random.Random(5)
+    s30 = _words(30, rng)
+    assert _match_k6(" ".join(s30), [" ".join(s30)]) == 1.0
+    sub = lambda ws, i: " ".join(ws[:i] + ["xyz"] + ws[i + 1 :])  # noqa: E731
+    assert abs(_match_k6(sub(s30, 14), [" ".join(s30)]) - 29 / 30) < 1e-9
+    assert abs(_match_k6(sub(s30, 4), [" ".join(s30)]) - 25 / 30) < 1e-9
+    s12 = _words(12, rng)
+    assert _match_k6(sub(s12, 6), [" ".join(s12)]) == 0.0
+    for n in (6, 7, 8):
+        short = _words(n, rng)
+        assert _match_k6(" ".join(short), [" ".join(short)]) == 1.0
+        # Câu ngắn nằm trong một câu nguồn dài: tìm thấy được nếu một k-gram của
+        # nó là vân tay của câu nguồn (không bảo đảm khi < t âm tiết).
+        host = _words(10, rng) + short + _words(10, rng)
+        h, _ = sentence_kgrams(" ".join(host), 6)
+        fps = winnow(h, 4)
+        q, _ = sentence_kgrams(" ".join(short), 6)
+        expected = 1.0 if np.isin(q, fps).any() else 0.0
+        assert _match_k6(" ".join(short), [" ".join(host)]) == expected
+
+
+def test_invisible_chars_and_tone_style_do_not_break_fingerprint():
+    """Ký tự vô hình chèn giữa âm tiết và kiểu bỏ dấu khác (hóa/hoá, thủy/thuỷ)
+    không làm mất tín hiệu nguyên văn."""
+    src = (
+        "Quá trình tối ưu hóa và mã hóa dữ liệu giúp hệ thống hòa nhập tốt"
+        " với thiết bị thủy lợi và giữ an toàn cho người dùng."
+    )
+    retyped = src.replace("hóa", "hoá").replace("hòa", "hoà").replace("thủy", "thuỷ")
+    assert _match_k6(retyped, [src]) == 1.0
+    for ch in ("­", "​", "‌", "‍", "⁠", "﻿"):
+        hidden = " ".join(w[:1] + ch + w[1:] for w in src.split(" "))
+        assert _match_k6(nfc(hidden), [src]) == 1.0, hex(ord(ch))
+    # "quý" (qu là phụ âm) và âm tiết có phụ âm cuối không bị đổi.
+    assert syllables("quý hoàn thuyền Hóa") == ["quý", "hoàn", "thuyền", "hoá"]
+    # ZWSP cạnh dấu cách vẫn là khoảng trắng: không dính câu.
+    assert nfc("hết câu.​ Câu sau") == "hết câu. Câu sau"

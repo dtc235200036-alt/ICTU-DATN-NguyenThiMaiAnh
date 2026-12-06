@@ -348,3 +348,15 @@ def test_check_then_ingest_reuses_vectors(client):
     before = client.get("/health").json()["encode_calls"]
     client.post("/ingest", json={"id": 42, "type": "DOCUMENT", "text": _docx_like([P4])}, headers=HEADERS)
     assert client.get("/health").json()["encode_calls"] == before + 1
+
+
+def test_cover_label_prefix_cannot_hide_paragraph():
+    """Nhãn bìa ("Lớp:", "Ngành:", "Đề tài:") đặt trước cả một đoạn nội dung
+    không làm đoạn đó bị loại như dòng bìa."""
+    para = " ".join(P3 + P4)
+    doc = COVER + ["MỞ ĐẦU", *P1, f"Lớp: {para}", f"Ngành: {para}", f"Đề tài: {para}", "KẾT LUẬN", *P2]
+    kept = sentences(strip_boilerplate("\n".join(doc)).lines)
+    assert kept.count(P3[0].replace("Cơ", "Lớp: Cơ", 1)) == 1
+    assert len(kept) == len(P1) + 3 * len(P3 + P4) + len(P2)
+    # Dòng bìa thật vẫn bị loại.
+    assert not any(line in " ".join(kept) for line in COVER)

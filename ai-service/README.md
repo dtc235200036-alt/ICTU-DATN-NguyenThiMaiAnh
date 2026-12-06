@@ -151,7 +151,9 @@ khi đổi `AI_MODEL_PROFILE`), rồi dựng lại chỉ mục bộ nhớ; trả
 
 ## Phương pháp phát hiện
 
-1. **Chuẩn hóa** (AISV-02): NFC, `ƣ`/`Ƣ` (U+01A3/U+01A2 do font TCVN3 trong PDF cũ) → `ư`/`Ư`, bỏ NUL, gộp khoảng trắng; profile `bkai` tách
+1. **Chuẩn hóa** (AISV-02): NFC, `ƣ`/`Ƣ` (U+01A3/U+01A2 do font TCVN3 trong PDF cũ) → `ư`/`Ư`, bỏ NUL, gộp khoảng trắng, bỏ ZWSP kẹp giữa hai chữ; âm tiết cho vân tay
+   còn bỏ ký tự vô hình (gạch nối mềm, ZWJ/ZWNJ, BOM…) và quy dấu thanh về kiểu mới
+   (`hóa` → `hoá`, `thủy` → `thuỷ`); profile `bkai` tách
    từ bằng `underthesea.word_tokenize(format="text")`; profile `e5` thêm
    `"query: "` cho mọi đầu vào (so sánh đối xứng).
 2. **Lọc phần mẫu chung** (`app/nlp/boilerplate.py`, D-03): danh sách
@@ -169,7 +171,8 @@ khi đổi `AI_MODEL_PROFILE`), rồi dựng lại chỉ mục bộ nhớ; trả
    tiêu đề lớn đầu tiên hoặc sau tiêu đề lớn cuối cùng (MỞ ĐẦU/CHƯƠNG n/KẾT
    LUẬN) — chèn giữa hai chương thì chỉ dòng tiêu đề bị bỏ; mỗi mục bỏ tối đa
    max(40 dòng, 15 %), mọi mục cộng lại tối đa max(80 dòng, 40 %) số dòng;
-   dòng VIẾT HOA kết thúc bằng dấu câu không bị coi là tiêu đề.
+   dòng VIẾT HOA kết thúc bằng dấu câu không bị coi là tiêu đề; dòng nhãn bìa
+   tối đa 20 âm tiết, dòng "Đề tài:" tối đa 40 âm tiết (dài hơn là nội dung).
 3. **Chia câu** (`app/nlp/chunking.py`): nối các dòng còn lại thành một dòng
    chảy (đoạn PDF bị bẻ dòng được nối lại — DOCX và PDF cho cùng câu), tách tại
    `. ! ? …` + chữ hoa/số/ngoặc mở (giữ TS., ThS., PGS., GS., Tp., v.v.), bỏ câu

@@ -46,7 +46,9 @@ CR-04 (04-REVIEW) — quy tắc (a) không được dùng để giấu nội dun
 - dòng VIẾT HOA chỉ coi là tiêu đề khi không kết thúc bằng dấu câu (câu nội
   dung viết hoa toàn bộ vẫn được kiểm tra);
 - dòng giá trị sau nhãn bìa đứng riêng chỉ bị bỏ ở phần đầu (như trên) và
-  mỗi nhãn chỉ kéo theo 1 dòng.
+  mỗi nhãn chỉ kéo theo 1 dòng;
+- dòng nhãn bìa ("Lớp: …", "Ngành: …") tối đa 20 âm tiết, dòng "Đề tài: …"
+  tối đa 40 âm tiết — dòng dài hơn là nội dung, vẫn được kiểm tra.
 """
 import re
 from collections import Counter
@@ -132,6 +134,10 @@ def _is_toc(key: str) -> bool:
 def _is_cover(line: str, key: str, n_syl: int) -> bool:
     if n_syl <= 20 and _COVER_RE.match(key):
         return True
+    # Dòng nhãn bìa bị chặn độ dài như dòng bìa (≤ 20 âm tiết; 104 đồ án thật
+    # đều ≤ 20): "Lớp: " + cả một đoạn chép không được coi là dòng bìa.
+    if n_syl > 20:
+        return False
     if _LABEL_COLON_RE.match(key):
         return True
     label = _LABEL_RE.match(key)
@@ -197,7 +203,9 @@ def strip_boilerplate(text: str) -> StripResult:
                 removed_chars += len(line)
                 continue
             title_cont = 0
-        if _COVER_TITLE_RE.match(key):
+        # Tên đề tài có thể dài hơn dòng nhãn; trần 40 âm tiết chặn việc giấu
+        # cả đoạn sau "Đề tài:".
+        if n_syl <= 40 and _COVER_TITLE_RE.match(key):
             title_cont = _COVER_TITLE_MAX_CONT
             removed += 1
             removed_chars += len(line)
