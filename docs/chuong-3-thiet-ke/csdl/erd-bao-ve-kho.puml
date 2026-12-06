@@ -1,0 +1,89 @@
+@startuml erd-bao-ve-kho
+' Nhóm 3a của thesis_core: hội đồng, lịch và điểm bảo vệ, kho đồ án.
+' Trích từ erd.puml; bảng viền nét đứt thuộc nhóm khác.
+' Quy ước: dấu * trước tên cột = NOT NULL.
+' Bố cục: engine ELK (pragma ghi đè -Playout=smetana của
+' tools/render-diagrams.sh), chiều dọc để in đọc được ở 16 cm.
+!pragma layout elk
+hide circle
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+
+entity "de_tai" as de_tai #FFFFFF;line.dashed {
+  *id : BIGINT <<PK>>
+}
+entity "sinh_vien" as sinh_vien #FFFFFF;line.dashed {
+  *id : BIGINT <<PK>>
+}
+entity "giang_vien" as giang_vien #FFFFFF;line.dashed {
+  *id : BIGINT <<PK>>
+}
+
+entity "hoi_dong" as hoi_dong {
+  *id : BIGINT <<PK>>
+  --
+  *ten_hoi_dong : VARCHAR(150)
+  *ngay_bao_ve : DATE
+  *gio_bao_ve : TIME
+  *phong : VARCHAR(50)
+}
+
+entity "thanh_vien_hoi_dong" as thanh_vien_hoi_dong {
+  *id : BIGINT <<PK>>
+  --
+  *hoi_dong_id : BIGINT <<FK>>
+  *giang_vien_id : BIGINT <<FK>>
+  *vai_tro : VARCHAR(20) <<CHECK>>
+  ..UQ(hoi_dong_id, giang_vien_id)..
+}
+
+entity "lich_bao_ve" as lich_bao_ve {
+  *id : BIGINT <<PK>>
+  --
+  *hoi_dong_id : BIGINT <<FK>>
+  *de_tai_id : BIGINT <<FK>>
+  *sinh_vien_id : BIGINT <<FK, UQ>>
+  thu_tu : INT
+  diem_trung_binh : DECIMAL(4,2)
+  *da_chot : BOOLEAN
+}
+
+entity "diem_bao_ve" as diem_bao_ve {
+  *id : BIGINT <<PK>>
+  --
+  *lich_bao_ve_id : BIGINT <<FK>>
+  *giang_vien_id : BIGINT <<FK>>
+  *diem : DECIMAL(4,2) <<CHECK>>
+  nhan_xet : TEXT
+  ..UQ(lich_bao_ve_id, giang_vien_id)..
+}
+
+entity "do_an_kho" as do_an_kho {
+  *id : BIGINT <<PK>>
+  --
+  de_tai_id : BIGINT <<FK, UQ>>
+  sinh_vien_id : BIGINT <<FK>>
+  giang_vien_id : BIGINT <<FK>>
+  khoa : VARCHAR(20)
+  *ten_de_tai : VARCHAR(255)
+  tu_khoa : VARCHAR(255)
+  diem : DECIMAL(4,2) <<CHECK>>
+  *nguon : VARCHAR(20) <<CHECK>>
+  *trang_thai_index : VARCHAR(20) <<CHECK>>
+  ma_so_sinh_vien : VARCHAR(20)
+  ho_ten_sinh_vien : VARCHAR(150)
+}
+
+hoi_dong ||--o{ thanh_vien_hoi_dong
+giang_vien ||--o{ thanh_vien_hoi_dong
+hoi_dong ||--o{ lich_bao_ve
+de_tai ||--o| lich_bao_ve
+sinh_vien ||--o| lich_bao_ve
+lich_bao_ve ||--o{ diem_bao_ve
+giang_vien ||--o{ diem_bao_ve
+de_tai |o--o| do_an_kho
+sinh_vien |o--o{ do_an_kho
+giang_vien |o--o{ do_an_kho
+
+@enduml

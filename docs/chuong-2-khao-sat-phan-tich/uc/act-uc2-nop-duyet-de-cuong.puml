@@ -1,34 +1,39 @@
 @startuml act-uc2-nop-duyet-de-cuong
-title Hoạt động UC2.1/UC2.2 – Nộp và duyệt đề cương (kèm vòng lặp sửa–nộp lại)
+title Hoạt động UC2.1–UC2.4 – Nộp và duyệt đề cương hai cấp (kèm vòng lặp sửa–nộp lại)
 
+|Sinh viên|
+|Hệ thống|
+|Giảng viên hướng dẫn|
+|Bộ môn|
 |Sinh viên|
 start
 repeat
-  :Chọn file đề cương (DOCX/PDF) và nộp;
+  :Chọn file đề cương\n(DOCX/PDF) và nộp;
 
   |Hệ thống|
-  if (Định dạng/dung lượng hợp lệ?) then (không)
-    |Sinh viên|
-    :Nhận thông báo lỗi, sửa lại file;
-  else (có)
-    :Lưu thành một phiên bản đề cương mới;
-    :Kiểm tra trùng lặp tài liệu bất đồng bộ (UC0.7),\ntrạng thái "Đang kiểm tra" -> "Hoàn tất";
+  :Kiểm tra định dạng, dung lượng\n(sai: từ chối); lưu phiên bản mới,\ntrạng thái "Chờ duyệt"; kiểm tra\ntrùng lặp ở chế độ nền (UC0.7);
 
-    |Giảng viên hướng dẫn|
-    :Xem đề cương cùng kết quả kiểm tra trùng lặp;
-    if (Quyết định?) then (yêu cầu sửa)
-      :Ghi nhận xét yêu cầu sửa;
-      |Hệ thống|
-      :Chuyển trạng thái đề cương = "Yêu cầu sửa";
-      :Gửi thông báo in-app cho Sinh viên;
-      |Sinh viên|
-    else (duyệt)
-      |Hệ thống|
-      :Chuyển trạng thái đề cương = "Đã duyệt";
-      :Gửi thông báo in-app cho Sinh viên;
-      stop
+  |Giảng viên hướng dẫn|
+  :Xem đề cương cùng kết quả\nkiểm tra tên tệp, định hướng,\ntrùng lặp nội dung;
+  if (Duyệt?) then (duyệt)
+    :Duyệt ("GVHD đã duyệt");\n(tùy chọn) đổi tên tệp theo mẫu\nnếu chỉ sai tên tệp;
+    if (Tên tệp và định hướng\nđều đạt?) then (đạt)
+      :Nộp lên Bộ môn\n("Chờ Bộ môn duyệt");
+      |Bộ môn|
+      :Xem đề cương, nhận xét\ncủa GVHD; Lãnh đạo Bộ môn\nký ngoài hệ thống;
+      if (Phê duyệt?) then (phê duyệt)
+        :Tải lên bản PDF đã ký;
+        |Hệ thống|
+        :Kiểm tra tệp là PDF\n(không xác minh chữ ký);\nlưu bản đã ký, "Đã duyệt";\nthông báo SV và GVHD;
+        stop
+      else (trả lại,\nnhận xét bắt buộc)
+      endif
+    else (chưa đạt:\nGVHD trả lại)
     endif
+  else (yêu cầu sửa,\nkèm nhận xét)
   endif
-repeat while (Đề cương đã được duyệt?) is (chưa – nộp lại) not (rồi)
+  |Sinh viên|
+  :Đề cương "Yêu cầu sửa":\nnhận thông báo, xem nhận xét,\nsửa đề cương;
+repeat while (Nộp lại phiên bản mới)
 
 @enduml

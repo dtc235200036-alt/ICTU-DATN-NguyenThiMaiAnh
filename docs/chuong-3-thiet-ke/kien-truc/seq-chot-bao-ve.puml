@@ -1,0 +1,43 @@
+@startuml seq-chot-bao-ve
+' Chốt kết quả bảo vệ (UC4.4) và tự lưu kho (UC5.2), theo
+' backend/app/routers/defense.py (finalize), services/defense.py (finalize),
+' services/archive.py (insert_from_defense, run_ingest) và
+' services/ai_index.py (remove_archived_topic). Yêu cầu đi qua Client React
+' (MH-11); lược bỏ cột Client để hình đọc được khi in. Tác vụ nền chạy sau
+' khi Web API đã trả phản hồi, với session CSDL riêng.
+autonumber
+hide footbox
+skinparam defaultFontSize 15
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 170
+
+actor "Bộ môn" as BM
+participant "Web API" as WebAPI
+database "thesis_core" as DBCore
+participant "Tác vụ nền\n(Web API)" as BgTask
+participant "Dịch vụ AI" as AIService
+
+BM -> WebAPI : <b>UC4.4</b> POST .../schedules/{id}/finalize
+WebAPI -> DBCore : Khóa hoi_dong (chia sẻ), lich_bao_ve (FOR UPDATE); đếm thành viên, điểm đã chấm
+break Đã chốt hoặc thiếu điểm
+  WebAPI --> BM : 409 Kết quả đã được chốt / Chưa đủ thành viên chấm điểm (n/m)
+end
+WebAPI -> WebAPI : Điểm TB = trung bình cộng, làm tròn 2 chữ số
+WebAPI -> DBCore : UPDATE lich_bao_ve SET da_chot = 1, diem_trung_binh WHERE da_chot = 0 (0 dòng: 409)
+WebAPI -> DBCore : <b>UC5.2</b> INSERT do_an_kho (HE_THONG, CHUA_INDEX)
+break Vi phạm UNIQUE(de_tai_id)
+  WebAPI --> BM : 409 Đề tài đã có trong kho đồ án (ROLLBACK)
+end
+WebAPI -> DBCore : INSERT thong_bao KET_QUA_BAO_VE cho SV; COMMIT
+WebAPI --> BM : 200 {lịch bảo vệ, do_an_kho_id}
+WebAPI ->> BgTask : Sau phản hồi: run_ingest, remove_archived_topic
+BgTask -> AIService : POST /ingest {do_an_kho.id, ARCHIVE, tên đề tài}
+alt Thành công
+  AIService --> BgTask : 200 {chunk_count, indexed}
+  BgTask -> DBCore : UPDATE do_an_kho SET trang_thai_index = DA_INDEX
+else Lỗi hoặc hết thời gian chờ
+  BgTask -> DBCore : Giữ CHUA_INDEX ("Chưa index"), ghi log; Bộ môn index lại sau
+end
+BgTask -> AIService : POST /ingest {de_tai_id, TOPIC, rỗng}: gỡ tên đề tài (lỗi chỉ ghi log)
+
+@enduml

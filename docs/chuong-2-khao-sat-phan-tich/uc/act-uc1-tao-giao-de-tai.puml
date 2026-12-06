@@ -7,27 +7,27 @@ title Hoạt động UC1.1 – GVHD tạo và giao đề tài
 |Hệ thống|
 |Bộ môn|
 start
-:Đầu đợt: phân công mỗi SV cho đúng một GVHD (UC0.8);
+:Đầu đợt: phân công mỗi SV\ncho đúng một GVHD (UC0.8);
 |Sinh viên|
-:Trao đổi trực tiếp với GVHD và thống nhất đề tài\n(ngoài hệ thống — SV không tự đề xuất/đăng ký);
+:Trao đổi trực tiếp với GVHD,\nthống nhất đề tài (ngoài hệ thống;\nSV không tự đề xuất/đăng ký);
 |Giảng viên|
-:GVHD mở "Sinh viên của tôi" → "Giao đề tài",\nnhập tên, mô tả, lĩnh vực, chọn SV trong lớp;
+:Mở "Sinh viên của tôi",\nchọn "Giao đề tài"; nhập tên,\nmô tả, lĩnh vực, định hướng (Hxx);
 |Hệ thống|
-:Kiểm tra trùng lặp tên đề tài theo ngữ nghĩa (UC0.6);
-if (Có đề tài tương tự vượt ngưỡng?) then (có)
+:Kiểm tra trùng lặp tên đề tài\ntheo ngữ nghĩa (UC0.6);
+if (Có đề tài tương tự\nvượt ngưỡng?) then (có)
   |Giảng viên|
-  :Xem danh sách tương tự kèm tỷ lệ %,\nsửa tên đề tài hoặc "Vẫn giao đề tài";
+  :Xem danh sách tương tự\nkèm tỷ lệ %, sửa tên đề tài\nhoặc "Vẫn giao đề tài";
 else (không)
 endif
 |Hệ thống|
-if (SV thuộc lớp của GVHD,\nchưa có đề tài hoạt động,\nđợt đang mở?) then (hợp lệ)
-  :Lưu đề tài "Đã phân công" ngay,\nlưu kết quả kiểm tra tên, index tên đề tài;
+if (SV thuộc lớp của GVHD,\nchưa có đề tài hoạt động,\nđợt đang mở,\nđịnh hướng đang dùng?) then (hợp lệ)
+  :Lưu đề tài "Đã phân công",\nlưu kết quả kiểm tra tên,\nindex tên đề tài;
   :Thông báo in-app cho SV;
   |Sinh viên|
-  :Xem đề tài được giao (MH-07),\ntiếp tục nộp đề cương (UC2);
+  :Xem đề tài được giao,\ntiếp tục nộp đề cương (UC2);
 else (không hợp lệ)
   |Hệ thống|
-  :Từ chối giao đề tài (409), báo lý do cho GVHD;
+  :Từ chối giao đề tài (409),\nbáo lý do cho GVHD;
 endif
 
 stop

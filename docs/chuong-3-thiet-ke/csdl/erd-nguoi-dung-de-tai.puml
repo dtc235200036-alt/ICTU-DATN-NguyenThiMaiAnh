@@ -2,8 +2,10 @@
 ' Nhóm 1 của thesis_core: tài khoản, người dùng, đợt đồ án, phân công,
 ' định hướng, đề tài, thông báo, cấu hình ngưỡng. Trích từ erd.puml.
 ' Quy ước: dấu * trước tên cột = NOT NULL.
+' Bố cục: engine ELK (pragma ghi đè -Playout=smetana của
+' tools/render-diagrams.sh), chiều dọc để in đọc được ở cỡ chữ >= 7 pt.
+!pragma layout elk
 hide circle
-left to right direction
 skinparam linetype ortho
 skinparam nodesep 40
 skinparam ranksep 50
@@ -110,16 +112,16 @@ entity "cau_hinh_nguong" as cau_hinh_nguong {
   *thoi_diem_cap_nhat : DATETIME
 }
 
+thong_bao }o--|| tai_khoan
+cau_hinh_nguong }o--o| tai_khoan
 tai_khoan ||--o| sinh_vien
 tai_khoan ||--o| giang_vien
-tai_khoan ||--o{ thong_bao
-tai_khoan |o--o{ cau_hinh_nguong
-dot_do_an ||--o{ phan_cong_huong_dan
 sinh_vien ||--o{ phan_cong_huong_dan
 giang_vien ||--o{ phan_cong_huong_dan
-dot_do_an ||--o{ de_tai
-dinh_huong |o--o{ de_tai
-giang_vien |o--o{ de_tai
 sinh_vien |o--o{ de_tai
+giang_vien |o--o{ de_tai
+phan_cong_huong_dan }o--|| dot_do_an
+de_tai }o--|| dot_do_an
+de_tai }o--o| dinh_huong
 
 @enduml

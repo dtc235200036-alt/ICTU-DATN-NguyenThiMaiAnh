@@ -1,28 +1,36 @@
 @startuml lop-thuc-the-tong-quat
-' Sơ đồ lớp thực thể tổng quát: 22 lớp và quan hệ, ẩn thuộc tính.
-' Thuộc tính chi tiết nằm ở ba sơ đồ theo nhóm (lop-thuc-the-*.puml)
-' và sơ đồ đầy đủ lop-thuc-the.puml.
+' Sơ đồ lớp thực thể tổng quát: 22 lớp và các liên kết chính, ẩn thuộc tính.
+' Thuộc tính chi tiết nằm ở ba sơ đồ theo nhóm (lop-thuc-the-*.puml), sơ đồ
+' lớp trung tâm (lop-trung-tam.puml) và sơ đồ đầy đủ lop-thuc-the.puml.
+' Bố cục: engine ELK (bộ PlantUML 1.2026.8 có sẵn, pragma ghi đè
+' -Playout=smetana của tools/render-diagrams.sh) đi dây vuông góc và rải
+' điểm nối dọc cạnh lớp, nên nhãn bội số không chồng nhau. Tên của các lớp có
+' nhiều liên kết được đệm khoảng trắng để hộp rộng ra, đủ chỗ cho các điểm nối.
+' ThongBao, CauHinhNguong và ThanhVienHoiDong viết ngược chiều để ELK đặt
+' chúng lên trên lớp đích, giữ hình hẹp vừa khổ A4.
+' Lược bớt 5 liên kết phụ (có ở lop-thuc-the.puml và ERD) để hình đọc được ở
+' 16 cm: TaiLieuDoAn-LuotDuyetBoMon (2 liên kết), BaoCaoTienDo-TaiLieuDoAn,
+' SinhVien-DoAnKho, GiangVien-DoAnKho.
+!pragma layout elk
 hide empty members
 hide circle
-skinparam nodesep 30
-skinparam ranksep 60
 skinparam class {
   BackgroundColor #FDFDFD
   BorderColor #555555
 }
 
-class TaiKhoan
-class SinhVien
-class GiangVien
-class DotDoAn
+class "           TaiKhoan           " as TaiKhoan
+class "         SinhVien         " as SinhVien
+class "           GiangVien            " as GiangVien
+class "    DotDoAn     " as DotDoAn
 class PhanCongHuongDan
 class ThongBao
 class CauHinhNguong
 
 class DinhHuong
-class DeTai
-class DeCuong
-class TaiLieuDoAn
+class "                        DeTai                         " as DeTai
+class "       DeCuong        " as DeCuong
+class "    TaiLieuDoAn     " as TaiLieuDoAn
 class LuotDuyetDeCuong
 class LuotDuyetBoMon
 class MocTienDo
@@ -30,16 +38,16 @@ class BaoCaoTienDo
 
 class HoiDong
 class ThanhVienHoiDong
-class LichBaoVe
+class "    LichBaoVe     " as LichBaoVe
 class DiemBaoVe
 class DoAnKho
-class KetQuaKiemTraTrungLap
+class " KetQuaKiemTraTrungLap  " as KetQuaKiemTraTrungLap
 class ChiTietTrungLap
 
 TaiKhoan "1" -- "0..1" SinhVien
 TaiKhoan "1" -- "0..1" GiangVien
-TaiKhoan "1" -- "*" ThongBao
-TaiKhoan "0..1" -- "*" CauHinhNguong
+ThongBao "*" -- "1" TaiKhoan
+CauHinhNguong "*" -- "0..1" TaiKhoan
 TaiKhoan "0..1" -- "*" KetQuaKiemTraTrungLap
 
 DotDoAn "1" -- "*" PhanCongHuongDan
@@ -62,7 +70,7 @@ TaiKhoan "1" -- "*" LuotDuyetBoMon
 DeTai "1" -- "*" BaoCaoTienDo
 MocTienDo "1" -- "*" BaoCaoTienDo
 
-HoiDong "1" -- "*" ThanhVienHoiDong
+ThanhVienHoiDong "*" -- "1" HoiDong
 GiangVien "1" -- "*" ThanhVienHoiDong
 HoiDong "1" -- "*" LichBaoVe
 DeTai "1" -- "0..1" LichBaoVe

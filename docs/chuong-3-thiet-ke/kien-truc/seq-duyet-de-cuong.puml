@@ -1,0 +1,50 @@
+@startuml seq-duyet-de-cuong
+' Duyệt đề cương hai cấp (UC2.2 -> UC2.3 -> UC2.4), theo
+' backend/app/routers/outlines.py và backend/app/services/outlines.py.
+' Yêu cầu HTTP của GVHD và Bộ môn đi qua Client React (MH-09); lược bỏ cột
+' Client để hình đọc được khi in. Mọi thao tác đổi trạng thái là UPDATE có
+' điều kiện trên trạng thái hiện tại; 0 dòng bị ảnh hưởng = yêu cầu đến sau
+' -> ROLLBACK, 409. thong_bao được ghi cùng transaction với trạng thái mới.
+' Không dùng vạch ngăn (==) để hình vừa một trang A4 ở cỡ chữ >= 7 pt.
+autonumber
+hide footbox
+skinparam defaultFontSize 15
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 380
+
+actor "GVHD" as GV
+actor "Lãnh đạo\nbộ môn" as BM
+participant "Web API" as WebAPI
+database "thesis_core" as DBCore
+
+GV -> WebAPI : <b>UC2.2</b> POST /api/outlines/{id}/review {tai_lieu_do_an_id, ket_qua, nhan_xet}
+WebAPI -> WebAPI : Đúng GVHD (403); phiên bản mới nhất (409); yêu cầu sửa có nhận xét (422)
+WebAPI -> DBCore : UPDATE de_cuong SET GVHD_DA_DUYET hoặc YEU_CAU_SUA WHERE trang_thai = CHO_DUYET (yêu cầu sửa: cả GVHD_DA_DUYET)
+alt 0 dòng bị ảnh hưởng
+  WebAPI --> GV : 409 không còn chờ duyệt (ROLLBACK)
+else 1 dòng
+  WebAPI -> DBCore : Ghi luot_duyet_de_cuong, thong_bao cho SV; COMMIT
+  WebAPI --> GV : 200 {đề cương, bảng kiểm tra trước khi nộp}
+end
+
+GV -> WebAPI : <b>UC2.3</b> POST /api/outlines/{id}/forward
+WebAPI -> WebAPI : de_cuong phải GVHD_DA_DUYET (409); tệp mới nhất: tên đúng mẫu MãĐH.MSSV.Họ tên.Lớp, mã định hướng khớp đề tài
+alt Sai tên tệp hoặc mã định hướng
+  WebAPI --> GV : 409 kèm lý do (chỉ sai tên tệp: đổi tên theo mẫu qua /rename-file)
+else Đạt
+  WebAPI -> DBCore : UPDATE de_cuong SET CHO_BO_MON_DUYET, nop_bo_mon_luc WHERE trang_thai = GVHD_DA_DUYET (0 dòng: 409); thong_bao cho Bộ môn, SV; COMMIT
+  WebAPI --> GV : 200 {CHO_BO_MON_DUYET}
+end
+
+alt Phê duyệt
+  BM -> WebAPI : <b>UC2.4</b> POST .../bo-mon/approve (bản PDF đã ký, nhận xét)
+  WebAPI -> WebAPI : Tệp phải là PDF theo magic bytes (422); không kiểm tra chữ ký
+  WebAPI -> DBCore : SELECT de_cuong FOR UPDATE; phải CHO_BO_MON_DUYET (409)
+  WebAPI -> DBCore : Lưu tệp; INSERT tai_lieu_do_an (DE_CUONG_KY_SO), luot_duyet_bo_mon (DA_DUYET); de_cuong = DA_DUYET; thong_bao cho SV, GVHD; COMMIT (lỗi: ROLLBACK, xóa tệp)
+else Trả lại
+  BM -> WebAPI : <b>UC2.4</b> POST .../bo-mon/return {nhan_xet} (rỗng: 422)
+  WebAPI -> DBCore : UPDATE de_cuong SET YEU_CAU_SUA, ket_qua_bo_mon = TRA_LAI WHERE trang_thai = CHO_BO_MON_DUYET (0 dòng: 409); luot_duyet_bo_mon, thong_bao; COMMIT
+end
+WebAPI --> BM : 200 {đề cương, lượt duyệt của Bộ môn}
+
+@enduml

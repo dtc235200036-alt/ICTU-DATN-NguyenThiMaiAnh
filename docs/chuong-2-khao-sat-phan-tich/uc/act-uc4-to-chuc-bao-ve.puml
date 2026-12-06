@@ -3,38 +3,39 @@ title Hoạt động UC4 – Tổ chức bảo vệ (nộp báo cáo cuối đ�
 
 |Sinh viên|
 start
-:Nộp báo cáo cuối (DOCX/PDF);
+:Nộp báo cáo cuối\n(DOCX/PDF);
 
 |Hệ thống|
-:Kiểm tra trùng lặp tài liệu bất đồng bộ (UC0.7);
+:Kiểm tra trùng lặp tài liệu\nbất đồng bộ (UC0.7);
 
 |Bộ môn|
-:Lập hội đồng (chọn các Giảng viên làm thành viên);
-:Xếp lịch (ngày, giờ, phòng) và danh sách Sinh viên bảo vệ;
+:Lập hội đồng 3–5 Giảng viên\n(một chủ tịch, tối đa một\nthư ký, còn lại ủy viên);
+:Xếp lịch (ngày, giờ, phòng)\nvà danh sách SV bảo vệ (GVHD\nkhông ngồi hội đồng của SV\nmình hướng dẫn);
 
 |Hệ thống|
-:Gửi thông báo in-app cho Sinh viên và các thành viên hội đồng;
+:Thông báo in-app cho SV\nvà các thành viên hội đồng;
 
 |Giảng viên (hội đồng)|
-:Xem báo cáo của Sinh viên thuộc hội đồng mình;
+:Từ ngày bảo vệ: xem báo cáo\ncủa SV thuộc hội đồng mình\ncùng kết quả kiểm tra trùng lặp;
 :Chấm điểm và nhập nhận xét;
 
 |Hệ thống|
-if (Tất cả thành viên hội đồng đã chấm?) then (chưa)
-  :Chờ các thành viên còn lại;
+if (Mọi thành viên\nđã chấm?) then (chưa)
+  :Chờ các thành\nviên còn lại;
   detach
 else (rồi)
-  :Tính điểm bảo vệ = trung bình cộng điểm các thành viên;
 endif
 
 |Bộ môn|
 :Chốt kết quả bảo vệ;
 
 |Hệ thống|
-:Gửi thông báo in-app cho Sinh viên;
-:Tự động tạo bản ghi kho dữ liệu đồ án (UC5.2);
+:Tính điểm bảo vệ = trung bình\ncộng điểm các thành viên,\nkhóa điểm;
+:Thông báo in-app cho SV;
+:Tự động tạo bản ghi kho\ndữ liệu đồ án (UC5.2);
+:Gửi tên đề tài, báo cáo cuối\nsang Dịch vụ AI đánh chỉ mục\n(lỗi: "Chưa index",\nBộ môn đánh chỉ mục lại);
 
 |Sinh viên|
-:Xem lịch và kết quả bảo vệ;
+:Xem lịch và\nkết quả bảo vệ;
 stop
 @enduml

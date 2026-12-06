@@ -1,0 +1,269 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-8.4.2, pluggy-1.6.0 -- <ban-sao>/ai-service/.venv/bin/python
+rootdir: <ban-sao>/ai-service
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1
+collecting ... collected 35 items
+
+tests/test_document_path.py::test_boilerplate_and_sentences PASSED       [  2%]
+tests/test_document_path.py::test_section_headings_cannot_hide_chapters PASSED [  5%]
+tests/test_document_path.py::test_spaced_dot_leaders_and_cover_values PASSED [  8%]
+tests/test_document_path.py::test_chunking_is_linear_on_adversarial_text PASSED [ 11%]
+tests/test_document_path.py::test_check_document_signals_exclusion_replace PASSED [ 14%]
+tests/test_document_path.py::test_passage_labels_nguyen_van_sua_nhe_ngu_nghia PASSED [ 17%]
+tests/test_document_path.py::test_check_then_ingest_reuses_vectors PASSED [ 20%]
+tests/test_document_path.py::test_cover_label_prefix_cannot_hide_paragraph PASSED [ 22%]
+tests/test_fingerprint.py::test_winnowing_guarantee_shared_run_of_t_syllables PASSED [ 25%]
+tests/test_fingerprint.py::test_coverage_exact_edit_partial_short PASSED [ 28%]
+tests/test_fingerprint.py::test_index_match_excludes_refs_and_common_kgrams PASSED [ 31%]
+tests/test_fingerprint.py::test_same_group_counts_once PASSED            [ 34%]
+tests/test_fingerprint.py::test_merged_sentences_of_one_source_scored_against_source PASSED [ 37%]
+tests/test_fingerprint.py::test_short_fragments_of_one_source_stay_low PASSED [ 40%]
+tests/test_fingerprint.py::test_adjacent_fragments_of_different_sentences_do_not_stitch PASSED [ 42%]
+tests/test_fingerprint.py::test_partial_and_edited_copies_are_flagged PASSED [ 45%]
+tests/test_fingerprint.py::test_common_template_sentence_and_group_update PASSED [ 48%]
+tests/test_fingerprint.py::test_ingest_rejects_bad_group PASSED          [ 51%]
+tests/test_fingerprint.py::test_documented_coverage_examples_k6 PASSED   [ 54%]
+tests/test_fingerprint.py::test_invisible_chars_and_tone_style_do_not_break_fingerprint PASSED [ 57%]
+tests/test_obfuscate.py::test_nguyen_van_giu_nguyen PASSED               [ 60%]
+tests/test_obfuscate.py::test_dao_cau_doi_thu_tu_giu_tap_cau PASSED      [ 62%]
+tests/test_obfuscate.py::test_gop_cau_giam_va_tach_cau_tang_so_cau PASSED [ 65%]
+tests/test_obfuscate.py::test_sua_nhe_doi_vai_tu_giu_phan_lon PASSED     [ 68%]
+tests/test_obfuscate.py::test_xao_tron_giu_phan_lon_tui_tu PASSED        [ 71%]
+tests/test_pan_eval_smoke.py::test_dinh_vi_cau_bi_so_trang_va_header_cat_ngang PASSED [ 74%]
+tests/test_pan_eval_smoke.py::test_ca_nguyen_van_duoc_dinh_vi PASSED     [ 77%]
+tests/test_pan_metrics.py::test_phat_hien_hoan_hao PASSED                [ 80%]
+tests/test_pan_metrics.py::test_hai_nua_cho_mot_ca PASSED                [ 82%]
+tests/test_pan_metrics.py::test_phu_mot_nua_ca PASSED                    [ 85%]
+tests/test_pan_metrics.py::test_sai_tai_lieu_nguon_khong_duoc_tinh PASSED [ 88%]
+tests/test_pan_metrics.py::test_khong_co_phat_hien PASSED                [ 91%]
+tests/test_schema_erd.py::test_migrated_columns_match_erd PASSED         [ 94%]
+tests/test_title_path.py::test_api_key_guards_every_route_but_health PASSED [ 97%]
+tests/test_title_path.py::test_title_ingest_check_restart PASSED         [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  <ban-sao>/ai-service/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+________________ test_check_document_signals_exclusion_replace _________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+____________________ test_check_then_ingest_reuses_vectors _____________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+__________________ test_partial_and_edited_copies_are_flagged __________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+________________ test_common_template_sentence_and_group_update ________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+________________________ test_ingest_rejects_bad_group _________________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+_______________________ test_ca_nguyen_van_duoc_dinh_vi ________________________
+----------------------------- Captured stdout call -----------------------------
+# Đánh giá kiểu PAN — thu
+
+- Dữ liệu `/tmp/pytest-of-<user>/pytest-9/test_ca_nguyen_van_duoc_dinh_v0/pan`: 2 nguồn, 1 tài liệu nghi vấn (1 có đạo văn), 1 ca, 1 phát hiện.
+- Mô hình `fake-hashing-256`; ngưỡng đoạn 67.7, ngưỡng nguyên văn 56.0.
+- Định vị câu nghi vấn trong văn bản gốc: 6 câu, 0 phải dùng regex dự phòng, 0 không định vị được.
+- Định vị câu nguồn trong văn bản gốc: 8 câu, 0 phải dùng regex dự phòng, 0 không định vị được.
+
+## Chỉ số tổng (PAN-PC, Potthast và cs. 2010)
+
+| Precision | Recall | Granularity | Plagdet |
+|---:|---:|---:|---:|
+| 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+## Theo kiểu biến đổi
+
+Tỷ lệ phát hiện = tỷ lệ ca có recall > 0. Recall nguyên văn / ngữ nghĩa = recall khi chỉ giữ phần phát hiện do câu gắn cờ NGUYEN_VAN / NGU_NGHIA.
+
+| Kiểu | Số ca | Recall | Tỷ lệ phát hiện | Recall nguyên văn | Recall ngữ nghĩa |
+|---|---:|---:|---:|---:|---:|
+| nguyen_van | 1 | 1.0000 | 1.0000 | 1.0000 | 0.0000 |
+
+## Độ phủ vân tay trong ca (×100)
+
+Câu: câu nghi vấn nằm trọn trong khoảng của ca, câu nguồn vân tay khớp nhất thuộc đúng nguồn của ca. Đoạn: đoạn hiển thị đa số ký tự do vân tay, cùng nguồn, chồng lên ca — `diem_nguyen_van` (trung bình độ phủ theo ký tự), đại lượng check_document so với biên sửa nhẹ.
+
+| Mức | Kiểu | Số lượng | p5 | p10 | Trung vị | p90 | p95 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| cau | nguyen_van | 3 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| doan | nguyen_van | 1 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+
+
+## Mức tài liệu
+
+Cảnh báo khi tỷ lệ theo nguồn cao nhất ≥ ngưỡng tài liệu hoặc tỷ lệ tổng ≥ ngưỡng tổng.
+
+| Ngưỡng tài liệu / tổng (%) | Đạo văn, cảnh báo | Đạo văn, bỏ sót | Sạch, cảnh báo nhầm | Sạch, không cảnh báo |
+|---|---:|---:|---:|---:|
+| 10.4 / 14.8 | 1 | 0 | 0 | 0 |
+| 25.0 / 25.0 | 1 | 0 | 0 | 0 |
+
+Tài liệu sạch:
+
+| Tài liệu | Tỷ lệ tổng (%) | Tỷ lệ nguồn cao nhất (%) |
+|---|---:|---:|
+
+## Phát hiện không trùng ca nào
+
+0 phát hiện. Nền là đồ án thật nên có thể là chép thật giữa các đồ án — cần xem tay 10 phát hiện dài nhất:
+
+| Nghi vấn | Nguồn | Tín hiệu | Độ dài | Trích đoạn |
+|---|---|---|---:|---|
+
+# Đánh giá kiểu PAN — lan-2
+
+- Dữ liệu `/tmp/pytest-of-<user>/pytest-9/test_ca_nguyen_van_duoc_dinh_v0/pan`: 2 nguồn, 1 tài liệu nghi vấn (1 có đạo văn), 1 ca, 1 phát hiện.
+- Mô hình `fake-hashing-256`; ngưỡng đoạn 67.7, ngưỡng nguyên văn 56.0.
+- Định vị câu nghi vấn trong văn bản gốc: 6 câu, 0 phải dùng regex dự phòng, 0 không định vị được.
+- Định vị câu nguồn trong văn bản gốc: 8 câu, 0 phải dùng regex dự phòng, 0 không định vị được.
+
+## Chỉ số tổng (PAN-PC, Potthast và cs. 2010)
+
+| Precision | Recall | Granularity | Plagdet |
+|---:|---:|---:|---:|
+| 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+## Theo kiểu biến đổi
+
+Tỷ lệ phát hiện = tỷ lệ ca có recall > 0. Recall nguyên văn / ngữ nghĩa = recall khi chỉ giữ phần phát hiện do câu gắn cờ NGUYEN_VAN / NGU_NGHIA.
+
+| Kiểu | Số ca | Recall | Tỷ lệ phát hiện | Recall nguyên văn | Recall ngữ nghĩa |
+|---|---:|---:|---:|---:|---:|
+| nguyen_van | 1 | 1.0000 | 1.0000 | 1.0000 | 0.0000 |
+
+## Độ phủ vân tay trong ca (×100)
+
+Câu: câu nghi vấn nằm trọn trong khoảng của ca, câu nguồn vân tay khớp nhất thuộc đúng nguồn của ca. Đoạn: đoạn hiển thị đa số ký tự do vân tay, cùng nguồn, chồng lên ca — `diem_nguyen_van` (trung bình độ phủ theo ký tự), đại lượng check_document so với biên sửa nhẹ.
+
+| Mức | Kiểu | Số lượng | p5 | p10 | Trung vị | p90 | p95 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| cau | nguyen_van | 3 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| doan | nguyen_van | 1 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+
+
+## Mức tài liệu
+
+Cảnh báo khi tỷ lệ theo nguồn cao nhất ≥ ngưỡng tài liệu hoặc tỷ lệ tổng ≥ ngưỡng tổng.
+
+| Ngưỡng tài liệu / tổng (%) | Đạo văn, cảnh báo | Đạo văn, bỏ sót | Sạch, cảnh báo nhầm | Sạch, không cảnh báo |
+|---|---:|---:|---:|---:|
+| 10.4 / 14.8 | 1 | 0 | 0 | 0 |
+| 25.0 / 25.0 | 1 | 0 | 0 | 0 |
+
+Tài liệu sạch:
+
+| Tài liệu | Tỷ lệ tổng (%) | Tỷ lệ nguồn cao nhất (%) |
+|---|---:|---:|
+
+## Phát hiện không trùng ca nào
+
+0 phát hiện. Nền là đồ án thật nên có thể là chép thật giữa các đồ án — cần xem tay 10 phát hiện dài nhất:
+
+| Nghi vấn | Nguồn | Tín hiệu | Độ dài | Trích đoạn |
+|---|---|---|---:|---|
+
+----------------------------- Captured stderr call -----------------------------
+[pan_eval] cache vector: 0 câu (/tmp/pytest-of-<user>/pytest-9/test_ca_nguyen_van_duoc_dinh_v0/pan/cache-vector/fake-hashing-256)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+[pan_eval] đã mã hóa 8/8 câu mới
+[pan_eval] kho: 2 nguồn, định vị câu {'so_cau': 8, 'du_phong': 0, 'khong_dinh_vi': 0}
+[pan_eval] đã mã hóa 3/3 câu mới
+[pan_eval] nghi vấn 1/1 S001: 3 câu gắn cờ
+[pan_eval] cache vector: 11 câu (/tmp/pytest-of-<user>/pytest-9/test_ca_nguyen_van_duoc_dinh_v0/pan/cache-vector/fake-hashing-256)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+[pan_eval] kho: 2 nguồn, định vị câu {'so_cau': 8, 'du_phong': 0, 'khong_dinh_vi': 0}
+[pan_eval] nghi vấn 1/1 S001: 3 câu gắn cờ
+_______________________ test_migrated_columns_match_erd ________________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+__________________ test_api_key_guards_every_route_but_health __________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+_______________________ test_title_ingest_check_restart ________________________
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, thesis_ai: chunk, embedding, index_metadata (§3.2.6, AISV-02)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, WR-01: ten_model mang commit của mô hình (repo@12 ký tự đầu của SHA)
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Nhóm của nguồn DOCUMENT (chunk.nhom) cho tín hiệu nguyên văn bằng vân tay
+=========================== short test summary info ============================
+PASSED tests/test_document_path.py::test_boilerplate_and_sentences
+PASSED tests/test_document_path.py::test_section_headings_cannot_hide_chapters
+PASSED tests/test_document_path.py::test_spaced_dot_leaders_and_cover_values
+PASSED tests/test_document_path.py::test_chunking_is_linear_on_adversarial_text
+PASSED tests/test_document_path.py::test_check_document_signals_exclusion_replace
+PASSED tests/test_document_path.py::test_passage_labels_nguyen_van_sua_nhe_ngu_nghia
+PASSED tests/test_document_path.py::test_check_then_ingest_reuses_vectors
+PASSED tests/test_document_path.py::test_cover_label_prefix_cannot_hide_paragraph
+PASSED tests/test_fingerprint.py::test_winnowing_guarantee_shared_run_of_t_syllables
+PASSED tests/test_fingerprint.py::test_coverage_exact_edit_partial_short
+PASSED tests/test_fingerprint.py::test_index_match_excludes_refs_and_common_kgrams
+PASSED tests/test_fingerprint.py::test_same_group_counts_once
+PASSED tests/test_fingerprint.py::test_merged_sentences_of_one_source_scored_against_source
+PASSED tests/test_fingerprint.py::test_short_fragments_of_one_source_stay_low
+PASSED tests/test_fingerprint.py::test_adjacent_fragments_of_different_sentences_do_not_stitch
+PASSED tests/test_fingerprint.py::test_partial_and_edited_copies_are_flagged
+PASSED tests/test_fingerprint.py::test_common_template_sentence_and_group_update
+PASSED tests/test_fingerprint.py::test_ingest_rejects_bad_group
+PASSED tests/test_fingerprint.py::test_documented_coverage_examples_k6
+PASSED tests/test_fingerprint.py::test_invisible_chars_and_tone_style_do_not_break_fingerprint
+PASSED tests/test_obfuscate.py::test_nguyen_van_giu_nguyen
+PASSED tests/test_obfuscate.py::test_dao_cau_doi_thu_tu_giu_tap_cau
+PASSED tests/test_obfuscate.py::test_gop_cau_giam_va_tach_cau_tang_so_cau
+PASSED tests/test_obfuscate.py::test_sua_nhe_doi_vai_tu_giu_phan_lon
+PASSED tests/test_obfuscate.py::test_xao_tron_giu_phan_lon_tui_tu
+PASSED tests/test_pan_eval_smoke.py::test_dinh_vi_cau_bi_so_trang_va_header_cat_ngang
+PASSED tests/test_pan_eval_smoke.py::test_ca_nguyen_van_duoc_dinh_vi
+PASSED tests/test_pan_metrics.py::test_phat_hien_hoan_hao
+PASSED tests/test_pan_metrics.py::test_hai_nua_cho_mot_ca
+PASSED tests/test_pan_metrics.py::test_phu_mot_nua_ca
+PASSED tests/test_pan_metrics.py::test_sai_tai_lieu_nguon_khong_duoc_tinh
+PASSED tests/test_pan_metrics.py::test_khong_co_phat_hien
+PASSED tests/test_schema_erd.py::test_migrated_columns_match_erd
+PASSED tests/test_title_path.py::test_api_key_guards_every_route_but_health
+PASSED tests/test_title_path.py::test_title_ingest_check_restart
+======================== 35 passed, 1 warning in 2.98s =========================

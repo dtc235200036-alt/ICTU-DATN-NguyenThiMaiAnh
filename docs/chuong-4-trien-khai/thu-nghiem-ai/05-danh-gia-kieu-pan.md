@@ -130,7 +130,7 @@ Bộ v2 dựng lại từ cùng gói nạp và cùng hạt giống bằng hàm t
 | Bộ | Precision | Recall | Granularity | Plagdet | Phát hiện | Không trùng ca nào |
 |---|---:|---:|---:|---:|---:|---:|
 | v1 (sau) | 0,2294 | 0,8544 | 1,0 | 0,3617 | 536 | 410 |
-| v2 | 0,2912 | 0,8907 | 1,0373 | 0,4275 | 464 | 325 |
+| v2 | 0,2918 | 0,8907 | 1,0373 | 0,4282 | 463 | 324 |
 
 **Theo kiểu biến đổi** (20 ca mỗi kiểu; cột cuối là recall của bộ v1, lần chạy *sau*):
 
@@ -183,9 +183,9 @@ Nhận xét:
 
 - 10 tài liệu sạch: tỷ lệ tổng 0,03–6,50 % (trung vị 2,41 %; bộ v1 1,3–7,3 %), tỷ lệ với nguồn cao nhất 0,03–1,45 %.
 - 19 tài liệu bị chèn: tỷ lệ tổng 3,6–16,75 % (trung vị 7,45 %), tỷ lệ với nguồn cao nhất 0,8–7,4 %. Hai tài liệu bị cảnh báo ở cặp ngưỡng hiệu chỉnh do ngưỡng tổng (15,43 % và 16,75 %).
-- **Một tài liệu ngoại lai** có tỷ lệ tổng 51,04 % (26,77 % với một nguồn), bị cảnh báo ở cả hai cặp ngưỡng. Phần lớn tỷ lệ này **không** thuộc đoạn được chèn: đây là một đồ án thật khóa K21 có nhiều đoạn trùng nguyên văn dài (tới khoảng 2.000 ký tự mỗi đoạn) với hai đồ án thật khóa K21 khác trong kho nguồn, cả ba cùng nhóm đề tài. Hệ thống đã làm lộ ra việc dùng lại văn bản thật giữa các đồ án. Đó là khuôn mẫu chung của một nhóm hay sao chép thì cần người xem lại để kết luận; trang này không nêu mã, tên hay đề tài của ba đồ án.
+- **Một tài liệu ngoại lai** có tỷ lệ tổng 51,09 % (26,79 % với một nguồn), bị cảnh báo ở cả hai cặp ngưỡng. Phần lớn tỷ lệ này **không** thuộc đoạn được chèn: đây là một đồ án thật khóa K21 có nhiều đoạn trùng nguyên văn dài (tới khoảng 2.000 ký tự mỗi đoạn) với hai đồ án thật khóa K21 khác trong kho nguồn, cả ba cùng nhóm đề tài. Hệ thống đã làm lộ ra việc dùng lại văn bản thật giữa các đồ án. Đó là khuôn mẫu chung của một nhóm hay sao chép thì cần người xem lại để kết luận; trang này không nêu mã, tên hay đề tài của ba đồ án.
 
-**Phát hiện không trùng ca nào.** 325 trong 464 phát hiện không chồng lên ca được chèn nào. Trong 10 phát hiện dài nhất (khoảng 1.000–2.000 ký tự), 8 do tín hiệu nguyên văn và 2 do tín hiệu ngữ nghĩa (bộ v1: 9/10 do tín hiệu ngữ nghĩa), và 9 thuộc tài liệu ngoại lai trên. Một phần "nhiễu" vì vậy là phát hiện đúng: precision 0,29 vẫn là **cận dưới**, 325 vẫn là **cận trên của nhiễu**.
+**Phát hiện không trùng ca nào.** 324 trong 463 phát hiện không chồng lên ca được chèn nào. Trong 10 phát hiện dài nhất (khoảng 1.000–2.000 ký tự), 8 do tín hiệu nguyên văn và 2 do tín hiệu ngữ nghĩa (bộ v1: 9/10 do tín hiệu ngữ nghĩa), và 9 thuộc tài liệu ngoại lai trên. Một phần "nhiễu" vì vậy là phát hiện đúng: precision 0,29 vẫn là **cận dưới**, 324 vẫn là **cận trên của nhiễu**.
 
 #### Hạn chế
 

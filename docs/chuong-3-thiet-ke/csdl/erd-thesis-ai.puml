@@ -6,6 +6,8 @@
 hide circle
 skinparam linetype ortho
 skinparam nodesep 60
+skinparam noteFontSize 14
+skinparam arrowFontSize 14
 
 entity "chunk" as chunk {
   *id : BIGINT <<PK>>

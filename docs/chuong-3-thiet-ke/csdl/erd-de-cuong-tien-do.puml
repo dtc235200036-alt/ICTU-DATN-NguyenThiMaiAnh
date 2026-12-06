@@ -2,6 +2,9 @@
 ' Nhóm 2 của thesis_core: đề cương, tài liệu, duyệt hai cấp và tiến độ.
 ' Trích từ erd.puml; bảng viền nét đứt thuộc nhóm khác.
 ' Quy ước: dấu * trước tên cột = NOT NULL.
+' Bố cục: engine ELK (pragma ghi đè -Playout=smetana của
+' tools/render-diagrams.sh), chiều dọc để in đọc được ở cỡ chữ >= 7 pt.
+!pragma layout elk
 hide circle
 skinparam linetype ortho
 skinparam nodesep 40
@@ -107,6 +110,6 @@ tai_khoan ||--o{ luot_duyet_bo_mon
 dot_do_an ||--o{ moc_tien_do
 de_tai ||--o{ bao_cao_tien_do
 moc_tien_do ||--o{ bao_cao_tien_do
-tai_lieu_do_an |o--o| bao_cao_tien_do
+bao_cao_tien_do |o--o| tai_lieu_do_an
 
 @enduml

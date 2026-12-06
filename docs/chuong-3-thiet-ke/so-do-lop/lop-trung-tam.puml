@@ -1,0 +1,144 @@
+@startuml lop-trung-tam
+' Sơ đồ lớp trung tâm: 9 lớp của luồng đề tài -> đề cương -> kiểm tra trùng
+' lặp -> bảo vệ -> kho, kèm thuộc tính chính (tên = tên cột, kiểu ở mức thiết
+' kế) và thao tác chính. Các lớp thực thể trong mã nguồn là model SQLAlchemy
+' (backend/app/models/); thao tác nghiệp vụ nằm ở tầng dịch vụ, nên mỗi thao
+' tác ở đây là một hàm công khai của backend/app/services/<mô-đun>.py, giữ
+' nguyên tên hàm; dòng ngăn ".. mô-đun .." ghi mô-đun chứa hàm. {static}
+' (gạch chân) = hàm tạo đối tượng mới hoặc không cần một đối tượng có sẵn.
+' Kiểu liệt kê (TrangThaiDeCuong, ...) như ở lop-thuc-the.puml; giá trị liệt
+' kê có ở phụ lục từ điển dữ liệu. Liên kết KetQua-TaiLieuDoAn viết ngược
+' chiều để ELK đặt KetQuaKiemTraTrungLap cùng tầng với DeCuong (hình hẹp hơn).
+!pragma layout elk
+hide circle
+skinparam defaultFontSize 17
+hide stereotype
+hide empty methods
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #555555
+}
+
+class DeTai <<Entity>> {
+  +ten_de_tai : String
+  +trang_thai : TrangThaiDeTai
+  +loai_nguoi_de_xuat : LoaiNguoiDeXuat
+  +sinh_vien_id_dang_hoat_dong : Long {readOnly}
+  .. topics ..
+  +{static} create_topic(payload) : DeTai
+  +submit_topic()
+  +withdraw_topic(ly_do)
+  +attach_file(tep)
+}
+
+class DeCuong <<Entity>> {
+  +trang_thai : TrangThaiDeCuong
+  +ngay_nop_dau_tien : DateTime
+  +nop_bo_mon_luc : DateTime
+  +ket_qua_bo_mon : KetQuaDuyetBoMon
+  .. outlines ..
+  +submit(tep, ghi_chu)
+  +review(phien_ban, ket_qua, nhan_xet)
+  +kiem_tra_nop(phien_ban) : CheckItem[*]
+  +forward_to_bo_mon()
+  +rename_to_template()
+  +bo_mon_approve(tep_pdf, nhan_xet)
+  +bo_mon_return(nhan_xet)
+}
+
+class TaiLieuDoAn <<Entity>> {
+  +loai : LoaiTaiLieu
+  +so_phien_ban : Integer
+  +ten_goc : String
+  +ten_luu_tru : String
+  +dinh_dang : String
+  +noi_dung_trich_xuat : String
+  +da_index_luc : DateTime
+  .. documents ..
+  +{static} read_and_validate(tep)
+  +{static} store(de_tai_id, loai, tep)
+  +{static} extract_text(noi_dung, dinh_dang)
+  +can_view(nguoi_dung) : Boolean
+  .. ai_index ..
+  +ingest_document()
+}
+
+class LuotDuyetDeCuong <<Entity>> {
+  +ket_qua : KetQuaDuyet
+  +nhan_xet : String
+  +thoi_diem : DateTime
+}
+
+class LuotDuyetBoMon <<Entity>> {
+  +ket_qua : KetQuaDuyetBoMon
+  +nhan_xet : String
+  +thoi_diem : DateTime
+}
+
+class KetQuaKiemTraTrungLap <<Entity>> {
+  +loai_kiem_tra : LoaiKiemTra
+  +trang_thai : TrangThaiKiemTra
+  +ty_le_tong : Decimal
+  +ty_le_nguon_cao_nhat : Decimal
+  +nguong_ap_dung : Decimal
+  +nguong_tong_ap_dung : Decimal
+  +thoi_diem : DateTime
+  .. document_check ..
+  +{static} create_pending(tai_lieu)
+  +run()
+  +vuot_nguong() : Boolean
+  +request_recheck()
+  .. title_check ..
+  +{static} luu_ket_qua(de_tai_id, ten, kq_ai)
+}
+
+class ChiTietTrungLap <<Entity>> {
+  +doi_tuong_trung : String
+  +ty_le : Decimal
+  +doan_nguon : String
+  +doan_trung : String
+  +loai_nguon : KhongGianNguon
+  +nguon_id : Long
+  +ty_le_nguon : Decimal
+}
+
+class LichBaoVe <<Entity>> {
+  +thu_tu : Integer
+  +diem_trung_binh : Decimal
+  +da_chot : Boolean
+  .. defense ..
+  +{static} add_schedule(hoi_dong_id, de_tai_id)
+  +score(diem, nhan_xet)
+  +finalize() : DoAnKho
+}
+
+class DoAnKho <<Entity>> {
+  +ten_de_tai : String
+  +khoa : String
+  +diem : Decimal
+  +nguon : LoaiNguon
+  +trang_thai_index : TrangThaiIndex
+  +ma_so_sinh_vien : String
+  .. archive ..
+  +{static} insert_from_defense(lich)
+  +run_ingest()
+  +mark_for_reindex()
+  +{static} import_csv(tep)
+}
+
+DeTai "1" -- "0..1" DeCuong
+DeTai "1" -- "*" TaiLieuDoAn
+DeCuong "0..1" -- "*" TaiLieuDoAn : phiên bản
+DeCuong "1" -- "*" LuotDuyetDeCuong
+TaiLieuDoAn "1" -- "0..1" LuotDuyetDeCuong
+DeCuong "1" -- "*" LuotDuyetBoMon
+TaiLieuDoAn "0..1" -- "0..1" LuotDuyetBoMon : bản PDF\nđã ký
+TaiLieuDoAn "1" -- "*" LuotDuyetBoMon : nộp lên
+DeTai "0..1" -- "*" KetQuaKiemTraTrungLap
+KetQuaKiemTraTrungLap "0..1" -- "0..1" TaiLieuDoAn
+KetQuaKiemTraTrungLap "1" -- "*" ChiTietTrungLap
+DeTai "1" -- "0..1" LichBaoVe
+DeTai "0..1" -- "0..1" DoAnKho
+LichBaoVe ..> DoAnKho : <<create>>
+
+@enduml

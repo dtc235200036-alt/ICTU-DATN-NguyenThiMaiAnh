@@ -11,7 +11,7 @@ rectangle "UC5 – Quản lý kho dữ liệu đồ án" {
   usecase "UC5.1 – Tra cứu và xem chi tiết đồ án" as UC5_1
   usecase "UC5.2 – Lưu đồ án vào kho" as UC5_2
   usecase "UC5.3 – Quản lý bản ghi kho" as UC5_3
-  usecase "UC5.4 – Import đồ án các khóa cũ" as UC5_4
+  usecase "UC5.4 – Nhập đồ án các khóa cũ" as UC5_4
 }
 
 SV --> UC5_1
