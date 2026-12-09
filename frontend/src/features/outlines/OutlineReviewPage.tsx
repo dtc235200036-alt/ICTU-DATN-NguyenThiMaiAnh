@@ -610,8 +610,8 @@ function ActionPanel({
           description={
             <ol style={{ margin: 0, paddingLeft: 18 }}>
               <li>Kiểm tra tên file, nội dung và định hướng (mục kiểm tra ở trên).</li>
-              <li>Tải file đề cương về, ký rồi lưu thành PDF.</li>
-              <li>Tải bản PDF đã ký lên đây — hệ thống lưu vào thư mục đề cương của đợt.</li>
+              <li>Tải file đề cương về và lưu thành PDF (bản ký tay rồi quét hoặc bản ký số đều được).</li>
+              <li>Tải bản PDF lên đây — hệ thống lưu vào thư mục đề cương của đợt.</li>
             </ol>
           }
         />
@@ -619,6 +619,12 @@ function ActionPanel({
           accept=".pdf"
           maxCount={1}
           beforeUpload={(file) => {
+            // accept=".pdf" không chặn được kéo thả, nên kiểm tra đuôi ngay khi chọn
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+              const ext = file.name.includes('.') ? file.name.split('.').pop() : 'không có đuôi'
+              message.error(`Cần chọn file PDF (file vừa chọn là .${ext})`)
+              return Upload.LIST_IGNORE
+            }
             setSignedFile(file)
             return false
           }}
@@ -627,7 +633,7 @@ function ActionPanel({
             signedFile ? [{ uid: '-1', name: signedFile.name, status: 'done', size: signedFile.size }] : []
           }
         >
-          <p className="ant-upload-text">Kéo thả bản PDF đề cương đã ký hoặc bấm để chọn</p>
+          <p className="ant-upload-text">Kéo thả bản PDF đề cương hoặc bấm để chọn</p>
         </Upload.Dragger>
         <TextArea
           rows={3}
@@ -664,7 +670,7 @@ function ActionPanel({
                     file: signedFile,
                     nhanXet: nhanXet.trim() || undefined,
                   }),
-                'Đã phê duyệt và lưu đề cương đã ký',
+                'Đã phê duyệt và lưu đề cương',
               )
             }
           >

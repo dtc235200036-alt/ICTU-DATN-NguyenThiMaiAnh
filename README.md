@@ -55,6 +55,24 @@ Trình duyệt chỉ giao tiếp với Apache qua HTTPS. Dịch vụ AI nằm tr
 - Ổ đĩa còn trống ít nhất 10 GB. Cổng 80 và 443 chưa bị dùng.
 - Internet chỉ cần trong lúc cài đặt, để tải image và mô hình AI.
 
+### Cài đặt môi trường
+
+Trên Ubuntu 22.04 hoặc 24.04 mới cài, chạy:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 git openssl curl python3
+sudo usermod -aG docker $USER    # cho phép dùng docker không cần sudo
+newgrp docker                    # hoặc đăng xuất rồi đăng nhập lại
+docker compose version           # kiểm tra: phải in ra Docker Compose version v2.x
+```
+
+Nếu muốn dùng bản Docker mới nhất của hãng, có thể thay dòng `apt install docker.io docker-compose-v2` bằng `curl -fsSL https://get.docker.com | sudo sh`.
+
+Trên Windows 10/11, mở PowerShell bằng quyền Administrator và chạy `wsl --install -d Ubuntu-24.04` để cài WSL2. Sau đó mở Ubuntu và làm như trên. Hệ thống mới được kiểm thử trên Ubuntu, chưa kiểm thử trên WSL2.
+
+Node.js 20 và `uv` (Python) chỉ cần khi phát triển hoặc chạy kiểm thử trên máy host. Chỉ để chạy hệ thống thì không cần hai công cụ này.
+
 ### Cài đặt nhanh
 
 ```bash

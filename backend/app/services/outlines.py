@@ -80,7 +80,7 @@ _NHAN_XET_REQUIRED_DETAIL = "Vui lòng nhập nhận xét khi yêu cầu sửa"
 _FORWARD_FORBIDDEN_DETAIL = "Chỉ GVHD của đề tài mới được nộp đề cương lên Bộ môn"
 _NOT_GVHD_APPROVED_DETAIL = "Đề cương chưa được GVHD duyệt hoặc đã nộp lên Bộ môn"
 _NOT_AT_BO_MON_DETAIL = "Đề cương không ở trạng thái Chờ Bộ môn duyệt"
-_SIGNED_NOT_PDF_DETAIL = "File phê duyệt phải là bản PDF đề cương đã ký"
+_SIGNED_NOT_PDF_DETAIL = "File phê duyệt phải là file PDF (không nhận DOCX hay định dạng khác)"
 _GHI_CHU_MAX = 2000
 # Lọc tab "Từ chối" của Bộ môn: đề cương Bộ môn đã trả lại, đang chờ SV sửa.
 BO_MON_TRA_LAI_FILTER = "BO_MON_TRA_LAI"
