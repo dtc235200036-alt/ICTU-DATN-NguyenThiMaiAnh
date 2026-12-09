@@ -47,7 +47,11 @@ def _nfc(value: str) -> str:
 
 
 def _load_csv(name: str) -> list[dict[str, str]]:
-    with open(SEED_DATA_DIR / name, encoding="utf-8-sig", newline="") as f:
+    path = SEED_DATA_DIR / name
+    if not path.exists():
+        # Danh sách thật không nằm trong git: bản clone mới dùng danh sách mẫu hư cấu (*.mau.csv).
+        path = path.with_suffix(".mau.csv")
+    with open(path, encoding="utf-8-sig", newline="") as f:
         return [
             {k: _nfc(v.strip()) for k, v in row.items()}
             for row in csv.DictReader(f)

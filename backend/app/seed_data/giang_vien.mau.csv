@@ -1,0 +1,71 @@
+ma_giang_vien,ho_ten,hoc_vi,email,bo_mon
+GV001,Trần Thu Tú,TS.,gv001@ictu.edu.vn,Kỹ thuật phần mềm
+GV002,Đỗ Quang Hoa,TS.,gv002@ictu.edu.vn,Công nghệ phần mềm
+GV003,Đặng Thị Linh,TS.,gv003@ictu.edu.vn,Công nghệ phần mềm
+GV004,Lê Văn Giang,TS.,gv004@ictu.edu.vn,Công nghệ phần mềm
+GV005,Hồ Phương Khoa,TS.,gv005@ictu.edu.vn,Công nghệ phần mềm
+GV006,Hoàng Gia Mai,ThS.,gv006@ictu.edu.vn,Công nghệ phần mềm
+GV007,Lý Thị Tú,ThS.,gv007@ictu.edu.vn,Công nghệ phần mềm
+GV008,Phạm Ngọc Yến,ThS.,gv008@ictu.edu.vn,Công nghệ phần mềm
+GV009,Trần Hải Trang,ThS.,gv009@ictu.edu.vn,Công nghệ phần mềm
+GV010,Trần Phương Yến,ThS.,gv010@ictu.edu.vn,Công nghệ phần mềm
+GV011,Hồ Thu Lan,ThS.,gv011@ictu.edu.vn,Công nghệ phần mềm
+GV012,Đặng Tuấn Tâm,ThS.,gv012@ictu.edu.vn,Công nghệ phần mềm
+GV013,Đinh Phương Khoa,ThS.,gv013@ictu.edu.vn,Công nghệ phần mềm
+GV014,Phạm Khánh Tâm,TS.,gv014@ictu.edu.vn,Khoa học máy tính
+GV015,Đỗ Minh Phúc,TS.,gv015@ictu.edu.vn,Khoa học máy tính
+GV016,Đặng Thu Bình,TS.,gv016@ictu.edu.vn,Khoa học máy tính
+GV017,Đỗ Phương Huy,TS.,gv017@ictu.edu.vn,Khoa học máy tính
+GV018,Đỗ Thanh Khoa,TS.,gv018@ictu.edu.vn,Khoa học máy tính
+GV019,Đặng Khánh Huy,TS.,gv019@ictu.edu.vn,Khoa học máy tính
+GV020,Phạm Khánh Yến,TS.,gv020@ictu.edu.vn,Khoa học máy tính
+GV021,Dương Phương Nam,TS.,gv021@ictu.edu.vn,Khoa học máy tính
+GV022,Lê Ngọc Phúc,ThS.,gv022@ictu.edu.vn,Khoa học máy tính
+GV023,Hoàng Thu Khoa,TS.,gv023@ictu.edu.vn,Hệ thống thông tin
+GV024,Trần Tuấn Tâm,TS.,gv024@ictu.edu.vn,Hệ thống thông tin
+GV025,Phạm Văn Hiếu,ThS.,gv025@ictu.edu.vn,Hệ thống thông tin
+GV026,Hồ Phương Lan,ThS.,gv026@ictu.edu.vn,Hệ thống thông tin
+GV027,Dương Ngọc Vy,ThS.,gv027@ictu.edu.vn,Hệ thống thông tin
+GV028,Mai Bảo Dũng,ThS.,gv028@ictu.edu.vn,Hệ thống thông tin
+GV029,Ngô Ngọc Long,TS.,gv029@ictu.edu.vn,Hệ thống thông tin
+GV030,Ngô Hải Tâm,ThS.,gv030@ictu.edu.vn,Hệ thống thông tin
+GV031,Bùi Phương Long,TS.,gv031@ictu.edu.vn,Mạng và an toàn thông tin
+GV032,Ngô Thị Linh,TS.,gv032@ictu.edu.vn,Mạng và an toàn thông tin
+GV033,Đinh Tuấn Mai,ThS.,gv033@ictu.edu.vn,Mạng và an toàn thông tin
+GV034,Lý Bảo Nam,TS.,gv034@ictu.edu.vn,Công nghệ phần mềm
+GV035,Hồ Ngọc Sơn,TS.,gv035@ictu.edu.vn,Công nghệ phần mềm
+GV036,Đặng Ngọc An,TS.,gv036@ictu.edu.vn,Công nghệ phần mềm
+GV037,Lý Ngọc Long,ThS.,gv037@ictu.edu.vn,Công nghệ phần mềm
+GV038,Dương Ngọc Huy,ThS.,gv038@ictu.edu.vn,Công nghệ phần mềm
+GV039,Lý Thanh An,ThS.,gv039@ictu.edu.vn,Công nghệ phần mềm
+GV040,Vũ Hải Nam,,gv040@ictu.edu.vn,Công nghệ phần mềm
+GV041,Nguyễn Phương An,TS.,gv041@ictu.edu.vn,Khoa học máy tính
+GV042,Đinh Khánh Khoa,TS.,gv042@ictu.edu.vn,Khoa học máy tính
+GV043,Đỗ Quang Bình,TS.,gv043@ictu.edu.vn,Khoa học máy tính
+GV044,Trần Gia Lan,TS.,gv044@ictu.edu.vn,Khoa học máy tính
+GV045,Đặng Thu Long,TS.,gv045@ictu.edu.vn,Khoa học máy tính
+GV046,Hoàng Tuấn Tú,ThS. (NCS),gv046@ictu.edu.vn,Khoa học máy tính
+GV047,Hoàng Văn Hiếu,ThS.,gv047@ictu.edu.vn,Khoa học máy tính
+GV048,Phạm Văn Chi,ThS.,gv048@ictu.edu.vn,Khoa học máy tính
+GV049,Phạm Minh Bình,ThS.,gv049@ictu.edu.vn,Khoa học máy tính
+GV050,Dương Ngọc Tâm,ThS.,gv050@ictu.edu.vn,Khoa học máy tính
+GV051,Đỗ Thanh Dũng,ThS.,gv051@ictu.edu.vn,Khoa học máy tính
+GV052,Ngô Phương Quân,ThS.,gv052@ictu.edu.vn,Khoa học máy tính
+GV053,Đỗ Bảo Tâm,TS.,gv053@ictu.edu.vn,Hệ thống thông tin
+GV054,Nguyễn Thu Giang,TS.,gv054@ictu.edu.vn,Hệ thống thông tin
+GV055,Trần Tuấn Mai,ThS.,gv055@ictu.edu.vn,Hệ thống thông tin
+GV056,Phạm Thị Tú,ThS.,gv056@ictu.edu.vn,Hệ thống thông tin
+GV057,Trần Thị Chi,ThS.,gv057@ictu.edu.vn,Hệ thống thông tin
+GV058,Hồ Tuấn Vy,ThS.,gv058@ictu.edu.vn,Hệ thống thông tin
+GV059,Dương Hải Bình,ThS.,gv059@ictu.edu.vn,Hệ thống thông tin
+GV060,Lê Thanh Quân,ThS.,gv060@ictu.edu.vn,Hệ thống thông tin
+GV061,Dương Văn Yến,ThS. (NCS),gv061@ictu.edu.vn,Mạng và an toàn thông tin
+GV062,Lý Tuấn Khoa,ThS. (NCS),gv062@ictu.edu.vn,Mạng và an toàn thông tin
+GV063,Đặng Ngọc Quân,ThS. (NCS),gv063@ictu.edu.vn,Mạng và an toàn thông tin
+GV064,Ngô Tuấn Nam,ThS. (NCS),gv064@ictu.edu.vn,Mạng và an toàn thông tin
+GV065,Phạm Văn Mai,ThS. (NCS),gv065@ictu.edu.vn,Mạng và an toàn thông tin
+GV066,Hoàng Minh Huy,ThS.,gv066@ictu.edu.vn,Mạng và an toàn thông tin
+GV067,Ngô Quang Hà,TS.,gv067@ictu.edu.vn,Mạng và an toàn thông tin
+GV068,Hồ Hải Tú,ThS.,gv068@ictu.edu.vn,Mạng và an toàn thông tin
+GV069,Nguyễn Thị Nam,ThS.,gv069@ictu.edu.vn,Mạng và an toàn thông tin
+GV070,Hồ Hải Nga,ThS.,gv070@ictu.edu.vn,Mạng và an toàn thông tin

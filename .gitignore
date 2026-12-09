@@ -18,6 +18,7 @@ frontend/dist/
 
 # Dữ liệu cá nhân thật (danh sách SV/GV) — chỉ giữ cục bộ, không đẩy lên repo public
 backend/app/seed_data/*.csv
+!backend/app/seed_data/*.mau.csv
 
 # Bài báo tham khảo có bản quyền — chỉ giữ cục bộ
 docs/tham-khao/*.pdf
