@@ -2,71 +2,59 @@
 
 \begin{document}
 
-\textit{Chương này trình bày quá trình triển khai hệ thống: môi trường và cách cài đặt, cách các thành phần theo kiến trúc ở chương 3 được cài đặt, kết quả cài đặt các chức năng, các yêu cầu phi chức năng và bảo vệ hệ thống, dữ liệu thử nghiệm, kết quả kiểm thử, đánh giá và hướng dẫn sử dụng.}
 
 %=====================================================================
 \section{Môi trường và cài đặt hệ thống}\label{sec:c4-moi-truong}
 %=====================================================================
 
-Hệ thống được phát triển, kiểm thử và đo đạc trên máy cá nhân của sinh viên (AMD Ryzen 7 7735HS 16 luồng, 26~GB RAM, Ubuntu 26.04 LTS), sau đó triển khai thử nghiệm trên một máy chủ ảo Linux (6 vCPU Intel Xeon Platinum 8272CL 2,60~GHz, 16~GB RAM, Ubuntu 22.04.5 LTS). Máy chủ dùng chung với các dự án khác đã chiếm cổng 80/443, nên Apache được công bố ở cổng 8088 (HTTP) và 8443 (HTTPS). Hai môi trường chạy cùng một bộ cấu hình Docker Compose, chỉ khác giá trị biến môi trường. Yêu cầu tối thiểu để cài đặt là một máy Linux có Docker Engine, Docker Compose v2, tối thiểu 10~GB dung lượng trống và từ 4~GB RAM; Internet chỉ cần trong lúc cài đặt. Bảng~\ref{tab:c4-thu-vien} liệt kê phiên bản các công nghệ chính, được khóa cố định trong các tệp \path{uv.lock}, \path{package-lock.json} để mọi lần cài đặt cho cùng một kết quả.
+Hệ thống được phát triển, kiểm thử và đo đạc trên máy cá nhân của sinh viên (AMD Ryzen 7 7735HS 16 luồng, 26~GB RAM, Ubuntu 26.04 LTS) và triển khai thử nghiệm trên một máy chủ ảo Linux (6 vCPU Intel Xeon Platinum 8272CL 2,60~GHz, 16~GB RAM, Ubuntu 22.04.5 LTS), nơi Apache dùng cổng 8088 (HTTP) và 8443 (HTTPS) vì cổng 80/443 đã có dự án khác dùng. Hai môi trường dùng cùng cấu hình Docker Compose. Yêu cầu tối thiểu là máy Linux có Docker Engine, Docker Compose v2, 10~GB trống và 4~GB RAM; Internet chỉ cần khi cài đặt. Phiên bản các công nghệ chính (Bảng~\ref{tab:c4-thu-vien}) được khóa trong \path{uv.lock} và \path{package-lock.json}.
 
 {\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|p{2.3cm}|p{6.2cm}|p{6.1cm}|}
+\begin{longtable}{|p{2.6cm}|p{12.0cm}|}
 \caption{Công nghệ và thư viện chính}\label{tab:c4-thu-vien}\\
 \hline
-\textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} & \textbf{Vai trò} \\
+\textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} & \textbf{Vai trò} \\
+\textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} \\
 \hline
 \endhead
 \hline
 \endlastfoot
-Web API & Python 3.12, FastAPI 0.141, Uvicorn 0.54, Pydantic 2.13, SQLAlchemy 2.0.54, Alembic 1.20, PyJWT 2.15, bcrypt 5.0, python-docx 1.2, PyMuPDF 1.28 & Khung API, ORM và migration, ký JWT, băm mật khẩu, trích xuất văn bản DOCX/PDF \\
+Web API & Python 3.12, FastAPI 0.141, Uvicorn 0.54, Pydantic 2.13, SQLAlchemy 2.0.54, Alembic 1.20, PyJWT 2.15, bcrypt 5.0, python-docx 1.2, PyMuPDF 1.28 \\
 \hline
-Dịch vụ AI & sentence-transformers 6.1, PyTorch 2.14 (CPU), underthesea 9.5, faiss-cpu 1.15, NumPy 2.5; mô hình \path{bkai-foundation-models/vietnamese-bi-encoder} & Mã hóa câu thành vector~\cite{bkaibiencoder}, tách từ tiếng Việt~\cite{underthesea}, chỉ mục vector~\cite{faiss2021}, chỉ mục vân tay văn bản (winnowing~\cite{schleimer2003}) tự cài đặt \\
+Dịch vụ AI & sentence-transformers 6.1 với mô hình \path{bkai-foundation-models/vietnamese-bi-encoder}~\cite{bkaibiencoder}, PyTorch 2.14 (CPU), underthesea 9.5~\cite{underthesea}, faiss-cpu 1.15~\cite{faiss2021}, NumPy 2.5; chỉ mục vân tay văn bản (winnowing~\cite{schleimer2003}) tự cài đặt \\
 \hline
-Client Web & React 18.3, TypeScript 5.9, Vite 7.3, Ant Design 5.29, TanStack Query 5.104, React Router 7.18, Zustand 5 & Giao diện, quản lý dữ liệu từ máy chủ, định tuyến, trạng thái phiên \\
+Client Web & React 18.3, TypeScript 5.9, Vite 7.3, Ant Design 5.29, TanStack Query 5.104, React Router 7.18, Zustand 5 \\
 \hline
-CSDL & MySQL 8.4 & Hai schema \texttt{thesis\_core}, \texttt{thesis\_ai}, bảng mã \texttt{utf8mb4\_vietnamese\_ci} \\
+CSDL & MySQL 8.4, bảng mã \texttt{utf8mb4\_vietnamese\_ci} \\
 \hline
-Triển khai & Apache HTTP Server 2.4, Docker Compose & Reverse proxy, HTTPS, phục vụ client tĩnh; chạy các container \\
+Triển khai & Apache HTTP Server 2.4 (reverse proxy, HTTPS), Docker Compose \\
 \hline
-Kiểm thử & pytest 8, Chrome headless, Bash, curl & Kiểm thử đơn vị, tích hợp, giao diện, end-to-end \\
+Kiểm thử & pytest 8, Chrome headless, Bash, curl \\
 \end{longtable}
 }
 
-Mỗi thành phần được đóng gói thành một image Docker, toàn bộ hệ thống được mô tả trong tệp \path{deploy/docker-compose.yml}~\cite{dockercompose} (Hình~\ref{fig:c4-docker-compose}). Sơ đồ này hiện thực hai vùng của sơ đồ triển khai mức thiết kế (Hình~\ref{fig:c3-trien-khai}): vùng công khai chỉ có container \textit{apache}, công bố cổng 80 và 443, phục vụ bản build tĩnh của client và chuyển tiếp \texttt{/api/}; vùng nội bộ là mạng Docker \texttt{ntma-internal}, gồm \textit{api} (Web API, cổng 8001), \textit{ai} (dịch vụ AI, cổng 8002, hệ thống tệp chỉ đọc, chạy ngoại tuyến), \textit{mysql} và hai service chạy một lần \textit{ai-db-init}, \textit{ai-migrate} tạo và nâng cấp schema của dịch vụ AI. Web API và dịch vụ AI không công bố cổng ra máy chủ; MySQL chỉ mở cổng trên \texttt{127.0.0.1} cho quản trị viên. Dữ liệu cần giữ qua các lần cập nhật nằm trong ba volume: \texttt{mysql-data}, \texttt{uploads-data} (nằm ngoài \texttt{DocumentRoot} của Apache) và \texttt{ai-models}.
+Mỗi thành phần là một container, mô tả trong \path{deploy/docker-compose.yml}~\cite{dockercompose} theo đúng sơ đồ triển khai ở Hình~\ref{fig:c3-trien-khai}: Apache là container duy nhất công bố cổng ra ngoài; mạng nội bộ \texttt{ntma-internal} gồm \textit{api} (cổng 8001), \textit{ai} (cổng 8002, hệ thống tệp chỉ đọc, chạy ngoại tuyến), \textit{mysql} và hai service chạy một lần tạo, nâng cấp schema của dịch vụ AI; dữ liệu cần giữ nằm trong ba volume \texttt{mysql-data}, \texttt{uploads-data} và \texttt{ai-models}. Schema \texttt{thesis\_core} có 20 migration Alembic~\cite{alembic}, \texttt{thesis\_ai} có ba; tài khoản CSDL của dịch vụ AI bị từ chối khi truy cập \texttt{thesis\_core}, và mọi cột văn bản dùng \texttt{utf8mb4\_vietnamese\_ci}~\cite{mysqlutf8mb4}.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth]{chuong_4/so-do-docker-compose.png}
-    \caption{Sơ đồ cài đặt hệ thống bằng Docker Compose}
-    \label{fig:c4-docker-compose}
-\end{figure}
-
-Một máy chủ MySQL chứa hai schema tách biệt, mỗi schema có tài khoản CSDL riêng: \texttt{thesis\_core} là dữ liệu nghiệp vụ của Web API, được tạo và nâng cấp bằng 20 migration Alembic~\cite{alembic}; \texttt{thesis\_ai} là dữ liệu của dịch vụ AI (văn bản nguồn đã chuẩn hóa, các câu, vector embedding), có ba migration riêng. Tài khoản của dịch vụ AI bị từ chối nếu truy cập \texttt{thesis\_core}. Mọi cột văn bản dùng \texttt{utf8mb4\_vietnamese\_ci}~\cite{mysqlutf8mb4}, nên tìm kiếm và sắp xếp tiếng Việt đúng thứ tự từ điển.
-
-Việc cài mới hoặc nâng cấp được gói trong một lệnh \texttt{bash deploy/install.sh}, chạy lại an toàn: tập lệnh kiểm tra điều kiện, sinh tệp biến môi trường với các bí mật ngẫu nhiên và chứng chỉ TLS tự ký, tải trước trọng số mô hình (khoảng 518~MiB, bước duy nhất cần Internet), khởi động và chờ mọi service ở trạng thái healthy, kiểm tra migration và tài khoản, rồi nạp 300 đề tài kho và 25 đồ án nguồn vào dịch vụ AI. Hai lần cài từ đầu với volume hoàn toàn mới mất 216~s (máy cũ, có sẵn bộ đệm build Docker) và 545~s (máy hiện tại, không có bộ đệm), đều kết thúc thành công không cần thao tác tay.
+Cài mới hoặc nâng cấp bằng một lệnh \texttt{bash deploy/install.sh}, chạy lại an toàn: tập lệnh kiểm tra điều kiện, sinh tệp biến môi trường với bí mật ngẫu nhiên và chứng chỉ TLS tự ký, tải trước trọng số mô hình (khoảng 518~MiB, bước duy nhất cần Internet), chờ mọi service ở trạng thái healthy rồi nạp 300 đề tài kho và 25 đồ án nguồn vào dịch vụ AI. Hai lần cài từ đầu với volume mới mất 216~s (có bộ đệm build) và 545~s (không có), đều không cần thao tác tay.
 
 %=====================================================================
 \section{Cài đặt các thành phần theo kiến trúc}
 %=====================================================================
 
-\textbf{Web API} là ứng dụng FastAPI~\cite{fastapi} sở hữu toàn bộ nghiệp vụ, gồm 17 nhóm router với tiền tố \texttt{/api}, mỗi nhóm ứng với một module nghiệp vụ; tài liệu OpenAPI được sinh tự động tại \path{/api/docs} (tắt ở môi trường production). Mã nguồn tổ chức theo tầng: \path{routers/} khai báo endpoint và vai trò được phép, \path{services/} chứa nghiệp vụ, \path{models/} là các lớp thực thể SQLAlchemy, \path{schemas/} là các model Pydantic. Các chuyển trạng thái quan trọng (nộp, duyệt đề cương) dùng câu lệnh \texttt{UPDATE} có điều kiện trên trạng thái cũ hoặc \texttt{SELECT ... FOR UPDATE}, nên khi hai người thao tác đồng thời chỉ một thao tác thành công, thao tác còn lại nhận mã 409. Tệp tải lên được trích xuất văn bản bằng python-docx (DOCX) hoặc PyMuPDF (PDF). Với PDF, Web API dựng lại từng dòng từ vị trí của từng ký tự, vì PyMuPDF 1.28 không chèn dấu cách sau các chữ có dấu thuộc khối Unicode U+1E00--U+1EFF khi PDF (thường sinh từ LaTeX) không chứa ký tự dấu cách thật, làm các âm tiết bị dính liền (``hệthống''). Trên 104 PDF đồ án thật, số lần xuất hiện ở dạng dính liền của 6 cụm từ thông dụng giảm từ 39\,663 xuống 0; đổi lại, trích xuất chậm hơn khoảng 3,4 lần (trung vị 0,35 giây mỗi tệp).
+\textbf{Web API} là ứng dụng FastAPI~\cite{fastapi} gồm 17 nhóm router dưới \texttt{/api}; tài liệu OpenAPI sinh tại \path{/api/docs} được tắt ở môi trường production. Các chuyển trạng thái quan trọng dùng \texttt{UPDATE} có điều kiện trên trạng thái cũ hoặc \texttt{SELECT ... FOR UPDATE}, nên khi hai người thao tác đồng thời chỉ một thao tác thành công, thao tác kia nhận mã 409. Văn bản được trích xuất bằng python-docx hoặc PyMuPDF. Với PDF không chứa dấu cách thật (thường sinh từ LaTeX), PyMuPDF 1.28 làm dính các âm tiết có chữ thuộc khối U+1E00--U+1EFF (``hệthống''), nên Web API dựng lại từng dòng từ vị trí của từng ký tự: trên 104 PDF đồ án thật, số lần dính liền của 6 cụm từ thông dụng giảm từ 39\,663 xuống 0, đổi lại trích xuất chậm hơn khoảng 3,4 lần (trung vị 0,35 giây mỗi tệp).
 
-\textbf{Client Web} là ứng dụng React một trang~\cite{react} viết bằng TypeScript~\cite{typescript}, build bằng Vite~\cite{vite} thành tệp tĩnh do Apache phục vụ, dùng bộ thành phần Ant Design~\cite{antd}. Mỗi route khai báo danh sách vai trò được phép và menu được sinh từ cùng danh sách, nên mỗi vai trò chỉ thấy chức năng của mình; quyết định cho phép luôn nằm ở Web API. Mọi lời gọi API đi qua TanStack Query~\cite{tanstackquery}; access token chỉ giữ trong bộ nhớ, refresh token nằm trong cookie \texttt{HttpOnly}.
+\textbf{Client Web} là ứng dụng React một trang~\cite{react} viết bằng TypeScript~\cite{typescript}, build bằng Vite~\cite{vite} thành tệp tĩnh, dùng Ant Design~\cite{antd} và TanStack Query~\cite{tanstackquery}. Menu được sinh từ danh sách vai trò khai báo ở từng route, còn quyết định cho phép luôn nằm ở Web API.
 
-\textbf{Dịch vụ AI} là một ứng dụng FastAPI riêng, sở hữu schema \texttt{thesis\_ai}, cung cấp năm endpoint \texttt{/ingest}, \texttt{/check-title}, \texttt{/check-document}, \texttt{/reindex} và \texttt{/health}; mọi endpoint trừ \texttt{/health} yêu cầu header \texttt{X-API-Key}. Khi khởi động, dịch vụ nạp mô hình \texttt{vietnamese-bi-encoder}~\cite{bkaibiencoder} từ volume và dựng hai chỉ mục FAISS trong bộ nhớ, một cho tên đề tài, một cho các câu của tài liệu. Chỉ mục dùng tích vô hướng trên vector đã chuẩn hóa (tương đương cosine) và cho phép thêm, xóa theo định danh, nên nạp một nguồn mới chỉ mã hóa đúng nguồn đó. Việc mã hóa được chia thành lô con 32 câu, nên một lời gọi kiểm tra tên đến giữa lúc đang kiểm tra một báo cáo dài chỉ phải chờ tối đa một lô con.
-
-\textbf{Giao tiếp giữa các thành phần.} Trình duyệt chỉ nói chuyện với Apache qua HTTPS; Apache chuyển các yêu cầu \texttt{/api/} sang Web API qua \texttt{mod\_proxy}~\cite{apachemodproxy}. Web API là thành phần duy nhất gọi dịch vụ AI, bằng REST JSON trong mạng nội bộ, chỉ gửi văn bản đã trích xuất. Kiểm tra trùng lặp tài liệu chạy bất đồng bộ: Web API lưu tệp, tạo bản ghi kết quả ở trạng thái \textit{Đang kiểm tra}, trả mã 202 ngay rồi gọi dịch vụ AI trong \texttt{BackgroundTasks}; client thăm dò cho tới khi nhận \textit{Hoàn tất} hoặc \textit{Lỗi}. Nếu dịch vụ AI tạm ngừng, việc nộp vẫn thành công và kết quả có nút \textit{Kiểm tra lại}. Sau mỗi lần ghi đề tài, bản ghi kho hoặc tài liệu, Web API đẩy dữ liệu sang \texttt{/ingest} để kho so sánh luôn cập nhật.
+\textbf{Dịch vụ AI} là ứng dụng FastAPI riêng; mọi endpoint trừ \texttt{/health} yêu cầu header \texttt{X-API-Key}. Khi khởi động, dịch vụ nạp mô hình từ volume và dựng hai chỉ mục FAISS trong bộ nhớ, cho tên đề tài và cho câu tài liệu; chỉ mục cho thêm, xóa theo định danh nên nạp một nguồn mới chỉ mã hóa đúng nguồn đó. Việc mã hóa chia thành lô con 32 câu, nên một lời gọi kiểm tra tên đến giữa lúc đang kiểm tra một báo cáo dài chỉ chờ tối đa một lô con. Giao tiếp giữa các thành phần theo đúng thiết kế ở chương 3 (kiểm tra tên đồng bộ, kiểm tra tài liệu bất đồng bộ, đẩy dữ liệu sang \texttt{/ingest} sau mỗi lần ghi); nếu dịch vụ AI tạm ngừng, việc nộp vẫn thành công và kết quả có nút \textit{Kiểm tra lại}.
 
 %=====================================================================
 \section{Kết quả cài đặt các chức năng}
 %=====================================================================
 
-Bảng~\ref{tab:c4-tong-hop-uc} tổng hợp các chức năng đã cài đặt theo từng UC; các hình sau đó là ảnh chụp giao diện thật, chụp tự động bằng Chrome headless ở khung 1440$\times$900 điểm ảnh trên một bản cài đặt riêng với dữ liệu hư cấu (mục~\ref{sec:c4-du-lieu}), không chứa dữ liệu của người thật.
+Bảng~\ref{tab:c4-tong-hop-uc} tổng hợp các chức năng đã cài đặt theo UC. Các hình sau là ảnh chụp giao diện thật, chụp tự động bằng Chrome headless ở khung 1440$\times$900 điểm ảnh trên một bản cài đặt riêng với dữ liệu hư cấu (mục~\ref{sec:c4-du-lieu}).
 
 {\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{2.6cm}|p{9.4cm}|p{2.6cm}|}
@@ -95,109 +83,63 @@ UC5 -- Quản lý kho đồ án & Tra cứu, xem chi tiết, tải báo cáo; t�
 \end{longtable}
 }
 
-\textbf{UC0. Chức năng chung.} Sau khi đăng nhập, mỗi vai trò có một trang tổng quan riêng. Trang của giảng viên tập trung vào việc cần xử lý (sinh viên chưa có đề tài, đề cương chờ duyệt, báo cáo tiến độ chờ nhận xét), mỗi việc có nút đi thẳng tới thao tác tương ứng (Hình~\ref{fig:c4-gv-tong-quan}). Bộ môn quản lý tài khoản, đợt đồ án, phân công GVHD, danh mục định hướng và các ngưỡng cảnh báo trùng lặp (Hình~\ref{fig:c4-nguong}); mỗi ngưỡng hiển thị giá trị đề xuất từ bước hiệu chỉnh (mục~\ref{sec:c4-kiem-thu}) và chỉ áp dụng cho các lần kiểm tra sau. Hình là bốn ngưỡng đang dùng trên stack kiểm thử, bằng các giá trị hiệu chỉnh. Người dùng mở chức năng không thuộc vai trò của mình sẽ thấy trang 403.
+\textbf{UC0. Chức năng chung.} Mỗi vai trò có trang tổng quan riêng, liệt kê việc cần xử lý kèm nút đi thẳng tới thao tác. Bộ môn cấu hình các ngưỡng cảnh báo trùng lặp (Hình~\ref{fig:c4-nguong}, đang bằng giá trị hiệu chỉnh ở mục~\ref{sec:c4-kiem-thu}); ngưỡng mới chỉ áp dụng cho các lần kiểm tra sau.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{chuong_4/c0-gv-tong-quan.png}
-    \caption{Tổng quan của giảng viên: việc cần xử lý}
-    \label{fig:c4-gv-tong-quan}
-\end{figure}
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.8\textwidth]{chuong_4/c0-bm-nguong.png}
     \caption{Cấu hình ngưỡng cảnh báo trùng lặp}
     \label{fig:c4-nguong}
 \end{figure}
 
-Giảng viên và Bộ môn còn tải được một tệp DOCX hoặc PDF bất kỳ lên trang \textit{Kiểm tra đạo văn} để kiểm tra với kho; tệp không được lưu hay đưa vào chỉ mục, và chỉ người tải lên xem được kết quả (Hình~\ref{fig:c4-kiem-tra-dao-van}).
+\textbf{UC1. Quản lý đề tài.} Khi GVHD nhập tên đề tài để giao, client gọi API kiểm tra trùng tên; Hình~\ref{fig:c4-canh-bao-ten} là trường hợp tên mới diễn đạt lại một đề tài trong kho, tỷ lệ tương đồng 81,92\%, trên ngưỡng 67,8\%. Cảnh báo chỉ là gợi ý, GVHD vẫn có thể chọn \textit{Vẫn giao đề tài}.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{chuong_4/c0-kiem-tra-dao-van.png}
-    \caption{Kiểm tra trùng lặp một tệp tải lên}
-    \label{fig:c4-kiem-tra-dao-van}
-\end{figure}
-
-\textbf{UC1. Quản lý đề tài.} Sinh viên thống nhất đề tài với GVHD ngoài hệ thống, sau đó GVHD giao đề tài trên hệ thống cho sinh viên trong lớp hướng dẫn. Khi GVHD nhập tên đề tài, client gọi API kiểm tra trùng tên; Hình~\ref{fig:c4-canh-bao-ten} là trường hợp tên mới diễn đạt lại một đề tài trong kho, với tỷ lệ tương đồng 81,92\%, trên ngưỡng 67,8\%. Cảnh báo chỉ mang tính gợi ý: GVHD có thể sửa tên hoặc chọn \textit{Vẫn giao đề tài}. Danh sách đề tài (Hình~\ref{fig:c4-ds-de-tai}) lọc được theo đợt, trạng thái, GVHD, định hướng; mỗi vai trò chỉ thấy đề tài trong phạm vi của mình.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.8\textwidth]{chuong_4/c1-gv-canh-bao-trung-ten.png}
     \caption{Cảnh báo trùng tên đề tài khi GVHD giao đề tài}
     \label{fig:c4-canh-bao-ten}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{chuong_4/c1-bm-danh-sach-de-tai.png}
-    \caption{Danh sách đề tài của đợt}
-    \label{fig:c4-ds-de-tai}
-\end{figure}
+\textbf{UC2. Quản lý đề cương.} Đề cương được duyệt hai cấp: sinh viên nộp, GVHD duyệt và nộp lên Bộ môn, Lãnh đạo Bộ môn phê duyệt bằng bản PDF đã ký. Màn hình duyệt của GVHD gom thông tin đề cương, các mục kiểm tra trước khi nộp lên Bộ môn, nội dung tệp và kết quả trùng lặp (Hình~\ref{fig:c4-gv-vuot-nguong}: đề cương trùng 48\% với một đồ án và 50,6\% tổng mọi nguồn, vượt cả hai ngưỡng 10,4\% và 14,8\%). Nút \textit{Xem chi tiết} mở trang kết quả (Hình~\ref{fig:c4-chi-tiet-trung-lap}): bên trái là các đồ án trùng kèm tỷ lệ, bên phải là từng đoạn trùng đặt cạnh đoạn nguồn, cụm từ trùng được tô sáng, mỗi đoạn có nhãn mức trùng và loại trùng (nguyên văn, sửa nhẹ hoặc ngữ nghĩa).
 
-\textbf{UC2. Quản lý đề cương.} Đề cương đi qua quy trình duyệt hai cấp: sinh viên nộp, GVHD duyệt và nộp lên Bộ môn, Lãnh đạo Bộ môn phê duyệt bằng bản PDF đề cương đã ký. Sau khi sinh viên nộp, phiên bản mới có trạng thái \textit{Đang kiểm tra} rồi chuyển sang \textit{Hoàn tất} kèm tỷ lệ trùng (Hình~\ref{fig:c4-sv-nop-de-cuong}).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{chuong_4/c2-sv-nop-de-cuong.png}
-    \caption{Sinh viên nộp đề cương và xem kết quả kiểm tra}
-    \label{fig:c4-sv-nop-de-cuong}
-\end{figure}
-
-Màn hình duyệt của GVHD đặt thông tin đề cương, danh sách kiểm tra trước khi nộp lên Bộ môn, nội dung tệp và kết quả kiểm tra trùng lặp trên cùng một trang (Hình~\ref{fig:c4-gv-vuot-nguong}: đề cương trùng 48\% với một đồ án trong kho và 50,6\% tổng mọi nguồn, vượt cả hai ngưỡng 10,4\% và 14,8\%; tên tệp và định hướng đều hợp lệ, chỉ mục nội dung chưa đạt). Nút \textit{Xem chi tiết} mở trang kết quả chi tiết (Hình~\ref{fig:c4-chi-tiet-trung-lap}): bên trái là danh sách đồ án trùng kèm tỷ lệ; bên phải là từng đoạn trùng đặt cạnh đoạn nguồn, cụm từ trùng được tô sáng, mỗi đoạn có nhãn mức trùng và loại trùng (nguyên văn, sửa nhẹ hoặc ngữ nghĩa).
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.85\textwidth]{chuong_4/c2-gv-duyet-vuot-nguong.png}
     \caption{GVHD xem đề cương có tỷ lệ trùng vượt ngưỡng}
     \label{fig:c4-gv-vuot-nguong}
 \end{figure}
 
-Trước khi nộp lên Bộ môn, hệ thống kiểm tra tên tệp đúng quy tắc \textit{[Mã định hướng].[MSSV].[Họ tên].[Lớp].pdf} và mã định hướng khớp định hướng của đề tài (điều kiện bắt buộc), còn kết quả trùng lặp chỉ để Bộ môn tham khảo; nếu lỗi duy nhất là tên tệp, GVHD có thể bấm \textit{Đổi tên theo mẫu}. Ở cấp Bộ môn, Lãnh đạo Bộ môn xem lại các mục kiểm tra, tải đề cương về, ký ngoài hệ thống rồi tải bản PDF đã ký lên để phê duyệt, hoặc trả lại kèm nhận xét bắt buộc (Hình~\ref{fig:c4-bm-cho-duyet}). Hệ thống chỉ yêu cầu tệp tải lên là PDF, không đọc hay xác minh chữ ký trong tệp. Bản đã ký được lưu vào thư mục đề cương của đợt, và Bộ môn tải được toàn bộ thư mục dưới dạng một tệp ZIP để nộp về khoa.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{chuong_4/c2-chi-tiet-trung-lap.png}
     \caption{Chi tiết kết quả kiểm tra trùng lặp: đoạn nộp cạnh đoạn nguồn}
     \label{fig:c4-chi-tiet-trung-lap}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{chuong_4/c2-bm-cho-phe-duyet.png}
-    \caption{Bộ môn phê duyệt đề cương bằng bản PDF đã ký}
-    \label{fig:c4-bm-cho-duyet}
-\end{figure}
+Trước khi nộp lên Bộ môn, tên tệp phải đúng mẫu \textit{[Mã định hướng].[MSSV].[Họ tên].[Lớp].pdf} và mã định hướng phải khớp đề tài, còn kết quả trùng lặp chỉ để tham khảo; nếu chỉ sai tên tệp, GVHD bấm \textit{Đổi tên theo mẫu}. Lãnh đạo Bộ môn tải đề cương về, ký ngoài hệ thống rồi tải bản PDF đã ký lên để phê duyệt, hoặc trả lại kèm nhận xét bắt buộc. Hệ thống chỉ yêu cầu tệp tải lên là PDF, không đọc hay xác minh chữ ký trong tệp. Bản đã ký được lưu vào thư mục đề cương của đợt, tải được dưới dạng ZIP để nộp về khoa.
 
-\textbf{UC3. Quản lý tiến độ thực hiện.} Bộ môn thiết lập các mốc tiến độ của đợt. Sinh viên nộp báo cáo theo từng mốc; hệ thống ghi nhận nộp đúng hạn hay trễ hạn và hiển thị đánh giá của GVHD (Hình~\ref{fig:c4-sv-tien-do}). GVHD gửi nhận xét kèm đánh giá \textit{Đạt}, \textit{Cần cải thiện} hoặc \textit{Chưa đạt}; Bộ môn theo dõi tiến độ toàn khoa và lọc được sinh viên trễ mốc.
+\textbf{UC3. Quản lý tiến độ thực hiện.} Sinh viên nộp báo cáo theo mốc do Bộ môn thiết lập; hệ thống ghi nhận đúng hạn hay trễ hạn và hiển thị đánh giá của GVHD (Hình~\ref{fig:c4-sv-tien-do}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{chuong_4/c3-sv-bao-cao-tien-do.png}
     \caption{Sinh viên nộp báo cáo tiến độ theo mốc}
     \label{fig:c4-sv-tien-do}
 \end{figure}
 
-\textbf{UC4. Quản lý bảo vệ.} Sinh viên có đề cương đã được phê duyệt nộp báo cáo cuối, được kiểm tra trùng lặp như đề cương. Bộ môn lập hội đồng (3 đến 5 thành viên, đúng một chủ tịch), chọn ngày, giờ, phòng và thêm sinh viên vào lịch (Hình~\ref{fig:c4-hoi-dong}). Mỗi thành viên hội đồng chấm điểm và nhận xét từng sinh viên, kèm tóm tắt kiểm tra trùng lặp của báo cáo cuối (Hình~\ref{fig:c4-cham-diem}). Khi đủ điểm, Bộ môn chốt kết quả; điểm bảo vệ là trung bình cộng điểm của các thành viên, sau khi chốt không sửa được và đồ án tự động được lưu vào kho.
+\textbf{UC4. Quản lý bảo vệ.} Thành viên hội đồng chấm điểm, nhận xét từng sinh viên, kèm tóm tắt kiểm tra trùng lặp của báo cáo cuối (Hình~\ref{fig:c4-cham-diem}). Khi đủ điểm, Bộ môn chốt kết quả; điểm là trung bình cộng của các thành viên, không sửa được sau khi chốt, và đồ án tự động vào kho.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{chuong_4/c4-bm-hoi-dong.png}
-    \caption{Lập hội đồng và lịch bảo vệ}
-    \label{fig:c4-hoi-dong}
-\end{figure}
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.65\textwidth]{chuong_4/c4-gv-cham-diem.png}
     \caption{Thành viên hội đồng chấm điểm}
     \label{fig:c4-cham-diem}
 \end{figure}
 
-\textbf{UC5. Quản lý kho dữ liệu đồ án.} Kho lưu các đồ án đã bảo vệ, gồm đồ án tự lưu khi chốt bảo vệ và đồ án các khóa cũ do Bộ môn import từ tệp CSV. Mọi vai trò tra cứu được theo khóa, GVHD và từ khóa (Hình~\ref{fig:c4-kho-tim-kiem} là góc nhìn của sinh viên); riêng Bộ môn thấy thêm cột trạng thái chỉ mục AI, cho biết bản ghi đã vào kho so sánh hay chưa. Mỗi dòng import thành công được đẩy sang dịch vụ AI, nên tên đề tài cũ tham gia ngay vào các lần kiểm tra trùng tên sau đó.
+\textbf{UC5. Quản lý kho dữ liệu đồ án.} Mọi vai trò tra cứu kho theo khóa, GVHD và từ khóa (Hình~\ref{fig:c4-kho-tim-kiem}, góc nhìn của sinh viên); Bộ môn thấy thêm trạng thái chỉ mục AI của từng bản ghi, và mỗi dòng import CSV thành công được đẩy ngay sang dịch vụ AI.
 
-\begin{figure}[H]
+\begin{figure}[!ht]
     \centering
     \includegraphics[width=0.95\textwidth]{chuong_4/c5-kho-tim-kiem.png}
     \caption{Tra cứu kho đồ án}
@@ -208,94 +150,59 @@ Trước khi nộp lên Bộ môn, hệ thống kiểm tra tên tệp đúng quy
 \section{Cài đặt các yêu cầu phi chức năng}\label{sec:c4-phi-chuc-nang}
 %=====================================================================
 
-Ba yêu cầu phi chức năng gắn trực tiếp với mục tiêu của đề tài là kiểm tra trùng tên đề tài, kiểm tra trùng lặp tài liệu bằng AI và phân quyền theo vai trò. Bảo mật được trình bày ở mục~\ref{sec:c4-bao-ve}, kết quả đo ở mục~\ref{sec:c4-kiem-thu}.
-
 \subsection{Kiểm tra trùng lặp bằng AI}\label{sec:c4-ai-trung-lap}
 
-\textbf{Trùng tên đề tài.} Kiểm tra chạy đồng bộ ngay khi GVHD nhập xong tên đề tài. Web API chuẩn hóa tên về dạng Unicode NFC và gửi tên cùng ngưỡng tên hiện hành sang \texttt{/check-title} của dịch vụ AI, thời gian chờ 4 giây. Dịch vụ AI mã hóa tên thành vector 768 chiều, tìm 30 vector gần nhất trong chỉ mục tên đề tài (chứa các đề tài đã giao chưa vào kho và tên đồ án trong kho), gộp theo nguồn, lọc theo ngưỡng và trả tối đa 10 nguồn có cosine cao nhất; Web API bỏ các nguồn đã xóa hoặc trùng lặp và giữ 5 nguồn đầu. Kết quả chỉ là cảnh báo: khi dịch vụ AI không phản hồi, GVHD vẫn giao được đề tài. Kết quả tại thời điểm giao (kể cả ngưỡng đã dùng) được lưu kèm đề tài, và tên vừa giao được đẩy ngay vào chỉ mục.
+\textbf{Trùng tên đề tài.} Theo luồng ở chương 3, dịch vụ AI mã hóa tên thành vector 768 chiều, tìm 30 vector gần nhất trong chỉ mục tên (đề tài đã giao chưa vào kho và tên đồ án trong kho), gộp theo nguồn, lọc theo ngưỡng và trả tối đa 10 nguồn có cosine cao nhất; Web API bỏ nguồn đã xóa hoặc trùng lặp và giữ 5 nguồn đầu. Kết quả tại thời điểm giao, kể cả ngưỡng đã dùng, được lưu kèm đề tài.
 
-\textbf{Trùng lặp tài liệu.} Đề cương và báo cáo cuối được kiểm tra để chỉ ra ba thông tin: tỷ lệ trùng của tài liệu, các đồ án bị trùng kèm tỷ lệ với từng đồ án, và các đoạn trùng cụ thể. Dịch vụ AI xử lý văn bản đã trích xuất như sau:
+\textbf{Trùng lặp tài liệu.} Kết quả chỉ ra tỷ lệ trùng của tài liệu, các đồ án bị trùng kèm tỷ lệ và các đoạn trùng cụ thể. Dịch vụ AI xử lý văn bản đã trích xuất như sau:
 \begin{enumerate}
-    \item \textit{Loại phần mẫu chung.} Bìa, lời cam đoan, mục lục, danh mục hình và bảng, tài liệu tham khảo, phụ lục, tiêu đề chương mục, chú thích, số trang bị loại khỏi phép so sánh vì mọi đồ án đều giống nhau. Trên đồ án thật, sau khi bổ sung quy tắc cho dải chấm mục lục của PDF sinh từ LaTeX và dòng giá trị của bìa, số câu còn chứa dải chấm giảm từ 7\,176 xuống 0, số mảnh bìa còn sót giảm từ 106 xuống 7. Để quy tắc loại trừ không bị lợi dụng để che giấu nội dung, các mục mẫu chỉ được bỏ ở phần đầu và phần cuối tài liệu, có trần độ dài, và kết quả luôn ghi số dòng đã loại.
-    \item \textit{Tách câu và mã hóa.} Văn bản được chuẩn hóa NFC (kể cả chữ ư mà font TCVN3 mã hóa thành ký tự khác), nối các dòng bị PDF ngắt rồi tách thành câu; câu ngắn hơn 6 âm tiết bị bỏ qua, câu dài hơn 120 âm tiết được cắt nhỏ, nhờ vậy cùng một nội dung ở dạng DOCX và PDF cho cùng các câu.
-    \item \textit{Hai tín hiệu.} Tín hiệu ngữ nghĩa là cosine với câu gần nghĩa nhất trong chỉ mục tài liệu. Tín hiệu nguyên văn dùng vân tay văn bản~\cite{schleimer2003,sorokina2006}: mỗi câu được băm thành các cụm 6 âm tiết liên tiếp, kho chỉ giữ các vân tay chọn bằng winnowing (cửa sổ 4 cụm) trong một chỉ mục ngược, bảo đảm mọi đoạn chung dài từ 9 âm tiết trở lên, không gồm toàn cụm phổ biến, đều được tìm thấy. Điểm nguyên văn là \textit{độ phủ}: phần âm tiết của câu nằm trong một đoạn chung dài từ 9 âm tiết với một câu của cùng một đồ án nguồn, lấy hợp trên mọi câu ứng viên của nguồn đó. Độ dài đoạn chung tối thiểu là 9 âm tiết hoặc bằng độ dài câu nếu câu ngắn hơn, nên câu 6--8 âm tiết bị chép nguyên cả câu vẫn có độ phủ 100\%; tuy vậy, khi câu ngắn đó nằm trong một câu dài hơn ở nguồn, nó chỉ được tìm thấy nếu một trong các cụm 6 âm tiết của nó được giữ làm vân tay, còn lại được xét bằng tín hiệu ngữ nghĩa. Với câu dài hơn, độ phủ phụ thuộc vị trí chỗ sửa. Trước khi băm, ký tự định dạng vô hình (dấu gạch mềm, ký tự độ rộng bằng 0) bị loại, chữ Cyrillic trông giống chữ Latin được đổi về chữ Latin, và hai kiểu đặt dấu thanh (``hoá''/``hóa'', ``thuỷ''/``thủy'') được quy về một, để chèn ký tự ẩn, thay chữ đồng hình hay gõ lại theo kiểu dấu khác không làm mất tín hiệu nguyên văn. Ví dụ, chép nguyên một câu cho độ phủ 100\%; câu 30 âm tiết bị thay âm tiết thứ 15 còn hai đoạn chung dài 14 và 15 âm tiết, độ phủ $29/30 \approx 97\%$; nếu thay âm tiết thứ 5, đoạn đầu chỉ dài 4 âm tiết nên không được tính, độ phủ còn $25/30 \approx 83\%$; câu 12 âm tiết bị thay âm tiết giữa có độ phủ 0. Ghép hai câu của cùng một nguồn vẫn cho độ phủ khoảng 100\%. Cụm có mặt trong từ 4 đề tài khác nhau trở lên bị coi là phổ biến và không được tính; các phiên bản trước của chính đề tài đó không tham gia so sánh.
-    \item \textit{Gắn cờ.} Câu bị gắn cờ \textit{nguyên văn} khi độ phủ đạt 56\%; nếu không, câu bị gắn cờ \textit{ngữ nghĩa} khi cosine đạt ngưỡng đoạn trùng (67,7\%) và câu thuộc một chuỗi ít nhất 2 câu liên tiếp cùng trùng một nguồn, để loại các câu đơn lẻ trùng ý ngẫu nhiên.
-    \item \textit{Tổng hợp.} Tỷ lệ trùng tổng là số ký tự của các câu bị gắn cờ chia cho tổng số ký tự đã so sánh; tỷ lệ trùng với một đồ án là tổng tỷ lệ của các tài liệu thuộc cùng đề tài nguồn đó. Các câu bị gắn cờ liên tiếp cùng đề tài nguồn (mọi phiên bản tính chung) được ghép thành đoạn trùng (tối đa 6 câu), mang nhãn \textit{trùng ngữ nghĩa} khi dưới một nửa số ký tự bị gắn cờ nguyên văn; nếu không, \textit{trùng sửa nhẹ} khi tỷ lệ âm tiết của đoạn khớp liên tục với chữ của đoạn nguồn dưới 0,99, ngược lại \textit{trùng nguyên văn}. Nhãn chỉ để giải thích cho người xem, không làm đổi tỷ lệ.
+    \item \textit{Loại phần mẫu chung} (bìa, lời cam đoan, mục lục, danh mục, tài liệu tham khảo, phụ lục, tiêu đề, chú thích, số trang). Để không bị lợi dụng che giấu nội dung, các mục mẫu chỉ được bỏ ở phần đầu và cuối tài liệu, có trần độ dài, và kết quả ghi số dòng đã loại. Sau khi bổ sung quy tắc cho dải chấm mục lục của PDF sinh từ LaTeX và dòng giá trị của bìa, trên đồ án thật số câu còn dải chấm giảm từ 7\,176 xuống 0, số mảnh bìa sót giảm từ 106 xuống 7.
+    \item \textit{Tách câu và mã hóa.} Văn bản được chuẩn hóa NFC (kể cả chữ ư của font TCVN3), nối dòng bị PDF ngắt rồi tách câu; câu dưới 6 âm tiết bị bỏ qua, câu trên 120 âm tiết được cắt nhỏ, nên cùng nội dung ở DOCX và PDF cho cùng các câu.
+    \item \textit{Hai tín hiệu.} Tín hiệu ngữ nghĩa là cosine với câu gần nghĩa nhất trong chỉ mục tài liệu. Tín hiệu nguyên văn dùng vân tay văn bản~\cite{schleimer2003,sorokina2006}: mỗi câu được băm thành các cụm 6 âm tiết liên tiếp, kho giữ các vân tay chọn bằng winnowing (cửa sổ 4 cụm) trong một chỉ mục ngược, bảo đảm tìm thấy mọi đoạn chung dài từ 9 âm tiết không gồm toàn cụm phổ biến. Cụm có trong từ 4 đề tài khác nhau trở lên (mọi phiên bản tài liệu của một đề tài tính là một nhóm) là cụm phổ biến, không được tính; các phiên bản trước của chính đề tài không tham gia so sánh. Điểm nguyên văn là \textit{độ phủ}: phần âm tiết của câu nằm trong một đoạn chung dài từ 9 âm tiết với một câu của cùng một đồ án nguồn, lấy hợp trên mọi câu ứng viên của nguồn đó. Câu ngắn hơn 9 âm tiết dùng độ dài tối thiểu bằng độ dài câu, nên câu 6--8 âm tiết chép nguyên cả câu vẫn có độ phủ 100\%; nhưng nếu câu ngắn đó nằm trong một câu dài hơn ở nguồn, nó chỉ được tìm thấy khi một cụm 6 âm tiết của nó được giữ làm vân tay, nếu không thì chỉ còn tín hiệu ngữ nghĩa. Với câu dài hơn, độ phủ phụ thuộc vị trí chỗ sửa: câu 30 âm tiết bị thay âm tiết thứ 15 còn hai đoạn chung 14 và 15 âm tiết, độ phủ $29/30 \approx 97\%$; thay âm tiết thứ 5 thì đoạn đầu chỉ 4 âm tiết, không được tính, độ phủ $25/30 \approx 83\%$; câu 12 âm tiết bị thay âm tiết giữa có độ phủ 0; ghép hai câu của cùng nguồn vẫn cho khoảng 100\%. Trước khi băm, ký tự vô hình bị loại, chữ Cyrillic giống chữ Latin được đổi về Latin và hai kiểu đặt dấu thanh (``hoá''/``hóa'') được quy về một.
+    \item \textit{Gắn cờ.} Câu bị gắn cờ \textit{nguyên văn} khi độ phủ đạt 56\%; nếu không, câu bị gắn cờ \textit{ngữ nghĩa} khi cosine đạt ngưỡng đoạn trùng (67,7\%) và câu thuộc một chuỗi ít nhất 2 câu liên tiếp cùng trùng một nguồn, để loại các câu đơn lẻ trùng ý ngẫu nhiên. Kết quả ghi lại tín hiệu đã kích hoạt để người xét duyệt biết lý do. Ngưỡng nguyên văn và tham số vân tay là cấu hình của dịch vụ AI, bốn ngưỡng còn lại do Bộ môn chỉnh trên giao diện.
+    \item \textit{Tổng hợp.} Tỷ lệ trùng tổng là số ký tự của các câu bị gắn cờ chia cho tổng số ký tự đã so sánh; tỷ lệ trùng với một đồ án là tổng tỷ lệ của các tài liệu thuộc đề tài nguồn đó. Các câu bị gắn cờ liên tiếp cùng đề tài nguồn (mọi phiên bản tính chung) được ghép thành đoạn trùng (tối đa 6 câu), mang nhãn \textit{trùng ngữ nghĩa} khi dưới một nửa số ký tự bị gắn cờ nguyên văn; nếu không, \textit{trùng sửa nhẹ} khi tỷ lệ âm tiết khớp liên tục với chữ của đoạn nguồn dưới 0,99, ngược lại \textit{trùng nguyên văn}. Nhãn chỉ để giải thích, không làm đổi tỷ lệ.
 \end{enumerate}
 
-Web API đánh dấu \textit{vượt ngưỡng} khi tỷ lệ trùng với \textit{một} đồ án nguồn cao nhất đạt ngưỡng cảnh báo tài liệu (bắt việc chép phần lớn một đồ án), hoặc khi tỷ lệ trùng tổng đạt ngưỡng tổng (bắt bài ghép từ nhiều đồ án, mỗi đồ án một ít). Giá trị hiệu chỉnh của ngưỡng tổng (14,8\%) cao hơn ngưỡng thứ nhất (10,4\%) vì câu tự viết cùng lĩnh vực có thể khớp rải rác với nhiều đồ án; kết quả ghi rõ lý do vượt ngưỡng. Trên máy chủ thử nghiệm, từ ngày 29/10/2026 cả hai ngưỡng được đặt là 25\%, nhằm giảm số tài liệu giảng viên phải xem lại khi vận hành; giá trị hiệu chỉnh vẫn là mặc định khi cài đặt. Hệ quả của lựa chọn này được đo ở mục~\ref{sec:c4-kiem-thu}; vì mỗi câu bị gắn cờ chỉ thuộc về một nguồn nên tỷ lệ theo một đồ án không vượt tỷ lệ tổng, tức hệ thống cảnh báo khi tỷ lệ trùng tổng đạt 25\%. Tài liệu chỉ được đẩy vào chỉ mục sau khi kết quả \textit{Hoàn tất}, nên không bao giờ tự trùng với chính nó. Mọi lỗi trong tác vụ nền, hoặc bản ghi quá 300 giây chưa xong, đều chuyển sang \textit{Lỗi}; văn bản dài hơn 800\,000 ký tự (khoảng 230 trang) không được gửi sang dịch vụ AI.
+Web API đánh dấu \textit{vượt ngưỡng} khi tỷ lệ trùng với \textit{một} đồ án nguồn cao nhất đạt ngưỡng tài liệu (bắt việc chép phần lớn một đồ án), hoặc khi tỷ lệ trùng tổng đạt ngưỡng tổng (bắt bài ghép từ nhiều đồ án, mỗi đồ án một ít); kết quả ghi rõ lý do. Giá trị hiệu chỉnh của ngưỡng tổng (14,8\%) cao hơn ngưỡng thứ nhất (10,4\%) vì câu tự viết cùng lĩnh vực có thể khớp rải rác với nhiều đồ án. Trên máy chủ thử nghiệm, từ ngày 29/10/2026 cả hai ngưỡng được đặt là 25\% nhằm giảm số tài liệu giảng viên phải xem lại khi vận hành; giá trị hiệu chỉnh vẫn là mặc định khi cài đặt, và hệ quả được đo ở mục~\ref{sec:c4-kiem-thu}. Vì mỗi câu bị gắn cờ chỉ thuộc một nguồn, tỷ lệ theo một đồ án không vượt tỷ lệ tổng, nên với cấu hình này ngưỡng theo một đồ án không còn tác dụng và hệ thống cảnh báo khi tỷ lệ tổng đạt 25\%. Văn bản dài hơn 800\,000 ký tự (khoảng 230 trang) không được gửi sang dịch vụ AI.
 
-\textbf{Kiểm tra đạo văn một tệp tải lên.} Quy trình trên còn được mở thành một chức năng độc lập: giảng viên và Bộ môn tải một tệp PDF hoặc DOCX bất kỳ lên màn hình \textit{Kiểm tra đạo văn} để so với kho đồ án và các tài liệu đã nộp. Tệp được kiểm tra định dạng và trích xuất như khi nộp, rồi đi qua đúng tác vụ nền của tài liệu nộp; kết quả hiển thị trên cùng màn hình chi tiết với tỷ lệ tổng, đồ án trùng nhiều nhất và từng đoạn trùng cạnh đoạn nguồn. Tệp không được lưu và không được đưa vào chỉ mục, nên không ảnh hưởng các lần kiểm tra bài của sinh viên sau đó; kết quả chỉ người tải lên xem được, và mỗi người có tối đa hai lần kiểm tra đang chạy. Tệp không trích xuất được chữ, như PDF dạng ảnh quét, bị từ chối ngay.
+\textbf{Kiểm tra đạo văn một tệp tải lên.} Giảng viên và Bộ môn tải một tệp PDF hoặc DOCX bất kỳ lên trang \textit{Kiểm tra đạo văn}; tệp đi qua đúng các bước trên để so với kho và các tài liệu đã nộp, nhưng không được lưu, không vào chỉ mục, chỉ người tải lên xem được kết quả, mỗi người tối đa hai lần kiểm tra đang chạy, và tệp không trích xuất được chữ (PDF ảnh quét) bị từ chối ngay.
 
 \subsection{Phân quyền}
 
-Hệ thống có ba vai trò: Sinh viên, Giảng viên (gồm GVHD và thành viên hội đồng) và Bộ môn. Lớp quyết định là Web API, kiểm tra ở ba mức. Thứ nhất, mọi route dưới \texttt{/api} khai báo vai trò được phép qua dependency \texttt{require\_role}, gọi sai vai trò nhận mã 403; chỉ sáu đường dẫn (tám cặp phương thức--đường dẫn) được để công khai đúng như NFR-07: đăng nhập, làm mới phiên, đăng xuất, kiểm tra tình trạng và hai đường dẫn tài liệu OpenAPI (tắt ở môi trường production); một kiểm thử tự động báo lỗi nếu có route nào ngoài danh sách này quên khai báo vai trò. Thứ hai, mỗi yêu cầu đọc lại tài khoản từ CSDL: tài khoản bị khóa, vai trò không khớp hoặc token phát ra trước lần đăng xuất gần nhất đều nhận mã 401, nên khóa tài khoản, đổi hoặc đặt lại mật khẩu và đăng xuất có hiệu lực ngay. Thứ ba, các hàm nghiệp vụ kiểm tra quyền trên từng đối tượng theo phạm vi dữ liệu (Bảng~\ref{tab:c4-phan-quyen}).
-
-{\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|p{4.6cm}|p{2.9cm}|p{3.4cm}|p{3.4cm}|}
-\caption{Quyền chính của từng vai trò}\label{tab:c4-phan-quyen}\\
-\hline
-\textbf{Nhóm chức năng} & \textbf{Sinh viên} & \textbf{Giảng viên} & \textbf{Bộ môn} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Nhóm chức năng} & \textbf{Sinh viên} & \textbf{Giảng viên} & \textbf{Bộ môn} \\
-\hline
-\endhead
-\hline
-\endlastfoot
-Tài khoản, đợt, phân công GVHD, định hướng, ngưỡng & Xem GVHD của mình & Xem lớp hướng dẫn & Toàn quyền \\
-\hline
-Đề tài & Xem đề tài của mình & Tạo, giao cho SV mình hướng dẫn & Xem toàn khoa, nhập hàng loạt, thu hồi đề tài \\
-\hline
-Đề cương & Nộp, nộp lại & Duyệt, yêu cầu sửa, nộp lên Bộ môn, đổi tên tệp & Phê duyệt bằng bản PDF đã ký, trả lại, xuất ZIP \\
-\hline
-Tiến độ & Nộp báo cáo theo mốc & Nhận xét SV mình hướng dẫn & Thiết lập mốc, theo dõi toàn khoa \\
-\hline
-Bảo vệ & Nộp báo cáo cuối, xem lịch, điểm & Chấm điểm trong hội đồng của mình & Lập hội đồng, xếp lịch, chốt điểm \\
-\hline
-Kho đồ án & Tra cứu, xem & Tra cứu, xem & Thêm, sửa, xóa, import, đánh chỉ mục lại \\
-\hline
-Kết quả kiểm tra trùng lặp & Của mình & Của SV mình hướng dẫn hoặc trong hội đồng & Toàn khoa \\
-\hline
-Kiểm tra đạo văn tệp tải lên & Không & Kết quả của mình & Kết quả của mình \\
-\end{longtable}
-}
+Hệ thống có ba vai trò: Sinh viên, Giảng viên (gồm GVHD và thành viên hội đồng) và Bộ môn. Web API quyết định quyền ở ba mức. Thứ nhất, mọi route dưới \texttt{/api} khai báo vai trò được phép qua dependency \texttt{require\_role}, gọi sai vai trò nhận mã 403; chỉ sáu đường dẫn (tám cặp phương thức--đường dẫn) được để công khai đúng như NFR-07: đăng nhập, làm mới phiên, đăng xuất, kiểm tra tình trạng và hai đường dẫn tài liệu OpenAPI (tắt ở môi trường production); một kiểm thử tự động báo lỗi nếu route nào ngoài danh sách này quên khai báo vai trò. Thứ hai, mỗi yêu cầu đọc lại tài khoản từ CSDL: tài khoản bị khóa, vai trò không khớp hoặc token phát ra trước lần đăng xuất gần nhất đều nhận mã 401, nên khóa tài khoản, đổi hoặc đặt lại mật khẩu và đăng xuất có hiệu lực ngay. Thứ ba, các hàm nghiệp vụ kiểm tra quyền trên từng đối tượng theo phạm vi dữ liệu: sinh viên chỉ thấy đề tài, tài liệu và kết quả kiểm tra trùng lặp của mình; giảng viên thấy dữ liệu của sinh viên mình hướng dẫn hoặc trong hội đồng của mình; Bộ môn thấy toàn khoa và là vai trò duy nhất được ghi vào kho, danh mục, đợt và ngưỡng; kết quả kiểm tra đạo văn tệp tải lên chỉ người tải lên xem được, và sinh viên không dùng được chức năng này.
 
 %=====================================================================
 \section{Bảo vệ hệ thống}\label{sec:c4-bao-ve}
 %=====================================================================
 
-Các biện pháp bảo vệ chính gồm:
-\begin{itemize}
-    \item \textit{Apache và HTTPS:} Apache là điểm vào duy nhất; cổng 80 chuyển hướng mọi yêu cầu sang HTTPS, cổng 443 chỉ chấp nhận TLS 1.2 và 1.3 với chứng chỉ tự ký RSA 2048 bit sinh lúc cài đặt, thay được bằng chứng chỉ do tổ chức cấp chứng chỉ phát hành. Apache ẩn phiên bản, tắt \texttt{TRACE}, không liệt kê thư mục, giới hạn thân yêu cầu 25~MiB (khai báo ở Apache và thực thi lại ở Web API, trả mã 413), gửi các header bảo mật và chính sách nội dung (CSP), và chỉ có một đường proxy \texttt{/api/} sang Web API.
-    \item \textit{Xác thực:} mật khẩu băm bằng bcrypt với hệ số chi phí 12, có phép băm giả khi tài khoản không tồn tại để thời gian phản hồi không tiết lộ tài khoản có thật; sau 5 lần sai trong 15 phút từ cùng địa chỉ IP với cùng tên đăng nhập (không phân biệt dấu, hoa thường) hoặc cùng tài khoản, các lần thử tiếp nhận mã 429; một địa chỉ IP sai quá 25 lần trong 15 phút cũng bị chặn. Access token hạn 30 phút chỉ giữ trong bộ nhớ của trang; refresh token hạn 8 giờ nằm trong cookie \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Strict}; đăng xuất làm mọi token cũ mất hiệu lực.
-    \item \textit{Tệp tải lên:} kiểm tra cả phần mở rộng lẫn nội dung, hai thứ phải khớp nhau (PDF bắt đầu bằng \texttt{\%PDF-}, DOCX là tệp ZIP hợp lệ có \path{word/document.xml}), tối đa 20~MB, chống tệp nén ``bom'' (giải nén không quá 25~MB), chỉ trích xuất tối đa 300 trang PDF hoặc 900\,000 ký tự; tệp được lưu dưới tên do máy chủ sinh, ngoài \texttt{DocumentRoot}, chỉ tải được qua API có kiểm tra quyền. Bản đề cương đã ký cũng qua đúng các bước này, cộng điều kiện phải là PDF; hệ thống không xác minh chữ ký, hệ quả được nêu ở phần kết luận chương.
-    \item \textit{Dịch vụ AI và CSDL:} chỉ nằm trong mạng Docker nội bộ; dịch vụ AI yêu cầu khóa nội bộ, chạy với hệ thống tệp chỉ đọc; mỗi dịch vụ có tài khoản CSDL riêng chỉ có quyền trên schema của mình. Các khóa và mật khẩu CSDL được sinh ngẫu nhiên lúc cài đặt, chỉ nằm trong tệp biến môi trường có quyền đọc chỉ cho chủ sở hữu; mật khẩu khởi tạo của tài khoản chỉ ngẫu nhiên khi cài với tùy chọn \texttt{-{}-random-seed-password}, nên khi triển khai thật cần dùng tùy chọn này, hoặc Bộ môn đặt lại mật khẩu cho từng tài khoản; danh sách sinh viên, giảng viên thật không nằm trong kho mã nguồn.
-\end{itemize}
+\textit{Apache và HTTPS.} Cổng 80 chuyển hướng sang HTTPS, cổng 443 chỉ nhận TLS 1.2, 1.3 với chứng chỉ tự ký RSA 2048 bit sinh lúc cài (thay được bằng chứng chỉ do tổ chức cấp chứng chỉ phát hành); Apache ẩn phiên bản, tắt \texttt{TRACE}, không liệt kê thư mục, giới hạn thân yêu cầu 25~MiB (Web API thực thi lại, trả mã 413) và gửi các header bảo mật, chính sách nội dung (CSP).
+
+\textit{Xác thực.} Mật khẩu băm bằng bcrypt chi phí 12, có phép băm giả khi tài khoản không tồn tại để thời gian phản hồi không lộ tài khoản có thật. Sau 5 lần sai trong 15 phút từ cùng địa chỉ IP với cùng tên đăng nhập (không phân biệt dấu, hoa thường) hoặc vào cùng tài khoản, các lần thử tiếp nhận mã 429; một địa chỉ IP sai quá 25 lần trong 15 phút cũng bị chặn. Access token hạn 30 phút chỉ giữ trong bộ nhớ của trang; refresh token hạn 8 giờ nằm trong cookie \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Strict}; đăng xuất làm mọi token cũ mất hiệu lực.
+
+\textit{Tệp tải lên.} Phần mở rộng phải khớp nội dung (PDF bắt đầu bằng \texttt{\%PDF-}, DOCX là tệp ZIP hợp lệ có \path{word/document.xml}), tối đa 20~MB, chống tệp nén ``bom'' (giải nén không quá 25~MB), chỉ trích xuất tối đa 300 trang PDF hoặc 900\,000 ký tự; tệp được lưu dưới tên do máy chủ sinh, ngoài \texttt{DocumentRoot}. Bản đề cương đã ký cũng qua đúng các bước này, cộng điều kiện phải là PDF; hệ thống không xác minh chữ ký, hệ quả được nêu ở phần kết luận chương.
+
+\textit{Bí mật và tài khoản khởi tạo.} Các khóa và mật khẩu CSDL được sinh ngẫu nhiên lúc cài đặt, chỉ nằm trong tệp biến môi trường mà chỉ chủ sở hữu đọc được. Mật khẩu khởi tạo của người dùng chỉ ngẫu nhiên khi cài với tùy chọn \texttt{-{}-random-seed-password}, nên khi triển khai thật cần dùng tùy chọn này hoặc để Bộ môn đặt lại mật khẩu cho từng tài khoản.
 
 %=====================================================================
 \section{Dữ liệu thử nghiệm}\label{sec:c4-du-lieu}
 %=====================================================================
 
-Dữ liệu thử nghiệm được chuẩn bị theo các chỉ tiêu NFR-17 đến NFR-19 ở chương 2 và được nạp hoàn toàn bằng tập lệnh, chạy lại không sinh bản ghi trùng: 580 tài khoản sinh viên và 70 giảng viên (danh sách thật dùng cho triển khai), 300 đề tài kho khóa K18--K22 thuộc 8 cụm chủ đề, 80 truy vấn tên đề tài có nhãn (40 diễn đạt lại một đề tài trong kho, 40 cùng lĩnh vực khác đối tượng) và 50 tệp tài liệu gồm 25 cặp A/B (7 chép nguyên văn, 7 diễn đạt lại, 6 cùng lĩnh vực khác đề tài, 5 không liên quan; 17 cặp dùng hiệu chỉnh, 8 cặp giữ riêng để kiểm chứng). Kho đề tài, truy vấn và tài liệu là dữ liệu tổng hợp do bộ sinh \path{tools/datagen} tạo với hạt giống cố định, không chứa văn bản của đồ án thật, mô phỏng khuôn mẫu chung của đồ án CNTT tiếng Việt để thử được cả bước loại phần mẫu chung.
+Dữ liệu thử nghiệm theo NFR-17 đến NFR-19 được nạp bằng tập lệnh, chạy lại không sinh bản ghi trùng: 580 tài khoản sinh viên và 70 giảng viên (danh sách thật dùng cho triển khai), 300 đề tài kho khóa K18--K22 thuộc 8 cụm chủ đề, 80 truy vấn tên đề tài có nhãn (40 diễn đạt lại một đề tài trong kho, 40 cùng lĩnh vực khác đối tượng) và 50 tệp tài liệu gồm 25 cặp A/B (7 chép nguyên văn, 7 diễn đạt lại, 6 cùng lĩnh vực khác đề tài, 5 không liên quan; 17 cặp dùng hiệu chỉnh, 8 cặp giữ riêng để kiểm chứng). Kho đề tài, truy vấn và tài liệu là dữ liệu tổng hợp do \path{tools/datagen} sinh với hạt giống cố định, không chứa văn bản đồ án thật. Kho trên máy chủ triển khai đã nạp 106 trong 128 đồ án thật của khoa (22 đồ án còn lại phần lớn chỉ có tệp nguồn LaTeX); vì dữ liệu thật chưa được gán nhãn, ngưỡng được hiệu chỉnh trên dữ liệu tổng hợp, và mục~\ref{sec:c4-pan} dựng thêm một bộ đánh giá kiểu PAN từ đồ án thật.
 
-Kho đồ án trên máy chủ triển khai đã nạp 106 trong 128 đồ án thật của khoa; 22 đồ án còn lại phần lớn chỉ có tệp nguồn LaTeX. Dữ liệu thật chưa được gán nhãn trùng hay không trùng nên ngưỡng vẫn được hiệu chỉnh trên dữ liệu tổng hợp; để đo trên văn bản thật, mục~\ref{sec:c4-pan} dựng thêm một bộ đánh giá kiểu PAN từ báo cáo đồ án thật. Bộ dữ liệu này chỉ lưu cục bộ, không đưa vào kho mã nguồn.
-
-\textbf{Sử dụng dữ liệu thật.} Ba nhóm dữ liệu thật được dùng: danh sách sinh viên và giảng viên nạp vào máy chủ thử nghiệm, 106 báo cáo đồ án thật trong kho của máy chủ thử nghiệm, và 105 báo cáo đồ án thật dùng dựng bộ đánh giá kiểu PAN. Việc sử dụng được giảng viên hướng dẫn và Khoa đồng ý bằng lời, với phạm vi thử nghiệm nội bộ của khóa luận. Các biện pháp bảo vệ gồm: danh sách người dùng và tệp đồ án thật không nằm trong kho mã nguồn; máy chủ thử nghiệm chỉ truy cập được bằng tài khoản, và mỗi vai trò chỉ thấy dữ liệu trong phạm vi của mình; mọi ảnh giao diện trong báo cáo được chụp trên một bản cài đặt riêng với dữ liệu hư cấu; kết quả đánh giá chỉ báo số liệu tổng hợp, đồ án được gọi bằng mã ẩn danh và không trích văn bản. Dữ liệu thật được giữ đến khi kết thúc bảo vệ khóa luận, sau đó được xóa khỏi máy cá nhân và máy chủ thử nghiệm, trừ khi Khoa quyết định tiếp tục dùng hệ thống. Cần phân biệt vận hành và đánh giá. Khi vận hành, mô hình embedding chạy cục bộ và không có nội dung đồ án nào được gửi ra ngoài. Khi đánh giá, 40 đoạn kiểu \path{llm} của hai bộ v1, v2 được tạo bằng cách gửi đoạn gốc (60--250 âm tiết, trích từ đồ án thật) cho mô hình ngôn ngữ lớn Claude của Anthropic để viết lại, tức là một phần nhỏ văn bản đồ án thật đã đi qua một dịch vụ bên ngoài. Danh sách sinh viên, giảng viên là dữ liệu cá nhân theo Luật Bảo vệ dữ liệu cá nhân~\cite{luat91} và Nghị định~356/2025/NĐ-CP~\cite{nd356}; khi đưa hệ thống vào sử dụng chính thức, Khoa cần xác định căn cứ xử lý, thông báo cho người dùng và quy định thời hạn lưu theo các văn bản này.
+\textbf{Sử dụng dữ liệu thật.} Ba nhóm dữ liệu thật được dùng: danh sách sinh viên, giảng viên và 106 báo cáo đồ án trong kho của máy chủ thử nghiệm, và 105 báo cáo đồ án dùng dựng bộ đánh giá kiểu PAN. Việc sử dụng được giảng viên hướng dẫn và Khoa đồng ý bằng lời, trong phạm vi thử nghiệm nội bộ của khóa luận. Danh sách người dùng và tệp đồ án thật không nằm trong kho mã nguồn; máy chủ thử nghiệm chỉ truy cập được bằng tài khoản, theo phạm vi của từng vai trò; ảnh giao diện được chụp trên dữ liệu hư cấu; kết quả đánh giá chỉ báo số liệu tổng hợp, đồ án được gọi bằng mã ẩn danh và không trích văn bản. Dữ liệu thật được giữ đến khi kết thúc bảo vệ khóa luận rồi xóa khỏi máy cá nhân và máy chủ thử nghiệm, trừ khi Khoa quyết định tiếp tục dùng hệ thống. Cần phân biệt vận hành và đánh giá: khi vận hành, mô hình embedding chạy cục bộ và không có nội dung đồ án nào được gửi ra ngoài; khi đánh giá, 40 đoạn kiểu \path{llm} của hai bộ v1, v2 được tạo bằng cách gửi đoạn gốc (60--250 âm tiết, trích từ đồ án thật) cho mô hình ngôn ngữ lớn Claude của Anthropic viết lại, tức một phần nhỏ văn bản đồ án thật đã đi qua một dịch vụ bên ngoài. Danh sách sinh viên, giảng viên là dữ liệu cá nhân theo Luật Bảo vệ dữ liệu cá nhân~\cite{luat91} và Nghị định~356/2025/NĐ-CP~\cite{nd356}; khi đưa hệ thống vào sử dụng chính thức, Khoa cần xác định căn cứ xử lý, thông báo cho người dùng và quy định thời hạn lưu theo các văn bản này.
 
 %=====================================================================
 \section{Kiểm thử và đánh giá}\label{sec:c4-kiem-thu}
 %=====================================================================
 
-Hệ thống được kiểm thử ở ba mức: kiểm thử tự động toàn hệ thống, thử nghiệm riêng cho mô hình AI, và đo các chỉ tiêu phi chức năng ở chương 2. Mọi số liệu được sinh tự động bởi tập lệnh và lưu kèm nhật ký trong \path{docs/chuong-4-trien-khai/}.
+Hệ thống được kiểm thử ở ba mức: kiểm thử tự động toàn hệ thống, thử nghiệm mô hình AI và đo các chỉ tiêu phi chức năng; mọi số liệu được sinh bởi tập lệnh và lưu kèm nhật ký trong \path{docs/chuong-4-trien-khai/}.
 
 \subsection{Kiểm thử tự động}
 
-Tập lệnh \texttt{deploy/verify-all.sh -{}-report} chạy tuần tự 14 bước trên stack đang chạy (qua Apache HTTPS, với dịch vụ AI và mô hình thật); các bước ghi dữ liệu dùng đợt và tài khoản kiểm thử riêng và tự dọn sau khi chạy. Lần chạy trên phiên bản cuối (06/12/2026) dùng một stack Docker Compose riêng trên máy phát triển, dựng từ mã nguồn hiện hành với dữ liệu hư cấu, không chạy trên máy chủ thử nghiệm. Bảng~\ref{tab:c4-verify-all} so sánh lần chạy này với lần 21/10/2026.
+Tập lệnh \texttt{deploy/verify-all.sh -{}-report} chạy tuần tự 14 bước qua Apache HTTPS, với dịch vụ AI và mô hình thật; các bước ghi dữ liệu dùng đợt, tài khoản kiểm thử riêng và tự dọn sau khi chạy. Lần chạy trên phiên bản cuối (06/12/2026) dùng một stack Docker Compose riêng trên máy phát triển, dựng từ mã nguồn hiện hành với dữ liệu hư cấu, không chạy trên máy chủ thử nghiệm. Bảng~\ref{tab:c4-verify-all} so sánh lần chạy này với lần 21/10/2026.
 
 {\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|p{0.6cm}|p{6.6cm}|p{3.1cm}|p{3.6cm}|}
+\begin{longtable}{|p{0.6cm}|p{8.0cm}|p{2.7cm}|p{2.6cm}|}
 \caption{Kết quả kiểm thử tự động toàn hệ thống}\label{tab:c4-verify-all}\\
 \hline
 \textbf{\#} & \textbf{Bước} & \textbf{21/10/2026} & \textbf{06/12/2026} \\
@@ -337,9 +244,9 @@ Tập lệnh \texttt{deploy/verify-all.sh -{}-report} chạy tuần tự 14 bư�
 \end{longtable}
 }
 
-\noindent Số trong ngoặc là số kiểm tra đã qua. Lần 21/10 đạt 10/14 bước; cả bốn bước không đạt đều do tập lệnh kiểm thử chưa theo kịp thay đổi (cổng của stack riêng, luồng duyệt hai cấp, tệp ERD và kịch bản chụp màn hình cũ). Các tập lệnh này đã được cập nhật, và lần chạy cuối ngày 06/12, trên mã nguồn đã gồm mọi sửa đổi (kể cả các lớp bảo vệ trước đó chỉ được sửa trực tiếp trên máy chủ thử nghiệm), đạt 14/14 bước trong 260 giây. Trong quá trình chạy lại, kịch bản E2E UC1 được sửa theo quy tắc đổi GVHD kéo theo đề tài, và đã phát hiện, sửa một lỗi sản phẩm: trang hội đồng của Bộ môn lấy nhầm bản đề cương ký số thay cho báo cáo cuối khi hai tệp có cùng số phiên bản. Cùng đợt này, rà soát chức năng kiểm tra trùng lặp đã phát hiện và sửa hai cách né phát hiện (đặt nhãn như ``Lớp:'' trước đoạn chép để đoạn bị loại như phần bìa; chèn ký tự vô hình hoặc đổi kiểu đặt dấu thanh để làm mất tín hiệu nguyên văn) và cách tính tỷ lệ theo một đồ án nguồn khi đề cương và báo cáo cuối của cùng đồ án đều nằm trong kho; mỗi lỗi có kiểm thử hồi quy, và kết quả hiệu chỉnh ngưỡng chạy lại không đổi.
+\noindent Số trong ngoặc là số kiểm tra đã qua. Lần 21/10 đạt 10/14 bước; bốn bước không đạt đều do tập lệnh kiểm thử chưa theo kịp thay đổi (cổng của stack riêng, luồng duyệt hai cấp, tệp ERD, kịch bản chụp màn hình cũ). Sau khi cập nhật tập lệnh, lần chạy ngày 06/12 trên mã nguồn đã gồm mọi sửa đổi (kể cả các lớp bảo vệ trước đó chỉ sửa trên máy chủ thử nghiệm) đạt 14/14 bước trong 260 giây. Đợt này còn sửa một lỗi sản phẩm (trang hội đồng lấy nhầm bản đề cương đã ký thay cho báo cáo cuối khi hai tệp cùng số phiên bản), hai cách né phát hiện trùng lặp (đặt nhãn như ``Lớp:'' trước đoạn chép để đoạn bị loại như phần bìa; chèn ký tự vô hình hoặc đổi kiểu đặt dấu thanh) và cách tính tỷ lệ theo một đồ án khi đề cương và báo cáo cuối của cùng đồ án đều nằm trong kho; mỗi lỗi có kiểm thử hồi quy, và kết quả hiệu chỉnh ngưỡng chạy lại không đổi.
 
-Bảng~\ref{tab:c4-ca-kiem-thu} trích một số ca kiểm thử chức năng tiêu biểu; danh sách đủ 36 ca theo use case, gồm dữ liệu vào, kết quả mong đợi và kết quả thực tế, ở Phụ lục~7. Mỗi ca ứng với một kiểm thử tự động có thật. Một số luồng ngoại lệ chưa có ca tự động riêng, như hai lần nộp đề cương đồng thời, hội đồng quá năm thành viên, hay dịch vụ AI lỗi đúng lúc chốt kết quả; các luồng này được kiểm tra trong mã xử lý nhưng chưa được kiểm thử tự động.
+Bảng~\ref{tab:c4-ca-kiem-thu} trích một số ca kiểm thử chức năng tiêu biểu, mỗi ca ứng với một kiểm thử tự động có thật; danh sách đủ 36 ca theo use case, gồm dữ liệu vào, kết quả mong đợi và kết quả thực tế, ở Phụ lục~7. Một số luồng ngoại lệ, như hai lần nộp đề cương đồng thời, hội đồng quá năm thành viên hay dịch vụ AI lỗi đúng lúc chốt kết quả, được kiểm tra trong mã xử lý nhưng chưa có ca kiểm thử tự động riêng.
 
 {\renewcommand{\arraystretch}{1.15}
 \small
@@ -373,12 +280,13 @@ TC32\newline UC4.4 & Chốt khi mới 2/3 thành viên chấm, khi đủ 3/3, ch
 
 \subsection{Thử nghiệm mô hình AI}
 
-\textbf{Chọn mô hình embedding.} Hai mô hình \texttt{vietnamese-bi-encoder} và \texttt{multilingual-e5-base} được so sánh trên 80 cặp văn bản tiếng Việt (30 cặp tên đề tài, 30 cặp câu, 20 cặp đoạn). Vì lúc đó chưa có kho đồ án thật, các cặp do người thực hiện khóa luận tự soạn theo tám lĩnh vực (web, di động, AI, IoT, dữ liệu, an toàn thông tin, ERP, học tập số) và ba nhóm: diễn đạt lại cùng một nội dung (nhãn trùng), cùng lĩnh vực nhưng khác nội dung và không liên quan (nhãn không trùng), theo tỷ lệ 2:2:1 ở mỗi loại. Nhãn được gán theo cách dựng cặp, không có người gán nhãn thứ hai. Quy tắc chọn được viết ra trước khi chạy: chỉ chọn \texttt{multilingual-e5-base} khi AUC của nó vượt ít nhất 0,05 trên \textit{cả} tập câu và tập đoạn. Trên tập câu hai mô hình bằng nhau (AUC 1,0000; tập đoạn 0,9479 so với 1,0000; tên đề tài 0,8472 so với 0,8750), nên \texttt{vietnamese-bi-encoder} được chọn. Mô hình này còn nhỏ hơn (khoảng 515~MiB so với 1,06~GiB), mã hóa 300 câu nhanh hơn (4,84~s so với 6,30~s) và phân tách điểm giữa hai nhóm rõ hơn (chênh lệch cosine trung bình giữa cặp trùng và không trùng 0,24--0,47, so với 0,06--0,09), giúp ngưỡng ít nhạy với sai số hiệu chỉnh. Phép so sánh này có giới hạn: tập câu đã bão hòa (cả hai mô hình đạt AUC bằng 1), nên với quy tắc trên \texttt{multilingual-e5-base} gần như không thể được chọn, dù nó cao hơn ở tập đoạn và tập tên đề tài; các chênh lệch này lại nằm trong mức dao động có thể có với 20--30 cặp. Vì vậy kết quả chỉ cho thấy \texttt{vietnamese-bi-encoder} không kém rõ rệt, và lựa chọn dựa thêm vào kích thước, tốc độ và độ phân tách điểm. Để kiểm tra lại lựa chọn trên dữ liệu khó hơn, phép so sánh được chạy lại trên một tập dựng từ văn bản đồ án thật (91 đồ án): cặp trùng là 40 đoạn trích và bản diễn đạt lại của chúng ở bộ đánh giá kiểu PAN (mục~\ref{sec:c4-pan}), tách thêm thành 113 cặp câu; cặp không trùng là đoạn, câu \textit{cùng chủ đề} lấy từ đồ án khác (chọn theo độ giống về từ ngữ, loại các cặp có chung cụm 8 âm tiết) và một phần chọn ngẫu nhiên, tổng 140 cặp đoạn và 396 cặp câu. Kết quả: AUC ở mức đoạn là 0,9998 (\texttt{vietnamese-bi-encoder}) so với 1,0000; ở mức câu là 0,9836 so với 0,9978. Chênh lệch ở mức câu có thật (khoảng tin cậy bootstrap 95\% là 0,006--0,024) nhưng nhỏ hơn nhiều so với mức 0,05 của quy tắc, kể cả ở cận trên, nên kết luận giữ \texttt{vietnamese-bi-encoder} không phụ thuộc vào việc tập câu ban đầu bị bão hòa. \texttt{multilingual-e5-base} dồn mọi điểm cosine vào khoảng 0,82--0,98 (chênh lệch trung bình giữa hai nhóm khoảng 0,10, so với 0,51--0,57 của \texttt{vietnamese-bi-encoder}), nên ngưỡng của nó sẽ phải đặt quanh 0,94--0,96 và nhạy hơn với sai số. Tập đoạn vẫn còn dễ, vì bản diễn đạt lại giữ nhiều từ của bản gốc, và các cặp trùng ghép văn bản người viết với văn bản do mô hình ngôn ngữ viết lại; chi tiết ở tài liệu thử nghiệm kèm mã nguồn.
+\textbf{Chọn mô hình embedding.} Hai mô hình \texttt{vietnamese-bi-encoder} và \texttt{multilingual-e5-base} được so sánh trên 80 cặp văn bản tiếng Việt (30 cặp tên đề tài, 30 cặp câu, 20 cặp đoạn) do người thực hiện khóa luận tự soạn khi chưa có kho đồ án thật, thuộc tám lĩnh vực, theo tỷ lệ 2:2:1 giữa ba nhóm: diễn đạt lại cùng nội dung (nhãn trùng), cùng lĩnh vực khác nội dung và không liên quan (nhãn không trùng); nhãn gán theo cách dựng cặp, không có người gán nhãn thứ hai. Quy tắc viết trước khi chạy: chỉ chọn \texttt{multilingual-e5-base} khi AUC của nó vượt ít nhất 0,05 trên \textit{cả} tập câu và tập đoạn. Tập câu cho AUC 1,0000 ở cả hai mô hình (tập đoạn 0,9479 so với 1,0000, tên đề tài 0,8472 so với 0,8750), nên \texttt{vietnamese-bi-encoder} được chọn; mô hình này còn nhỏ hơn (khoảng 515~MiB so với 1,06~GiB), mã hóa 300 câu nhanh hơn (4,84~s so với 6,30~s) và tách điểm hai nhóm rõ hơn (chênh lệch cosine trung bình 0,24--0,47 so với 0,06--0,09). Giới hạn là tập câu đã bão hòa, nên với quy tắc trên \texttt{multilingual-e5-base} gần như không thể được chọn dù cao hơn ở tập đoạn và tên đề tài, còn các chênh lệch này nằm trong mức dao động có thể có với 20--30 cặp; kết quả chỉ cho thấy \texttt{vietnamese-bi-encoder} không kém rõ rệt.
 
-AUC rất cao khi so từng cặp riêng cũng khác AUC 0,7983 của tín hiệu ngữ nghĩa ở Bảng~\ref{tab:c4-nguong} vì hai phép đo khác nhau: khi hiệu chỉnh, mỗi câu được chấm bằng cosine cao nhất với \textit{toàn bộ} chỉ mục (2.208 câu của 25 tài liệu), nên câu tự viết cũng thường tìm được một câu mang tính khuôn mẫu khá gần nghĩa. Chạy lại với cùng mô hình cho thấy AUC giảm dần khi chỉ mục lớn lên: 0,967 khi so với một tài liệu, 0,912 với năm tài liệu và 0,798 với cả 25 tài liệu. Vì vậy ngưỡng ngữ nghĩa phải được hiệu chỉnh trong điều kiện so với cả kho như khi vận hành, không lấy từ phép so từng cặp.
+Chạy lại trên một tập khó hơn từ 91 đồ án thật (cặp trùng là 40 đoạn trích và bản diễn đạt lại ở bộ đánh giá kiểu PAN, tách thêm thành 113 cặp câu; cặp không trùng là đoạn, câu \textit{cùng chủ đề} từ đồ án khác, chọn theo độ giống từ ngữ và loại cặp có chung cụm 8 âm tiết, cùng một phần chọn ngẫu nhiên; tổng 140 cặp đoạn, 396 cặp câu), AUC mức đoạn là 0,9998 (\texttt{vietnamese-bi-encoder}) so với 1,0000, mức câu 0,9836 so với 0,9978. Chênh lệch mức câu có thật (khoảng tin cậy bootstrap 95\% là 0,006--0,024) nhưng dưới mức 0,05 của quy tắc kể cả ở cận trên, nên lựa chọn không phụ thuộc vào việc tập câu ban đầu bị bão hòa; \texttt{multilingual-e5-base} còn dồn điểm cosine vào khoảng 0,82--0,98 (chênh lệch trung bình hai nhóm khoảng 0,10, so với 0,51--0,57), nên ngưỡng của nó phải đặt quanh 0,94--0,96 và nhạy hơn với sai số. Tập đoạn vẫn còn dễ, vì bản diễn đạt lại giữ nhiều từ của bản gốc.
 
+AUC gần 1 khi so từng cặp khác AUC 0,7983 của tín hiệu ngữ nghĩa ở Bảng~\ref{tab:c4-nguong} vì khi hiệu chỉnh, mỗi câu được chấm bằng cosine cao nhất với \textit{toàn bộ} chỉ mục (2\,208 câu của 25 tài liệu), nơi câu tự viết thường tìm được một câu khuôn mẫu khá gần nghĩa: AUC giảm từ 0,967 khi so với một tài liệu xuống 0,912 với năm và 0,798 với cả 25 tài liệu. Vì vậy ngưỡng ngữ nghĩa phải được hiệu chỉnh khi so với cả kho như lúc vận hành.
 
-\textbf{Hiệu chỉnh ngưỡng.} Các ngưỡng được chọn trên tập hiệu chỉnh (17 cặp tài liệu, 56 truy vấn tên đề tài), rồi kiểm chứng trên tập giữ riêng (8 cặp, 24 truy vấn). Ngưỡng tên, đoạn và nguyên văn được chọn theo chỉ số Youden J trên đường ROC; ngưỡng tài liệu và ngưỡng tổng lấy trung điểm vì hai lớp tách biệt hoàn toàn (Bảng~\ref{tab:c4-nguong}). Độ dài cụm của vân tay được chọn cùng lúc theo AUC của tín hiệu nguyên văn với cụm 3, 4, 5 và 6 âm tiết (lần lượt 0,9854; 0,9962; 0,9969; 0,9974), nên hệ thống dùng cụm 6 âm tiết.
+\textbf{Hiệu chỉnh ngưỡng.} Các ngưỡng được chọn trên tập hiệu chỉnh (17 cặp tài liệu, 56 truy vấn tên đề tài) rồi kiểm chứng trên tập giữ riêng (8 cặp, 24 truy vấn). Ngưỡng tên, đoạn và nguyên văn được chọn theo chỉ số Youden J; ngưỡng tài liệu và ngưỡng tổng lấy trung điểm vì hai lớp tách biệt hoàn toàn (Bảng~\ref{tab:c4-nguong}). Độ dài cụm của vân tay được chọn theo AUC của tín hiệu nguyên văn với cụm 3, 4, 5 và 6 âm tiết (lần lượt 0,9854; 0,9962; 0,9969; 0,9974), nên hệ thống dùng cụm 6 âm tiết.
 
 {\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{4.3cm}|p{1.7cm}|p{3.1cm}|p{1.6cm}|p{3cm}|}
@@ -405,7 +313,7 @@ Tài liệu (tỷ lệ tổng mọi đồ án) & 14,8\% & Trung điểm & 1,0000
 \end{longtable}
 }
 
-\textbf{Kiểm chứng.} Bảng~\ref{tab:c4-kiem-chung} cho độ chính xác ở ba mức. Ở mức tài liệu, mọi cặp chép nguyên văn, diễn đạt lại và không liên quan đều được xử lý đúng trên cả hai tập; cặp duy nhất sai là P19 (cùng lĩnh vực, tập kiểm chứng), trùng ngữ nghĩa 22,81\% với một đồ án khác cùng chủ đề y tế trong kho nên bị cảnh báo. Ở mức câu, câu chép nguyên văn được phát hiện đầy đủ, nhưng câu diễn đạt lại chỉ được phát hiện 40--56\%; tài liệu diễn đạt lại vẫn bị cảnh báo đúng vì đủ nhiều câu trùng tập trung vào một nguồn. Ba cổng chất lượng đặt trước đều đạt: mọi cặp chép nguyên văn bị cảnh báo, mọi cặp không liên quan dưới ngưỡng, độ chính xác cặp trên tập kiểm chứng 0,875 (yêu cầu $\geq 0{,}85$).
+\textbf{Kiểm chứng.} Ở mức tài liệu (Bảng~\ref{tab:c4-kiem-chung}), cặp duy nhất sai là P19 (cùng lĩnh vực, tập kiểm chứng), trùng ngữ nghĩa 22,81\% với một đồ án khác cùng chủ đề y tế trong kho nên bị cảnh báo. Ở mức câu, câu diễn đạt lại chỉ được phát hiện 40--56\%, nhưng tài liệu diễn đạt lại vẫn bị cảnh báo đúng vì đủ nhiều câu trùng tập trung vào một nguồn. Ba cổng chất lượng đặt trước đều đạt: mọi cặp chép nguyên văn bị cảnh báo, mọi cặp không liên quan dưới ngưỡng, độ chính xác cặp trên tập kiểm chứng 0,875 (yêu cầu $\geq 0{,}85$).
 
 {\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|p{6.8cm}|p{3.8cm}|p{3.8cm}|}
@@ -422,13 +330,9 @@ Tài liệu (tỷ lệ tổng mọi đồ án) & 14,8\% & Trung điểm & 1,0000
 \endlastfoot
 \multicolumn{3}{|l|}{\textit{Mức tài liệu (cặp A/B, cảnh báo đúng kỳ vọng)}} \\
 \hline
-Chép nguyên văn & 5/5 & 2/2 \\
+Chép nguyên văn / diễn đạt lại & 5/5 / 5/5 & 2/2 / 2/2 \\
 \hline
-Diễn đạt lại & 5/5 & 2/2 \\
-\hline
-Cùng lĩnh vực, khác đề tài & 4/4 & 1/2 \\
-\hline
-Không liên quan & 3/3 & 2/2 \\
+Cùng lĩnh vực / không liên quan & 4/4 / 3/3 & 1/2 / 2/2 \\
 \hline
 \textbf{Tất cả} & \textbf{17/17 (1,000)} & \textbf{7/8 (0,875)} \\
 \hline
@@ -450,17 +354,17 @@ Cùng lĩnh vực không bị cảnh báo & 27/28 (0,964) & 11/12 (0,917) \\
 \end{longtable}
 }
 
-\textbf{Bài ghép từ nhiều nguồn.} Bộ dữ liệu không có loại bài này, nên một kịch bản được dựng thêm, không dùng để hiệu chỉnh: vào bài tự viết của 11 cặp cùng lĩnh vực hoặc không liên quan, chèn bốn khối câu chép nguyên văn từ bốn đồ án khác trong kho, chiếm 19,9--22,5\% bài mới. Cả 284 câu chèn đều được gắn cờ nguyên văn, nhưng ở 9 bài tỷ lệ trùng với một đồ án cao nhất chỉ 5,2--6,1\%, nên quy tắc chỉ xét từng nguồn chỉ cảnh báo 2/11 bài. Khi thêm ngưỡng tổng, cả 11/11 bài bị cảnh báo, với tỷ lệ tổng 20,3--39,3\%.
+\textbf{Bài ghép từ nhiều nguồn.} Kịch bản dựng thêm, không dùng để hiệu chỉnh: chèn vào bài tự viết của 11 cặp cùng lĩnh vực hoặc không liên quan bốn khối câu chép nguyên văn từ bốn đồ án khác, chiếm 19,9--22,5\% bài mới. Cả 284 câu chèn đều được gắn cờ nguyên văn, nhưng ở 9 bài tỷ lệ với một đồ án cao nhất chỉ 5,2--6,1\%, nên nếu chỉ xét từng nguồn thì chỉ 2/11 bài bị cảnh báo; thêm ngưỡng tổng thì cả 11/11 bài bị cảnh báo (tỷ lệ tổng 20,3--39,3\%).
 
-\textbf{Ngưỡng đang áp dụng trên máy chủ.} Ngưỡng 25\% là lựa chọn vận hành nhằm giảm số cảnh báo cần xem lại, không phải kết quả hiệu chỉnh. Tính lại trên cùng số liệu với ngưỡng này: mọi cặp chép nguyên văn (tỷ lệ tổng từ 44\% trở lên) vẫn bị cảnh báo và cặp P19 (23,96\%) không còn bị cảnh báo nhầm, nhưng ba cặp diễn đạt lại có tỷ lệ tổng khoảng 21\% không còn bị cảnh báo. Độ chính xác mức tài liệu thành 16/17 trên tập hiệu chỉnh và 6/8 trên tập kiểm chứng; kịch bản ghép bốn nguồn cảnh báo 6/11 bài. Ngưỡng cao hơn giảm số cảnh báo cần giảng viên xem lại, đổi lại bỏ sót một phần bài diễn đạt lại hoặc ghép với tỷ lệ trùng dưới 25\%; trên bộ đánh giá kiểu PAN (mục~\ref{sec:c4-pan}), không tài liệu chèn đạo văn nào của bộ v1 bị cảnh báo. Khi tỷ lệ tổng và tỷ lệ theo một đồ án dùng chung một giá trị 25\%, ngưỡng theo một đồ án không còn tác dụng, vì tỷ lệ theo một đồ án không bao giờ vượt tỷ lệ tổng. Nếu cần giữ mức cảnh báo cao, có hai cách hợp lý hơn: giữ ngưỡng theo một đồ án ở mức thấp hơn ngưỡng tổng (chẳng hạn giá trị hiệu chỉnh 10,4\%), hoặc thêm một mức ``cần xem lại'' giữa giá trị hiệu chỉnh và 25\%. Cả hai cách chỉ cần đổi cấu hình hoặc thêm một nhãn hiển thị, và nên được thử khi hệ thống dùng cho một đợt thật.
+\textbf{Ngưỡng đang áp dụng trên máy chủ.} Ngưỡng 25\% là lựa chọn vận hành nhằm giảm số tài liệu giảng viên phải xem lại, không phải kết quả hiệu chỉnh. Tính lại trên cùng số liệu: mọi cặp chép nguyên văn (tỷ lệ tổng từ 44\% trở lên) vẫn bị cảnh báo và cặp P19 (23,96\%) không còn bị cảnh báo nhầm, nhưng ba cặp diễn đạt lại có tỷ lệ tổng khoảng 21\% không còn bị cảnh báo. Độ chính xác mức tài liệu thành 16/17 trên tập hiệu chỉnh và 6/8 trên tập kiểm chứng; kịch bản ghép bốn nguồn chỉ cảnh báo 6/11 bài; trên bộ đánh giá kiểu PAN, không tài liệu chèn đạo văn nào của bộ v1 bị cảnh báo. Nếu cần giữ mức cảnh báo cao, hai cách hợp lý hơn là giữ ngưỡng theo một đồ án thấp hơn ngưỡng tổng (chẳng hạn 10,4\%) hoặc thêm một mức ``cần xem lại'' giữa giá trị hiệu chỉnh và 25\%; cả hai chỉ cần đổi cấu hình hoặc thêm một nhãn hiển thị, và nên được thử khi hệ thống dùng cho một đợt thật.
 
-\textbf{Vai trò của hai bước lọc.} Khi tắt bước loại phần mẫu chung, tỷ lệ trùng tổng của 11 bài cùng lĩnh vực hoặc không liên quan tăng trung bình 8,02 điểm phần trăm và 3 bài vượt ngưỡng tổng. Giữ bước này nhưng tắt bộ lọc cụm phổ biến thì tỷ lệ tổng lên 7,6--35,0\% (P17 từ 8,41\% lên 25,66\%) và 6/11 bài vượt ngưỡng tổng, vì các câu theo khuôn chung của lĩnh vực bị tính là chép nguyên văn. Hai bước lọc vì vậy bổ sung cho nhau, và là điều kiện để dùng được ngưỡng tổng.
+\textbf{Vai trò của hai bước lọc.} Tắt bước loại phần mẫu chung làm tỷ lệ tổng của 11 bài cùng lĩnh vực hoặc không liên quan tăng trung bình 8,02 điểm phần trăm, 3 bài vượt ngưỡng tổng; chỉ tắt bộ lọc cụm phổ biến thì tỷ lệ tổng lên 7,6--35,0\% (P17 từ 8,41\% lên 25,66\%), 6/11 bài vượt ngưỡng tổng. Hai bước lọc vì vậy là điều kiện để dùng được ngưỡng tổng.
 
 \subsection{Đánh giá kiểu PAN trên đồ án thật}\label{sec:c4-pan}
 
-Để đo hệ thống trên văn bản thật và biết nó bắt được kiểu chép nào, bỏ sót kiểu nào, một bộ đánh giá được dựng theo khung PAN-PC~\cite{potthast2010}: chèn các đoạn chép đã biến đổi vào báo cáo đồ án thật, ghi vị trí ký tự của từng đoạn, rồi đo phần ký tự hệ thống phát hiện được. Bản đề xuất thuật toán của giảng viên hướng dẫn cũng gợi ý cách này, vì chưa có bộ dữ liệu chuẩn công khai cho tiếng Việt.
+Để đo trên văn bản thật và biết hệ thống bắt hay bỏ sót kiểu chép nào, một bộ đánh giá được dựng theo khung PAN-PC~\cite{potthast2010}, như bản đề xuất thuật toán của giảng viên hướng dẫn gợi ý vì chưa có bộ dữ liệu chuẩn công khai cho tiếng Việt: chèn các đoạn chép đã biến đổi vào báo cáo đồ án thật, ghi vị trí ký tự của từng đoạn, rồi đo phần ký tự được phát hiện.
 
-\textbf{Dữ liệu và cách chấm.} Bộ v1 dùng 105 báo cáo đồ án thật khóa K19--K21, trích xuất bằng đúng hàm của Web API: 75 đồ án làm kho nguồn, 30 làm tài liệu kiểm tra, trong đó 20 được chèn đạo văn và 10 để nguyên. Mỗi tài liệu được chèn nhận 7 đoạn (3--8 câu thân bài liền nhau, 60--250 âm tiết), mỗi đoạn lấy từ một nguồn khác nhau và mang một kiểu biến đổi khác nhau, tổng cộng 140 ca, 20 ca mỗi kiểu. Bảy kiểu được đặt tên theo bảng phân loại ReParaphrased~\cite{zhou2024} và kiểu che giấu ngẫu nhiên của PAN~\cite{potthast2010}: \path{nguyen_van} (chép nguyên văn), \path{sua_nhe} (thay khoảng 15--25\% số cụm bằng từ đồng nghĩa, bỏ vài hư từ, đổi dấu câu), \path{dao_cau} (đảo thứ tự câu), \path{gop_cau} (gộp từng cặp câu bằng từ nối), \path{tach_cau} (tách câu dài hơn 25 âm tiết tại dấu phẩy), \path{xao_tron} (xáo từ trong khoảng 30\% cửa sổ 3--4 từ, xóa và chèn khoảng 5\% số từ) và \path{llm} (một mô hình ngôn ngữ lớn (Claude) viết lại theo yêu cầu kiểu sinh viên: diễn đạt khác, giữ nguyên ý và thuật ngữ, tránh chuỗi từ 8 âm tiết trở lên trùng bản gốc). Bộ v2 được dựng lại từ cùng các tệp PDF với cùng hạt giống, bằng hàm trích xuất PDF mới và bộ lọc phần mẫu chung mới: còn 104 đồ án (74 kho nguồn, 30 kiểm tra), các đoạn chèn được chọn lại và các đoạn \path{llm} được viết lại mới. Hệ thống chạy đúng pipeline của dịch vụ AI với ngưỡng đoạn 67,7\% và ngưỡng nguyên văn 56,0\%; một phát hiện là một chuỗi tối đa các câu liên tiếp bị gắn cờ cùng một nguồn. Theo PAN-PC~\cite{potthast2010}, \textit{recall} là tỷ lệ ký tự của mỗi ca được phát hiện phủ, \textit{precision} là tỷ lệ ký tự của mỗi phát hiện nằm trong một ca, \textit{granularity} là số phát hiện trung bình trên mỗi ca được phát hiện, và \textit{plagdet} là F1 chia cho $\log_2(1 + \text{granularity})$.
+\textbf{Dữ liệu và cách chấm.} Bộ v1 dùng 105 báo cáo đồ án thật khóa K19--K21, trích xuất bằng đúng hàm của Web API: 75 đồ án làm kho nguồn, 30 làm tài liệu kiểm tra (20 được chèn đạo văn, 10 để nguyên). Mỗi tài liệu được chèn nhận 7 đoạn (3--8 câu thân bài liền nhau, 60--250 âm tiết) từ 7 nguồn khác nhau, mỗi đoạn một kiểu biến đổi, tổng 140 ca, 20 ca mỗi kiểu. Bảy kiểu theo bảng phân loại ReParaphrased~\cite{zhou2024} và kiểu che giấu ngẫu nhiên của PAN~\cite{potthast2010} gồm \path{nguyen_van}; \path{sua_nhe} (thay 15--25\% số cụm bằng từ đồng nghĩa, bỏ vài hư từ, đổi dấu câu); \path{dao_cau}, \path{gop_cau}, \path{tach_cau} (đảo thứ tự, gộp từng cặp câu bằng từ nối, tách câu trên 25 âm tiết tại dấu phẩy); \path{xao_tron} (xáo từ trong khoảng 30\% cửa sổ 3--4 từ, xóa và chèn khoảng 5\% số từ) và \path{llm} (Claude viết lại kiểu sinh viên: diễn đạt khác, giữ ý và thuật ngữ, tránh chuỗi 8 âm tiết trở lên trùng bản gốc). Bộ v2 dựng lại từ cùng các tệp PDF, cùng hạt giống, bằng hàm trích xuất PDF và bộ lọc phần mẫu chung mới: còn 104 đồ án (74 kho nguồn, 30 kiểm tra), đoạn chèn được chọn lại và đoạn \path{llm} được viết lại. Hệ thống chạy đúng pipeline của dịch vụ AI (ngưỡng đoạn 67,7\%, nguyên văn 56,0\%); một phát hiện là một chuỗi tối đa các câu liên tiếp bị gắn cờ cùng nguồn, và các độ đo tính theo PAN-PC (Chương~1).
 
 {\renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4.4cm}|p{3cm}|p{3cm}|>{\raggedright\arraybackslash}p{3.6cm}|}
@@ -507,18 +411,18 @@ Ca phát hiện được & 126/140 & 134/140 & \\
 \end{longtable}
 }
 
-\textbf{Kết quả theo kiểu biến đổi.} Lần chạy đầu trên bộ v1 cho precision 0,2298, recall 0,8503, plagdet 0,3619, và cho thấy một lỗ hổng: câu ghép từ hai câu nguồn chỉ được khoảng 50\% độ phủ với mỗi câu nguồn, dưới ngưỡng nguyên văn. Sau khi độ phủ được tính theo từng nguồn (mục~\ref{sec:c4-ai-trung-lap}), phần recall do tín hiệu nguyên văn của kiểu gộp câu tăng từ 0,590 lên 0,928 (Bảng~\ref{tab:c4-pan-ket-qua}). Chép nguyên văn, sửa nhẹ, đảo câu, gộp câu và tách câu được bắt gần đủ, gần như toàn bộ nhờ vân tay; trên bộ v2 mọi ca của năm kiểu này đều được phát hiện. Hai ca ``bỏ sót'' của bộ v1 lấy từ một đồ án nguồn chứa cùng một đoạn hai lần, hệ thống khớp với lần xuất hiện thứ nhất còn ca được ghi ở lần thứ hai, nên đó là đặc điểm của dữ liệu. Hai kiểu khó là xáo trộn ngẫu nhiên và viết lại bằng mô hình ngôn ngữ lớn. Đoạn \path{llm} chỉ được bắt bằng tín hiệu ngữ nghĩa, phù hợp nhận xét rằng embedding huấn luyện sẵn dùng nguyên rồi so cosine còn yếu với câu diễn đạt lại, và cần huấn luyện có giám sát trên các cặp câu có nhãn để cải thiện~\cite{iqbal2025}; trên bộ v2, kiểu này đạt recall 0,793, chỉ 2/20 ca không được phát hiện.
+\textbf{Kết quả theo kiểu biến đổi.} Lần chạy đầu trên bộ v1 (precision 0,2298, recall 0,8503, plagdet 0,3619) cho thấy câu gộp từ hai câu nguồn chỉ được khoảng 50\% độ phủ với mỗi câu nguồn, dưới ngưỡng nguyên văn; sau khi độ phủ được tính theo từng nguồn (mục~\ref{sec:c4-ai-trung-lap}), recall do tín hiệu nguyên văn của kiểu gộp câu tăng từ 0,590 lên 0,928. Năm kiểu chép nguyên văn, sửa nhẹ, đảo, gộp và tách câu được bắt gần đủ, gần như toàn bộ nhờ vân tay, và trên bộ v2 mọi ca của năm kiểu này đều được phát hiện; hai ca ``bỏ sót'' của bộ v1 lấy từ một nguồn chứa cùng một đoạn hai lần, hệ thống khớp lần xuất hiện thứ nhất còn ca được ghi ở lần thứ hai. Hai kiểu khó là xáo trộn ngẫu nhiên và viết lại bằng mô hình ngôn ngữ lớn. Đoạn \path{llm} chỉ được bắt bằng tín hiệu ngữ nghĩa, phù hợp nhận xét rằng embedding huấn luyện sẵn so cosine còn yếu với câu diễn đạt lại và cần huấn luyện có giám sát trên cặp câu có nhãn để cải thiện~\cite{iqbal2025}; trên bộ v2, kiểu này đạt recall 0,793, chỉ 2/20 ca không được phát hiện.
 
-\textbf{Mức tài liệu.} Không tài liệu sạch nào bị cảnh báo nhầm, ở cả hai bộ và cả hai cặp ngưỡng (tỷ lệ trùng tổng 1,3--7,3\% ở bộ v1, 0,03--6,50\% ở bộ v2). Tài liệu được chèn có tỷ lệ tổng 3,3--17,1\% (bộ v1) và 3,6--16,75\% (bộ v2, trừ một tài liệu ngoại lai). Với ngưỡng hiệu chỉnh 10,4\% / 14,8\%, 2/20 (bộ v1) và 3/20 (bộ v2) tài liệu được chèn bị cảnh báo; với ngưỡng 25\% / 25\%, không tài liệu nào ở bộ v1 và chỉ tài liệu ngoại lai ở bộ v2. Điều này không có nghĩa là hệ thống bỏ sót các bài chép: phần chèn chỉ gồm 7 đoạn trong cả một đồ án (khoảng 5--10\% nội dung), lại chia cho 7 nguồn. Ngưỡng theo tỷ lệ đo \textit{chép bao nhiêu}, không đo \textit{có chép hay không}; mọi đoạn phát hiện vẫn hiện trong danh sách đoạn trùng để giảng viên xem. Tài liệu ngoại lai có tỷ lệ tổng 51,09\% (26,79\% với một nguồn), phần lớn không thuộc các đoạn được chèn: đó là một đồ án thật khóa K21 có nhiều đoạn trùng nguyên văn dài tới khoảng 2\,000 ký tự với hai đồ án thật cùng nhóm đề tài trong kho nguồn. Hệ thống đã làm lộ ra việc dùng lại văn bản thật giữa các đồ án; còn đó là khuôn mẫu chung của nhóm hay là sao chép thì cần người xem lại để kết luận.
+\textbf{Mức tài liệu.} Không tài liệu sạch nào bị cảnh báo nhầm ở cả hai bộ và cả hai cấu hình ngưỡng (tỷ lệ tổng 1,3--7,3\% ở v1, 0,03--6,50\% ở v2). Tài liệu được chèn có tỷ lệ tổng 3,3--17,1\% (v1) và 3,6--16,75\% (v2, trừ một tài liệu ngoại lai); với ngưỡng hiệu chỉnh 10,4\%~/~14,8\%, 2/20 (bộ v1) và 3/20 (bộ v2) tài liệu được chèn bị cảnh báo; với ngưỡng 25\%~/~25\%, không tài liệu nào ở bộ v1 và chỉ tài liệu ngoại lai ở bộ v2. Điều này không có nghĩa là hệ thống bỏ sót các bài chép: phần chèn chỉ gồm 7 đoạn (khoảng 5--10\% nội dung) chia cho 7 nguồn, mà ngưỡng theo tỷ lệ đo \textit{chép bao nhiêu} chứ không đo \textit{có chép hay không}; mọi đoạn phát hiện vẫn hiện để giảng viên xem. Tài liệu ngoại lai (tỷ lệ tổng 51,09\%, 26,79\% với một nguồn, phần lớn ngoài các đoạn chèn) là một đồ án thật khóa K21 có nhiều đoạn trùng nguyên văn dài tới khoảng 2\,000 ký tự với hai đồ án thật cùng nhóm đề tài; đó là khuôn mẫu chung của nhóm hay sao chép thì cần người xem lại để kết luận.
 
-\textbf{Giới hạn của phép đo.} Precision thấp (0,23 và 0,29) vì nền là đồ án thật: các phát hiện không chồng lên ca được chèn nào gồm nội dung thật sự giống nhau giữa các đồ án cùng chủ đề, kiến thức giáo khoa chung và phần mẫu chung lọt qua bộ lọc cũ; trong 10 phát hiện dài nhất của bộ v2, 8 là trùng nguyên văn và 9 thuộc tài liệu ngoại lai nói trên. Từ đó có giả thuyết rằng nhiều phát hiện ``không trùng ca nào'' (325--410 phát hiện) là trùng thật giữa các đồ án, tức precision thật cao hơn con số đo được; tuy nhiên giả thuyết này mới dựa trên 10 phát hiện dài nhất, chưa được kiểm chứng bằng gán nhãn tay một mẫu ngẫu nhiên các phát hiện, nên chưa thể coi 0,23--0,29 là cận dưới. Điều tương tự áp dụng cho tỷ lệ báo nhầm 0,351 của ngưỡng đoạn trùng ngữ nghĩa (Bảng~\ref{tab:c4-nguong}): đó là tỷ lệ đo trên câu của tập dữ liệu tổng hợp, chưa có số đo tương ứng trên đồ án thật. Hai bộ \textit{không} tạo thành một phép so sánh có đối chứng: ngoài bản sửa trích xuất và bộ lọc mẫu chung, các đoạn chèn đã được chọn lại, kho nguồn ít hơn một đồ án, và các đoạn \path{llm} mới bám độ dài bản gốc hơn (0,91--1,08 lần, so với 1,03--1,23 lần ở bộ v1); bản sửa trích xuất là giải thích hợp lý nhất cho mức tăng của các kiểu dựa vào tín hiệu ngữ nghĩa, nhưng phần đóng góp này chưa được đo tách riêng. Cuối cùng, nhãn \textit{trùng sửa nhẹ} ban đầu dựa trên điểm nguyên văn (ngưỡng 96,3\%), nhưng kiểm thử đầu-cuối cho thấy độ phủ vân tay hụt ở mép câu làm đoạn chép y hệt bị gắn nhầm; nhãn được đổi sang tỷ lệ khớp chữ với đoạn nguồn (ngưỡng 0,99), trên 40 ca của bộ v2 tách hoàn toàn hai kiểu (chép nguyên văn đều 1,00, sửa nhẹ 0,875--0,976). Nhãn chỉ để hiển thị, không đổi cảnh báo.
+\textbf{Giới hạn của phép đo.} Precision thấp (0,23 và 0,29) vì nền là đồ án thật: phát hiện không chồng lên ca nào gồm nội dung thật sự giống nhau giữa các đồ án cùng chủ đề, kiến thức giáo khoa chung và phần mẫu chung lọt qua bộ lọc cũ; trong 10 phát hiện dài nhất của bộ v2, 8 là trùng nguyên văn và 9 thuộc tài liệu ngoại lai nói trên. Từ đó có giả thuyết rằng nhiều phát hiện ``không trùng ca nào'' (325--410 phát hiện) là trùng thật giữa các đồ án, tức precision thật cao hơn con số đo được; tuy nhiên giả thuyết này mới dựa trên 10 phát hiện dài nhất, chưa được kiểm chứng bằng gán nhãn tay một mẫu ngẫu nhiên các phát hiện, nên chưa thể coi 0,23--0,29 là cận dưới. Tương tự, tỷ lệ báo nhầm 0,351 của ngưỡng đoạn trùng ngữ nghĩa (Bảng~\ref{tab:c4-nguong}) đo trên câu của dữ liệu tổng hợp, chưa có số đo tương ứng trên đồ án thật. Hai bộ \textit{không} tạo thành một phép so sánh có đối chứng: ngoài bản sửa trích xuất và bộ lọc mẫu chung, đoạn chèn đã được chọn lại, kho nguồn ít hơn một đồ án, và đoạn \path{llm} mới bám độ dài bản gốc hơn (0,91--1,08 lần so với 1,03--1,23 lần); bản sửa trích xuất là giải thích hợp lý nhất cho mức tăng của các kiểu dựa vào tín hiệu ngữ nghĩa, nhưng chưa được đo tách riêng. Ngưỡng 0,99 của nhãn \textit{trùng sửa nhẹ} tách hoàn toàn hai kiểu trên 40 ca của bộ v2 (chép nguyên văn đều 1,00, sửa nhẹ 0,875--0,976).
 
 \subsection{Đánh giá theo yêu cầu phi chức năng}
 
-Bảng~\ref{tab:c4-nfr} đối chiếu kết quả lần chạy ngày 06/12/2026 với 19 yêu cầu phi chức năng ở chương 2. Các phép đo thời gian chạy trên máy phát triển (AMD Ryzen 7 7735HS, 16 luồng, 26 GiB RAM, mô hình chạy trên CPU) với dữ liệu thử nghiệm đầy đủ (300 vector tên đề tài, 2\,208 vector câu tài liệu). Trên máy chủ thử nghiệm chỉ chạy các phép đo không ghi dữ liệu, mỗi phép đo gọi 20 lần qua Apache HTTPS.
+Bảng~\ref{tab:c4-nfr} đối chiếu kết quả lần chạy ngày 06/12/2026 với 19 yêu cầu phi chức năng ở chương 2. Phép đo thời gian chạy trên máy phát triển (mô hình chạy trên CPU) với dữ liệu thử nghiệm đầy đủ (300 vector tên đề tài, 2\,208 vector câu); trên máy chủ thử nghiệm chỉ chạy các phép đo không ghi dữ liệu, mỗi phép đo 20 lần qua HTTPS.
 
 {\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|p{1.5cm}|p{4.4cm}|p{6.6cm}|p{1.7cm}|}
+\begin{longtable}{|p{1.5cm}|p{4.3cm}|p{6.8cm}|p{1.6cm}|}
 \caption{Kết quả đánh giá yêu cầu phi chức năng (06/12/2026)}\label{tab:c4-nfr}\\
 \hline
 \textbf{Mã} & \textbf{Chỉ tiêu} & \textbf{Kết quả đo} & \textbf{Đánh giá} \\
@@ -530,15 +434,15 @@ Bảng~\ref{tab:c4-nfr} đối chiếu kết quả lần chạy ngày 06/12/2026
 \endhead
 \hline
 \endlastfoot
-NFR-01 & Mật khẩu băm bcrypt, chi phí $\geq 12$, không ghi log; dài 8 ký tự đến 72 byte & 651/651 tài khoản có tiền tố \texttt{\$2b\$12\$}; mật khẩu khởi tạo xuất hiện 0 lần trong log; mật khẩu 7 ký tự hoặc trên 72 byte bị từ chối (TC03) & Đạt \\
+NFR-01 & Băm bcrypt, chi phí $\geq 12$, không ghi log; dài 8 ký tự đến 72 byte & 651/651 tài khoản có tiền tố \texttt{\$2b\$12\$}; mật khẩu khởi tạo 0 lần trong log; mật khẩu 7 ký tự hoặc trên 72 byte bị từ chối (TC03) & Đạt \\
 \hline
 NFR-02 & Access token 30 phút, refresh token 8 giờ, đăng xuất thu hồi token & Token hết hạn 401, còn hạn 200; sau đăng xuất, làm mới phiên trả 401 & Đạt \\
 \hline
-NFR-03 & 5 lần sai trong 15 phút thì chặn, mã 429 & Lần đăng nhập sai thứ 6 nhận 429 & Đạt \\
+NFR-03 & 5 lần sai trong 15 phút thì chặn, mã 429 & Lần sai thứ 6 nhận 429 & Đạt \\
 \hline
 NFR-04 & Kiểm tra tệp theo nội dung, tối đa 20 MB & Tệp đổi phần mở rộng, tệp quá cỡ bị từ chối & Đạt \\
 \hline
-NFR-05 & Dịch vụ AI không có đường công khai, yêu cầu khóa nội bộ & Không kết nối được cổng 8002 từ máy chủ; thiếu, sai, đúng khóa: 401, 401, 200 & Đạt \\
+NFR-05 & Dịch vụ AI không công khai, cần khóa nội bộ & Không kết nối được cổng 8002 từ máy chủ; thiếu, sai, đúng khóa: 401, 401, 200 & Đạt \\
 \hline
 NFR-06 & HTTP chuyển 301 sang HTTPS; chỉ TLS 1.2, 1.3 & Mã 301; bắt tay TLS 1.2, 1.3 thành công; từ chối TLS 1.0, 1.1 chỉ kiểm tra qua cấu hình & Đạt \\
 \hline
@@ -564,7 +468,7 @@ NFR-16 & Chrome và Edge trên máy tính & Chrome 1440 px: 25/25 màn hình ch�
 \hline
 NFR-17 & Ít nhất 100 SV, 30 GV & 580 SV, 70 GV & Đạt \\
 \hline
-NFR-18 & Ít nhất 200 đề tài đã đánh chỉ mục; 80 truy vấn có nhãn & 300 đề tài, cả 300 đã vào chỉ mục; 80 truy vấn & Đạt \\
+NFR-18 & Ít nhất 200 đề tài có chỉ mục; 80 truy vấn có nhãn & 300 đề tài, cả 300 đã vào chỉ mục; 80 truy vấn & Đạt \\
 \hline
 NFR-19 & 50 tệp, 25 cặp, đủ 4 loại & 50 tệp, 25 cặp, 4 loại 7/7/6/5 & Đạt \\
 \end{longtable}
@@ -576,26 +480,14 @@ Bộ nhớ của container dịch vụ AI đạt đỉnh 766 MiB trong vòng đo
 \section{Tài liệu hướng dẫn sử dụng}\label{sec:c4-huong-dan}
 %=====================================================================
 
-Người dùng truy cập hệ thống bằng Chrome hoặc Edge trên máy tính, đăng nhập bằng mã sinh viên, mã giảng viên hoặc email cùng mật khẩu do Bộ môn cấp; trang tổng quan và thông báo dẫn thẳng tới màn hình cần xử lý. Sinh viên nộp đề cương theo mẫu tên tệp hiển thị trên trang (PDF hoặc DOCX, tối đa 20~MB), theo dõi phê duyệt, nộp báo cáo tiến độ, báo cáo cuối và xem kết quả bảo vệ. Giảng viên giao đề tài ở \textit{Sinh viên của tôi}, duyệt và nộp đề cương lên Bộ môn ở \textit{Duyệt đề cương}, nhận xét tiến độ và chấm điểm. Bộ môn chuẩn bị đợt, quản lý tài khoản, phê duyệt đề cương, tổ chức bảo vệ, quản lý kho và ngưỡng. Hướng dẫn chi tiết từng bước cho mỗi vai trò, cách đọc kết quả kiểm tra trùng lặp và các lỗi thường gặp được trình bày ở Phụ lục~8. Các lệnh cài đặt và bảo trì cho quản trị viên được mô tả trong \path{deploy/README.md} của mã nguồn.
+Hướng dẫn chi tiết từng bước cho mỗi vai trò, cách đọc kết quả kiểm tra trùng lặp và các lỗi thường gặp được trình bày ở Phụ lục~8; các lệnh cài đặt và bảo trì cho quản trị viên được mô tả trong \path{deploy/README.md} của mã nguồn.
 
 %=====================================================================
 \section{Kết luận chương}
 %=====================================================================
 
-Chương này đã trình bày việc triển khai, kết quả cài đặt, kiểm thử và đánh giá hệ thống quản lý đồ án tốt nghiệp.
+Hệ thống đã cài đặt bao phủ trọn quy trình đồ án của Bộ môn, từ phân công GVHD tới lưu kho. Kiểm tra trùng lặp bằng AI chạy hoàn toàn trên máy chủ của Khoa, với mô hình và ngưỡng được chọn bằng số liệu theo quy tắc viết trước khi đo, có tập kiểm chứng riêng. Các chỉ tiêu thời gian đạt với khoảng dư lớn (kiểm tra đề cương P95 dưới 5 giây so với 30 giây); hệ thống cài đặt bằng một lệnh và được bảo vệ nhiều lớp.
 
-\textbf{Ưu điểm.}
-\begin{itemize}
-    \item Hệ thống bao phủ trọn quy trình đồ án của Bộ môn, từ phân công GVHD, giao đề tài, duyệt đề cương hai cấp, theo dõi tiến độ, tổ chức bảo vệ tới lưu kho, thay cho việc trao đổi qua email, tệp Excel và giấy tờ.
-    \item Kiểm tra trùng lặp bằng AI chạy hoàn toàn trên máy chủ của Khoa. Mô hình được chọn và ngưỡng được hiệu chỉnh bằng số liệu, theo quy tắc viết trước khi đo, có tập kiểm chứng riêng; kết quả chỉ rõ đồ án nguồn và từng đoạn trùng để giảng viên tự đánh giá.
-    \item Các chỉ tiêu thời gian đạt với khoảng dư lớn (kiểm tra đề cương P95 dưới 5 giây so với chỉ tiêu 30 giây); cài đặt bằng một lệnh, dưới 10 phút; bảo mật nhiều lớp từ HTTPS, phân quyền phía máy chủ tới tách dịch vụ AI và CSDL khỏi mạng ngoài.
-\end{itemize}
-
-\textbf{Hạn chế.}
-\begin{itemize}
-    \item \textit{Hệ thống không xác thực chữ ký trên đề cương}: khi phê duyệt, hệ thống chỉ kiểm tra bản tải lên là tệp PDF hợp lệ, để chấp nhận cả bản ký tay rồi quét lẫn bản ký bằng công cụ bên ngoài; người phê duyệt chịu trách nhiệm về bản đã ký.
-    \item \textit{Ngưỡng được hiệu chỉnh trên dữ liệu tổng hợp}; danh sách phần mẫu chung là giả định. Bộ đánh giá kiểu PAN trên đồ án thật bù một phần, nhưng ca đạo văn ở đó vẫn là nhân tạo và hai bộ v1, v2 không phải phép so sánh có đối chứng. Ngưỡng cần được hiệu chỉnh lại khi có dữ liệu đồ án thật được gán nhãn.
-    \item \textit{Phát hiện diễn đạt lại ở mức câu còn yếu}: chỉ 40--56\% câu diễn đạt lại được gắn cờ; đoạn do mô hình ngôn ngữ lớn viết lại đạt recall 0,563 ở bộ v1 và 0,793 ở bộ v2, chỉ nhờ tín hiệu ngữ nghĩa. Ngược lại, khi kho có nhiều đồ án cùng chủ đề, có thể có cảnh báo sai như cặp P19.
-\end{itemize}
+Ba hạn chế chính là: (1) hệ thống \textit{không xác thực chữ ký trên đề cương}, chỉ kiểm tra bản tải lên là tệp PDF hợp lệ để chấp nhận cả bản ký tay rồi quét lẫn bản ký bằng công cụ bên ngoài, người phê duyệt chịu trách nhiệm về bản đã ký; (2) \textit{ngưỡng được hiệu chỉnh trên dữ liệu tổng hợp}, danh sách phần mẫu chung là giả định, còn ca đạo văn của bộ đánh giá kiểu PAN vẫn là nhân tạo, nên ngưỡng cần được hiệu chỉnh lại khi có đồ án thật được gán nhãn; (3) \textit{phát hiện diễn đạt lại ở mức câu còn yếu}: chỉ 40--56\% câu diễn đạt lại được gắn cờ, đoạn do mô hình ngôn ngữ lớn viết lại đạt recall 0,563 (v1) và 0,793 (v2) chỉ nhờ tín hiệu ngữ nghĩa; ngược lại, kho có nhiều đồ án cùng chủ đề có thể gây cảnh báo sai như cặp P19.
 
 \end{document}

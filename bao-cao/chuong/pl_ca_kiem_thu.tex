@@ -1,93 +1,92 @@
-\clearpage
 \section*{Phụ lục 7. Danh sách ca kiểm thử chức năng}\label{sec:pl-kiem-thu}
 \addcontentsline{toc}{section}{Phụ lục 7. Danh sách ca kiểm thử chức năng}
 
-Bảng~\ref{tab:pl-ca-kiem-thu} liệt kê 36 ca kiểm thử chức năng theo use case. Mỗi ca ứng với một kiểm thử tự động có thật trong mã nguồn (ca pytest của Web API, dịch vụ AI, hoặc một kiểm tra trong kịch bản E2E); tên hàm kiểm thử và dòng kịch bản tương ứng được ghi trong \path{docs/chuong-4-trien-khai/ket-qua-kiem-thu/bang-ca-kiem-thu.md}. Kết quả thực tế lấy từ lần chạy \texttt{verify-all.sh} ngày 06/12/2026 (mục~\ref{sec:c4-kiem-thu}).
+Bảng~\ref{tab:pl-ca-kiem-thu} liệt kê 36 ca kiểm thử chức năng theo use case. Mỗi ca ứng với một kiểm thử tự động có thật trong mã nguồn (ca pytest của Web API, dịch vụ AI hoặc một kiểm tra trong kịch bản E2E); tên hàm kiểm thử và dòng kịch bản tương ứng được ghi trong \path{docs/chuong-4-trien-khai/ket-qua-kiem-thu/bang-ca-kiem-thu.md}. Cột \textit{Thực tế} ghi kết quả thực tế của lần chạy \texttt{verify-all.sh} ngày 06/12/2026 (mục~\ref{sec:c4-kiem-thu}); hai test của ca TC36 đều FAIL trên mã trước khi sửa.
 
 {\renewcommand{\arraystretch}{1.15}
 \small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{6.35cm}|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{0.95cm}|}
 \caption{Danh sách ca kiểm thử chức năng}\label{tab:pl-ca-kiem-thu}\\
 \hline
-\textbf{Mã ca, UC} & \textbf{Mô tả và dữ liệu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\
+\textbf{Mã ca, UC} & \textbf{Mô tả và dữ liệu vào} & \textbf{Kết quả mong đợi} & \textbf{Thực tế} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Mã ca, UC} & \textbf{Mô tả và dữ liệu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\
+\textbf{Mã ca, UC} & \textbf{Mô tả và dữ liệu vào} & \textbf{Kết quả mong đợi} & \textbf{Thực tế} \\
 \hline
 \endhead
 \hline
 \endlastfoot
-TC01\newline UC0.1 & Đăng nhập bằng mã đăng nhập hoặc email. \textit{Dữ liệu:} Mã \texttt{GV0xx}/email + mật khẩu đúng; sau đó mật khẩu sai & 200, có access token và cookie refresh; mật khẩu sai trả 401 & Đạt \\
+TC01\newline UC0.1 & Đăng nhập bằng mã hoặc email. \textit{Dữ liệu:} mã \texttt{GV0xx} hoặc email với mật khẩu đúng, rồi mật khẩu sai & 200, có access token và cookie refresh; mật khẩu sai trả 401 & Đạt \\
 \hline
-TC02\newline UC0.1 & Tài khoản bị khóa không đăng nhập được. \textit{Dữ liệu:} Bộ môn khóa tài khoản rồi mở khóa & Khi khóa: login 401, refresh 401. Khi mở khóa: login 200 & Đạt \\
+TC02\newline UC0.1 & Tài khoản bị khóa không đăng nhập được. \textit{Dữ liệu:} Bộ môn khóa rồi mở khóa tài khoản & Khi khóa: login và refresh trả 401; khi mở khóa: login 200 & Đạt \\
 \hline
-TC03\newline UC0.2 & Độ dài mật khẩu khi tạo hoặc đổi (NFR-01). \textit{Dữ liệu:} Mật khẩu ASCII dài 7, 8, 72, 73, 128 và 129 ký tự & 7, 73, 128 và 129 trả 422 (NFR-01: 8 ký tự đến 72 byte). 8 và 72 trả 201 (tạo) hoặc 200 (đổi), và đăng nhập được bằng mật khẩu mới & Đạt \\
+TC03\newline UC0.2 & Độ dài mật khẩu khi tạo, đổi (NFR-01). \textit{Dữ liệu:} mật khẩu ASCII dài 7, 8, 72, 73, 128, 129 ký tự & 7, 73, 128, 129 trả 422; 8 và 72 trả 201 (tạo) hoặc 200 (đổi), đăng nhập được & Đạt \\
 \hline
 TC04\newline UC0.2 & Chỉ Bộ môn quản lý tài khoản. \textit{Dữ liệu:} SV và GV gọi mọi endpoint \texttt{/api/accounts} & 403 trên mọi endpoint & Đạt \\
 \hline
-TC05\newline UC0.2 & Import sinh viên. \textit{Dữ liệu:} Dán danh sách SV, có cả SV đã tồn tại & SV mới được thêm, SV đã có được bỏ qua; SV hoặc GV gọi chức năng thì nhận 403 & Đạt \\
+TC05\newline UC0.2 & Import sinh viên. \textit{Dữ liệu:} danh sách SV dán vào, có SV đã tồn tại & SV mới được thêm, SV đã có bị bỏ qua; SV hoặc GV gọi thì 403 & Đạt \\
 \hline
-TC06\newline UC0.4 & Cấu hình ngưỡng trùng lặp. \textit{Dữ liệu:} Ngưỡng ngoài khoảng 0--\allowbreak{}100; thiếu ngưỡng tổng; SV hoặc GV gọi chức năng & 422 và không dòng nào bị đổi; 403. Lần kiểm tra sau dùng ngưỡng mới, kết quả cũ giữ ngưỡng lúc kiểm tra & Đạt \\
+TC06\newline UC0.4 & Cấu hình ngưỡng trùng lặp. \textit{Dữ liệu:} ngưỡng ngoài khoảng 0--\allowbreak{}100; thiếu ngưỡng tổng; SV hoặc GV gọi & 422, không dòng nào bị đổi; 403. Lần kiểm tra sau dùng ngưỡng mới, kết quả cũ giữ ngưỡng cũ & Đạt \\
 \hline
-TC07\newline UC0.6 & Kiểm tra trùng tên đề tài với kho thật (SC1, SC2). \textit{Dữ liệu:} Tên đề tài diễn đạt lại; tên cùng lĩnh vực nhưng khác ý; dạng NFC và NFD & Tên diễn đạt lại có top-1 là đúng đồ án trong kho; tên cùng lĩnh vực không có kết quả vượt ngưỡng; NFC và NFD cho cùng kết quả & Đạt \\
+TC07\newline UC0.6 & Trùng tên đề tài với kho thật (SC1, SC2). \textit{Dữ liệu:} tên diễn đạt lại; tên cùng lĩnh vực, khác ý; NFC và NFD & Tên diễn đạt lại có top-1 đúng đồ án gốc; tên cùng lĩnh vực không vượt ngưỡng; NFC, NFD cùng kết quả & Đạt \\
 \hline
-TC08\newline UC0.6 & Ngưỡng tên đề tài có hiệu lực ngay. \textit{Dữ liệu:} Bộ môn đặt ngưỡng tên 99,99\% rồi khôi phục & Khi 99,99\% không còn cảnh báo; khôi phục thì cảnh báo trở lại & Đạt \\
+TC08\newline UC0.6 & Ngưỡng tên đề tài có hiệu lực ngay. \textit{Dữ liệu:} Bộ môn đặt ngưỡng tên 99,99\% rồi khôi phục & Ở 99,99\% không còn cảnh báo; khôi phục thì cảnh báo trở lại & Đạt \\
 \hline
-TC09\newline UC0.7 & Kiểm tra trùng lặp tài liệu, bài chép nguyên văn (SC3). \textit{Dữ liệu:} Đề cương chép nguyên văn đồ án P0x trong kho & Kết quả Hoàn tất, nguồn đúng đồ án P0x, đoạn nộp hiển thị cạnh đoạn nguồn, không có đoạn khuôn mẫu & Đạt \\
+TC09\newline UC0.7 & Tài liệu chép nguyên văn (SC3). \textit{Dữ liệu:} đề cương chép nguyên văn đồ án P0x trong kho & Hoàn tất, nguồn đúng P0x, đoạn nộp hiển thị cạnh đoạn nguồn, không có đoạn khuôn mẫu & Đạt \\
 \hline
-TC10\newline UC0.7 & Tài liệu không liên quan và tổng của nhiều nguồn. \textit{Dữ liệu:} Bài không liên quan; bài ghép từ nhiều đồ án, mỗi nguồn dưới ngưỡng & Bài không liên quan dưới ngưỡng, không cảnh báo. Bài ghép bị cảnh báo vì tỷ lệ tổng vượt ngưỡng tổng & Đạt \\
+TC10\newline UC0.7 & Bài không liên quan và bài ghép. \textit{Dữ liệu:} bài không liên quan; bài ghép từ nhiều đồ án, mỗi nguồn dưới ngưỡng & Bài không liên quan không bị cảnh báo; bài ghép bị cảnh báo vì tỷ lệ tổng vượt ngưỡng tổng & Đạt \\
 \hline
-TC11\newline UC0.7 & Kiểm tra tệp tải lên (\texttt{/kiem-tra-dao-van}). \textit{Dữ liệu:} PDF có chữ, PDF không có chữ, nhiều lượt kiểm tra cùng lúc & Có kết quả kiểm tra; PDF không chữ báo lỗi ngay; vượt số lượt đang chạy trả 429; người khác không xem được kết quả & Đạt \\
+TC11\newline UC0.7 & Kiểm tra tệp tải lên (\texttt{/kiem-tra-dao-van}). \textit{Dữ liệu:} PDF có chữ, PDF không có chữ, nhiều lượt cùng lúc & Có kết quả; PDF không chữ báo lỗi ngay; quá số lượt đang chạy trả 429; người khác không xem được & Đạt \\
 \hline
-TC12\newline UC1.1 & GVHD giao đề tài, đề tài ở trạng thái Đã phân công ngay. \textit{Dữ liệu:} GV030 giao đề tài cho SV trong lớp hướng dẫn & 201, trạng thái Đã phân công, có lưu kết quả kiểm tra tên, SV nhận thông báo & Đạt \\
+TC12\newline UC1.1 & GVHD giao đề tài. \textit{Dữ liệu:} GV030 giao đề tài cho SV trong lớp hướng dẫn & 201, đề tài Đã phân công ngay, có lưu kết quả kiểm tra tên, SV nhận thông báo & Đạt \\
 \hline
-TC13\newline UC1.1 A2 & Lưu nháp rồi gửi. \textit{Dữ liệu:} GVHD lưu nháp rồi gửi & SV không thấy bản nháp; sau khi gửi, đề tài Đã phân công và SV nhận thông báo & Đạt \\
+TC13\newline UC1.1 A2 & Lưu nháp rồi gửi. \textit{Dữ liệu:} GVHD lưu nháp rồi gửi & SV không thấy bản nháp; sau khi gửi, đề tài Đã phân công, SV nhận thông báo & Đạt \\
 \hline
-TC14\newline UC1.1 E2 & SV không thuộc lớp hướng dẫn hoặc đã có đề tài; hai yêu cầu giao đồng thời. \textit{Dữ liệu:} Giao cho SV lớp khác; giao lần hai; hai request song song & 409. Với hai request song song: đúng một request 201, request còn lại 409, CSDL chỉ có một đề tài đang hoạt động & Đạt \\
+TC14\newline UC1.1 E2 & Giao đề tài không hợp lệ. \textit{Dữ liệu:} SV lớp khác; SV đã có đề tài; hai request giao song song & 409. Hai request song song: đúng một 201, một 409; CSDL chỉ có một đề tài đang hoạt động & Đạt \\
 \hline
-TC15\newline UC1.1 E3 & SV hoặc Bộ môn gọi chức năng tạo, sửa, giao đề tài. \textit{Dữ liệu:} Các route ghi \texttt{/api/topics} & 403; các route đăng ký và duyệt đề tài cũ trả 404 & Đạt \\
+TC15\newline UC1.1 E3 & SV hoặc Bộ môn tạo, sửa, giao đề tài. \textit{Dữ liệu:} các route ghi \texttt{/api/topics} & 403; các route đăng ký và duyệt đề tài cũ trả 404 & Đạt \\
 \hline
-TC16\newline UC1.1 A4 & Bộ môn import đề tài. \textit{Dữ liệu:} Các dòng gồm mã SV, mã GV, tên đề tài và mã định hướng; có dòng trùng & Dòng hợp lệ được giao, dòng đã có được bỏ qua; đợt đã đóng hoặc người gọi không phải Bộ môn thì bị từ chối & Đạt \\
+TC16\newline UC1.1 A4 & Bộ môn import đề tài. \textit{Dữ liệu:} các dòng gồm mã SV, mã GV, tên đề tài, mã định hướng; có dòng trùng & Dòng hợp lệ được giao, dòng đã có bị bỏ qua; đợt đóng hoặc người gọi không phải Bộ môn thì bị từ chối & Đạt \\
 \hline
-TC17\newline UC1.1 A5, E4 & Thu hồi đề tài. \textit{Dữ liệu:} GVHD hoặc Bộ môn thu hồi đề tài; thu hồi sau khi SV đã nộp đề cương; đợt đã đóng & Đề tài trở về Nháp và SV được giao đề tài khác; 409 sau khi đã nộp đề cương hoặc khi đợt đóng & Đạt \\
+TC17\newline UC1.1 A5, E4 & Thu hồi đề tài. \textit{Dữ liệu:} GVHD hoặc Bộ môn thu hồi; thu hồi sau khi SV đã nộp đề cương; đợt đã đóng & Đề tài trở về Nháp, SV được giao đề tài khác; 409 khi đã nộp đề cương hoặc đợt đóng & Đạt \\
 \hline
-TC18\newline FR-DT-03 & Đổi GVHD của SV đã có đề tài Đã phân công. \textit{Dữ liệu:} Gỡ GVHD (null); đổi GV030 sang GV024 & Gỡ GVHD trả 409; đổi trả 200 và đề tài chuyển theo GVHD mới & Đạt \\
+TC18\newline FR-DT-03 & Đổi GVHD của SV có đề tài Đã phân công. \textit{Dữ liệu:} gỡ GVHD (null); đổi GV030 sang GV024 & Gỡ GVHD trả 409; đổi trả 200, đề tài chuyển theo GVHD mới & Đạt \\
 \hline
-TC19\newline UC2.1 E1 & Tệp đề cương không hợp lệ. \textit{Dữ liệu:} ZIP đổi đuôi thành .docx; GIF đổi đuôi thành .pdf; PDF 20 MB + 1 byte; tệp .txt & 422, không tạo phiên bản, không ghi tệp lên đĩa & Đạt \\
+TC19\newline UC2.1 E1 & Tệp đề cương không hợp lệ. \textit{Dữ liệu:} ZIP đổi đuôi .docx; GIF đổi đuôi .pdf; PDF 20 MB + 1 byte; .txt & 422, không tạo phiên bản, không ghi tệp lên đĩa & Đạt \\
 \hline
-TC20\newline UC2.1 E2, UC2.2 E1–E2 & Máy trạng thái đề cương. \textit{Dữ liệu:} Nộp lại khi đang Chờ duyệt; yêu cầu sửa không kèm nhận xét; duyệt id của phiên bản cũ; duyệt lần hai & Lần lượt 409, 422, 409, 409; mỗi phiên bản giữ kết quả kiểm tra và lượt duyệt riêng & Đạt \\
+TC20\newline UC2.1 E2, UC2.2 E1–E2 & Máy trạng thái đề cương. \textit{Dữ liệu:} nộp lại khi Chờ duyệt; yêu cầu sửa không nhận xét; duyệt phiên bản cũ; duyệt lần hai & Lần lượt 409, 422, 409, 409; mỗi phiên bản giữ kết quả kiểm tra và lượt duyệt riêng & Đạt \\
 \hline
-TC21\newline UC2.1 E3 & Dịch vụ AI lỗi hoặc không trích được văn bản. \textit{Dữ liệu:} AI ném lỗi; DOCX hỏng; một kiểm tra bị treo quá 10 phút & Trạng thái kiểm tra là Lỗi, quy trình duyệt không bị chặn; kiểm tra lại tệp không trích được chữ trả 409 & Đạt \\
+TC21\newline UC2.1 E3 & AI lỗi hoặc không trích được văn bản. \textit{Dữ liệu:} AI ném lỗi; DOCX hỏng; kiểm tra treo quá 10 phút & Trạng thái Lỗi, việc duyệt không bị chặn; kiểm tra lại tệp không trích được chữ trả 409 & Đạt \\
 \hline
 TC22\newline UC2.2 E3 & Phạm vi truy cập đề cương. \textit{Dữ liệu:} SV khác, GV không liên quan, Bộ môn & SV khác và GV không liên quan nhận 403; Bộ môn xem được nhưng không duyệt được (403) & Đạt \\
 \hline
-TC23\newline UC2.3 E1, E2 & Nộp lên Bộ môn khi định hướng trong tên tệp sai. \textit{Dữ liệu:} Tên tệp ghi định hướng H99 trong khi đề tài là H01 & Nộp lên Bộ môn trả 409 ``Định hướng''; đổi tên theo mẫu cũng trả 409 & Đạt \\
+TC23\newline UC2.3 E1, E2 & Nộp lên Bộ môn khi tên tệp sai định hướng. \textit{Dữ liệu:} tên tệp ghi H99, đề tài là H01 & Nộp lên trả 409 ``Định hướng''; đổi tên theo mẫu cũng trả 409 & Đạt \\
 \hline
-TC24\newline UC2.3 A1 & Tên tệp sai họ tên, GVHD đổi tên theo mẫu. \textit{Dữ liệu:} Tên tệp viết không dấu & Nộp lên trả 409 ``Tên file''; đổi tên trả 200 và tên mới đúng mẫu \texttt{H01.MSSV.Họ tên.Lớp.pdf}; sau đó nộp lên được & Đạt \\
+TC24\newline UC2.3 A1 & Tên tệp sai họ tên, GVHD đổi tên theo mẫu. \textit{Dữ liệu:} tên tệp viết không dấu & Nộp lên trả 409 ``Tên file''; đổi tên trả 200, tên mới đúng mẫu \texttt{H01.MSSV.Họ tên.Lớp.pdf}; sau đó nộp lên được & Đạt \\
 \hline
-TC25\newline UC2.2 A2 & GVHD trả lại đề cương đã duyệt nhưng chưa nộp Bộ môn. \textit{Dữ liệu:} Đề cương đang ở trạng thái GVHD đã duyệt & Chuyển về Yêu cầu sửa & Đạt \\
+TC25\newline UC2.2 A2 & GVHD trả lại đề cương đã duyệt nhưng chưa nộp Bộ môn. \textit{Dữ liệu:} đề cương ở trạng thái GVHD đã duyệt & Chuyển về Yêu cầu sửa & Đạt \\
 \hline
-TC26\newline UC2.4 A1, E2 & Bộ môn trả lại đề cương. \textit{Dữ liệu:} Nhận xét rỗng; nhận xét có nội dung & Nhận xét rỗng trả 422; có nhận xét thì chuyển Yêu cầu sửa và gửi thông báo \texttt{DE\_CUONG\_BO\_MON\_TRA\_LAI}; SV nộp lại thì quay về chờ GVHD & Đạt \\
+TC26\newline UC2.4 A1, E2 & Bộ môn trả lại đề cương. \textit{Dữ liệu:} nhận xét rỗng; nhận xét có nội dung & Rỗng trả 422; có nhận xét thì chuyển Yêu cầu sửa, gửi thông báo \texttt{DE\_CUONG\_BO\_MON\_TRA\_LAI}; SV nộp lại thì quay về chờ GVHD & Đạt \\
 \hline
-TC27\newline UC2.4, E1 & Bộ môn phê duyệt bằng bản đã ký. \textit{Dữ liệu:} GVHD gọi chức năng phê duyệt; Bộ môn tải DOCX; Bộ môn tải PDF & GVHD nhận 403; DOCX trả 422; PDF thì Đã duyệt và có thông báo; ZIP thư mục đã ký chứa đúng tệp & Đạt \\
+TC27\newline UC2.4, E1 & Bộ môn phê duyệt bằng bản đã ký. \textit{Dữ liệu:} GVHD gọi phê duyệt; Bộ môn tải DOCX; Bộ môn tải PDF & GVHD 403; DOCX 422; PDF thì Đã duyệt, có thông báo; ZIP thư mục đã ký chứa đúng tệp & Đạt \\
 \hline
-TC28\newline UC3.1--\allowbreak{}3.3 & Mốc tiến độ, nộp báo cáo, nhận xét. \textit{Dữ liệu:} Mốc có hạn hôm qua và tuần sau; hạn trước ngày mở đợt; nộp lại sau khi đã có nhận xét & Mốc hôm qua bị đánh dấu Trễ mốc; hạn sai trả 422; nộp lại trả 409; GV không phải GVHD nhận xét thì 403 & Đạt \\
+TC28\newline UC3.1--\allowbreak{}3.3 & Mốc, báo cáo và nhận xét tiến độ. \textit{Dữ liệu:} mốc hạn hôm qua, tuần sau; hạn trước ngày mở đợt; nộp lại sau khi có nhận xét & Mốc hôm qua là Trễ mốc; hạn sai 422; nộp lại 409; GV không phải GVHD nhận xét thì 403 & Đạt \\
 \hline
-TC29\newline UC4.1 & Điều kiện nộp báo cáo cuối. \textit{Dữ liệu:} Đề cương chưa Đã duyệt; nộp lại sau khi đã xếp lịch & 409 trong cả hai trường hợp; GV hoặc Bộ môn nộp thì 403 & Đạt \\
+TC29\newline UC4.1 & Điều kiện nộp báo cáo cuối. \textit{Dữ liệu:} đề cương chưa Đã duyệt; nộp lại sau khi đã xếp lịch & 409 trong cả hai trường hợp; GV hoặc Bộ môn nộp thì 403 & Đạt \\
 \hline
-TC30\newline UC4.2 E1, E2 & Ràng buộc hội đồng. \textit{Dữ liệu:} Hội đồng 2 thành viên; 2 chủ tịch; một GV xuất hiện hai lần; hội đồng chứa GVHD của SV & 422, 422, 422; xếp SV vào hội đồng chứa GVHD của mình trả 409 & Đạt \\
+TC30\newline UC4.2 E1, E2 & Ràng buộc hội đồng. \textit{Dữ liệu:} 2 thành viên; 2 chủ tịch; một GV lặp hai lần; hội đồng chứa GVHD của SV & 422, 422, 422; xếp SV vào hội đồng chứa GVHD của mình trả 409 & Đạt \\
 \hline
-TC31\newline UC4.3 E1–E4 & Chấm điểm. \textit{Dữ liệu:} GV ngoài hội đồng; điểm 10,5 và 8,25; hội đồng có ngày bảo vệ là ngày mai & GV ngoài hội đồng 403; điểm sai 422; chấm trước ngày bảo vệ 409 & Đạt \\
+TC31\newline UC4.3 E1–E4 & Chấm điểm. \textit{Dữ liệu:} GV ngoài hội đồng; điểm 10,5 và 8,25; ngày bảo vệ là ngày mai & GV ngoài hội đồng 403; điểm sai 422; chấm trước ngày bảo vệ 409 & Đạt \\
 \hline
-TC32\newline UC4.4, UC5.2 & Chốt kết quả và lưu kho. \textit{Dữ liệu:} Chốt khi mới 2/3 thành viên chấm; chốt khi đủ 3/3; chốt lại; sửa điểm sau khi chốt & 409 ``2/3''; 200 với điểm TB 8,5 và bản ghi kho DA\_INDEX; chốt lại và sửa điểm sau chốt trả 409 & Đạt \\
+TC32\newline UC4.4, UC5.2 & Chốt kết quả và lưu kho. \textit{Dữ liệu:} chốt khi 2/3 thành viên đã chấm; khi đủ 3/3; chốt lại; sửa điểm sau chốt & 409 ``2/3''; 200, điểm TB 8,5, bản ghi kho DA\_INDEX; chốt lại, sửa điểm sau chốt trả 409 & Đạt \\
 \hline
-TC33\newline UC5.1, UC5.3 & Tra cứu và quản lý kho. \textit{Dữ liệu:} SV tra cứu; Bộ môn sửa từ khóa; AI lỗi khi index lại & SV không thấy điểm của SV khác; bản ghi được index lại; khi AI lỗi bản ghi là Chưa index, sau đó reindex trả 202 và chuyển Đã index & Đạt \\
+TC33\newline UC5.1, UC5.3 & Tra cứu và quản lý kho. \textit{Dữ liệu:} SV tra cứu; Bộ môn sửa từ khóa; AI lỗi khi index lại & SV không thấy điểm SV khác; bản ghi được index lại; AI lỗi thì Chưa index, reindex sau đó trả 202 và Đã index & Đạt \\
 \hline
-TC34\newline UC5.4 & Nhập đồ án khóa cũ từ CSV. \textit{Dữ liệu:} CSV 3 dòng, có 1 dòng thiếu tên đề tài & 2 dòng thành công, dòng lỗi báo lý do; SV hoặc GV gọi chức năng thì 403 & Đạt \\
+TC34\newline UC5.4 & Nhập đồ án khóa cũ từ CSV. \textit{Dữ liệu:} CSV 3 dòng, 1 dòng thiếu tên đề tài & 2 dòng thành công, dòng lỗi báo lý do; SV hoặc GV gọi thì 403 & Đạt \\
 \hline
 TC35\newline UC0.5 & Thông báo là riêng tư. \textit{Dữ liệu:} SV đánh dấu đã đọc thông báo của SV khác & 404, số thông báo chưa đọc không đổi & Đạt \\
 \hline
-TC36\newline UC4.2, UC2.2 & Phiên bản mới nhất được tính theo từng loại tài liệu. \textit{Dữ liệu:} Báo cáo cuối v1 và đề cương ký số v1 của cùng đề tài; đề cương v1 và bản ký số v1 cùng \texttt{de\_cuong\_id} & Trang hội đồng và danh sách SV đủ điều kiện trả báo cáo cuối, có kết quả kiểm tra; danh sách đề cương trả đề cương, có kết quả kiểm tra & Đạt. Cả hai test FAIL trên mã trước khi sửa \\
+TC36\newline UC4.2, UC2.2 & Phiên bản mới nhất tính theo từng loại tài liệu. \textit{Dữ liệu:} báo cáo cuối v1 và đề cương ký số v1 cùng đề tài; đề cương v1 và bản ký số v1 cùng \texttt{de\_cuong\_id} & Trang hội đồng, danh sách SV đủ điều kiện trả báo cáo cuối; danh sách đề cương trả đề cương; đều kèm kết quả kiểm tra & Đạt \\
 \end{longtable}
 }
